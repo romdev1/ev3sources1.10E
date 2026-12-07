@@ -20,9 +20,9 @@
 
 | всего функций | дословно | написано компактно | не написано |
 |---|---:|---:|---:|
-| 522 | 244 | 56 | 217 |
+| 521 | 247 | 53 | 216 |
 
-Покрытие кода: **52.8%** (247132 из 467776 байт).
+Покрытие кода: **52.9%** (247132 из 467560 байт).
 
 | модуль | функция | байт | Ghidra, симв. | верность | статус |
 |---|---|---:|---:|---:|---|
@@ -30,12 +30,12 @@
 | d_power | `InitGpio` | 244 | 1133 | 72% | ок |
 | d_bt | `init_module` | 396 | 1445 | 89% | ок |
 | d_bt | `Device1Write` | 300 | 1360 | 67% | сокращено |
-| d_display | `Device1TimerInterrupt1` | 656 | 2395 | 90% | ок |
-| d_display | `WriteCommand` | 368 | 1058 | 51% | через `PinLow, PinHigh, SpiWaitTxEmpty, SpiWaitDone` |
+| d_display | `Device1TimerInterrupt1` | 656 | 2395 | 99% | ок |
+| d_display | `WriteCommand` | 368 | 1058 | 138% | ок |
 | d_display | `StartEdma` | 284 | 888 | 83% | ок |
 | d_display | `CreateDisplayMemGen` | 280 | 1335 | 92% | ок |
 | d_display | `init_module` | 256 | 741 | 112% | ок |
-| d_display | `WriteDisplayDataGen` | 212 | 750 | 61% | ок |
+| d_display | `WriteDisplayDataGen` | 212 | 750 | 114% | ок |
 | d_ui | `init_module` | 500 | 1929 | 77% | ок |
 | d_ui | `InitGpio` | 384 | 1291 | 100% | ок |
 | d_ui | `Device1TimerInterrupt1` | 232 | 1062 | 62% | сокращено |
@@ -61,11 +61,11 @@
 | d_pwm | `Device1TimerInterrupt1` | 3784 | 18448 | 84% | ок |
 | d_pwm | `init_module` | 1644 | 6148 | 67% | сокращено |
 | d_pwm | `dCalculateSpeed` | 564 | 2937 | 79% | ок |
-| d_pwm | `IntB` | 436 | 1677 | 146% | ок |
-| d_pwm | `IntA` | 404 | 2038 | 120% | ок |
+| d_pwm | `IntB` | 436 | 1677 | 292% | ок |
+| d_pwm | `IntA` | 404 | 2038 | 240% | ок |
 | d_pwm | `dRegulateSpeed` | 388 | 1719 | 63% | сокращено |
-| d_pwm | `IntC` | 384 | 1844 | 133% | ок |
-| d_pwm | `IntD` | 384 | 1851 | 132% | ок |
+| d_pwm | `IntC` | 384 | 1844 | 265% | ок |
+| d_pwm | `IntD` | 384 | 1851 | 264% | ок |
 | d_pwm | `cleanup_module` | 352 | 1240 | 56% | сокращено |
 | d_pwm | `StepSpeedCheckTachoCntUp` | 268 | 1323 | 61% | сокращено |
 | d_pwm | `SetPower` | 248 | 895 | 77% | ок |
@@ -82,28 +82,28 @@
 | d_uart | `Device1Ioctl` | 612 | 3571 | 54% | сокращено |
 | d_uart | `suart_intr_clrmask` | 596 | 1919 | 90% | ок |
 | d_uart | `suart_intr_setmask` | 580 | 1905 | 90% | ок |
-| d_uart | `pru_softuart_setconfig` | 564 | 2052 | 78% | ок |
+| d_uart | `pru_softuart_setconfig` | 564 | 2052 | 85% | ок |
 | d_uart | `pru_suart_set_termios` | 548 | 2437 | 83% | ок |
 | d_uart | `pru_softuart_open` | 492 | 1675 | 118% | ок |
 | d_uart | `pru_suart_request_port` | 432 | 1886 | 102% | ок |
-| d_uart | `pru_softuart_read_data` | 424 | 1918 | 94% | ок |
+| d_uart | `pru_softuart_read_data` | 424 | 1918 | 102% | ок |
 | d_uart | `pru_softuart_init` | 412 | 1590 | 96% | ок |
 | d_uart | `pru_suart_startup` | 404 | 1631 | 71% | ок |
 | d_uart | `omapl_pru_suart_remove` | 368 | 1790 | 80% | ок |
 | d_uart | `InitGpio` | 348 | 1205 | 78% | ок |
 | d_uart | `suart_mcasp_config` | 320 | 2288 | 87% | ок |
-| d_uart | `pru_softuart_getconfig` | 316 | 1191 | 82% | ок |
-| d_uart | `pru_softuart_setbaud` | 316 | 1128 | 76% | ок |
+| d_uart | `pru_softuart_getconfig` | 316 | 1191 | 94% | ок |
+| d_uart | `pru_softuart_setbaud` | 316 | 1128 | 89% | ок |
 | d_uart | `suart_mcasp_rx_baud_set` | 308 | 1456 | 74% | ок |
 | d_uart | `cleanup_module` | 304 | 1384 | 69% | сокращено |
-| d_uart | `pru_softuart_setdatabits` | 304 | 1102 | 79% | ок |
+| d_uart | `pru_softuart_setdatabits` | 304 | 1102 | 92% | ок |
 | d_uart | `omapl_pru_tx_chars` | 292 | 1260 | 117% | ок |
-| d_uart | `pru_softuart_read` | 272 | 1003 | 77% | ок |
+| d_uart | `pru_softuart_read` | 272 | 1003 | 92% | ок |
 | d_uart | `UartPortSetup` | 248 | 968 | 127% | ок |
-| d_uart | `pru_softuart_write` | 248 | 919 | 80% | ок |
+| d_uart | `pru_softuart_write` | 248 | 919 | 96% | ок |
 | d_uart | `Device1Write` | 240 | 1001 | 75% | ок |
 | d_uart | `lego_pru_read_bytes` | 240 | 992 | 125% | ок |
-| d_uart | `pru_softuart_clrRxFifo` | 228 | 865 | 68% | ок |
+| d_uart | `pru_softuart_clrRxFifo` | 228 | 865 | 85% | ок |
 | d_uart | `pru_softuart_get_isrstatus` | 220 | 748 | 91% | ок |
 | d_uart | `pru_softuart_stopReceive` | 212 | 872 | 71% | ок |
 | d_uart | `SetGpio` | 200 | 1053 | 74% | ок |
@@ -360,7 +360,7 @@
 | libc_input | `cInputExpandDevice` | 280 | 632 | 81% | ок |
 | libc_input | `cInputCalcFullScale` | 264 | 416 | 100% | ок |
 | libc_input | `cInputCompressDevice` | 236 | 376 | 79% | ок |
-| libc_input | `cInputInsertTypeDataFile` | 204 | 570 | 66% | сокращено |
+| libc_input | `cInputInsertTypeDataFile` | 204 | 570 | 74% | ок |
 | libc_input | `cInputCalDataExit` | 200 | 304 | 94% | ок |
 | libc_memory | `cMemoryFile` | 8556 | 21251 | 97% | ок |
 | libc_memory | `cMemoryArray` | 4204 | 11662 | 91% | ок |
@@ -465,7 +465,6 @@
 | libc_ui | `dLcdReadPixel` | 260 | 1188 | 0% | **нет** |
 | libc_ui | `cUiWriteString` | 244 | 351 | 0% | **нет** |
 | libc_ui | `cUiClose` | 216 | 283 | 0% | **нет** |
-| libc_ui | `FUN_0002ddbc` | 216 | 1650 | 0% | **нет** |
 | libc_ui | `dLcdFillRect` | 208 | 569 | 0% | **нет** |
 | libc_ui | `dLcdAutoUpdate` | 200 | 256 | 0% | **нет** |
 | lms2012 | `ProgramReset` | 3168 | 6225 | 58% | сокращено |
@@ -506,14 +505,14 @@
 | lms2012 | `ObjectExit` | 228 | 467 | 83% | ок |
 | lms2012 | `ObjectTrig` | 208 | 572 | 56% | сокращено |
 | validate | `cValidateDisassemble` | 5536 | 18668 | 0% | **нет** |
-| validate | `cValidateBytecode` | 3588 | 11411 | 40% | через `ReadOperand` |
+| validate | `cValidateBytecode` | 3588 | 11411 | 76% | ок |
 | validate | `cValidateDisassembleProgram` | 2004 | 5702 | 90% | ок |
 | validate | `ShowOpcode` | 1348 | 3261 | 80% | ок |
 | validate | `cValidateProgram` | 932 | 2512 | 83% | ок |
 | validate | `cValidateCheckAlignment` | 208 | 421 | 76% | ок |
 | uf2d | `FUN_0000a7dc` | 1172 | 6699 | 94% | ок |
 | uf2d | `FUN_00009cb8` | 852 | 3107 | 95% | ок |
-| uf2d | `FUN_00009004` | 728 | 3367 | 22% | через `ServeRequest` |
+| uf2d | `FUN_00009004` | 728 | 3367 | 57% | через `ServeRequest` |
 | uf2d | `FUN_0000a194` | 520 | 2748 | 80% | ок |
 | uf2d | `FUN_0000a048` | 312 | 1601 | 72% | ок |
 | uf2d | `FUN_00009710` | 212 | 1111 | 90% | ок |
@@ -522,19 +521,19 @@
 | c_move | `cMoveFto16` | 248 | 812 | 44% | сокращено |
 | c_move | `cMoveFto8` | 244 | 809 | 45% | сокращено |
 | c_move | `cMoveFto32` | 240 | 774 | 45% | сокращено |
-| libc_output | `cOutputStepSync` | 1088 | 2662 | 19% | ок |
-| libc_output | `cOutputTimeSync` | 1088 | 2662 | 19% | ок |
-| libc_output | `cOutputStepPower` | 1048 | 2510 | 20% | ок |
-| libc_output | `cOutputTimePower` | 1048 | 2510 | 20% | ок |
-| libc_output | `cOutputStepSpeed` | 1048 | 2510 | 20% | ок |
-| libc_output | `cOutputTimeSpeed` | 1048 | 2510 | 20% | ок |
+| libc_output | `cOutputStepSync` | 1088 | 2662 | 80% | ок |
+| libc_output | `cOutputTimeSync` | 1088 | 2662 | 80% | ок |
+| libc_output | `cOutputStepPower` | 1048 | 2510 | 81% | ок |
+| libc_output | `cOutputTimePower` | 1048 | 2510 | 81% | ок |
+| libc_output | `cOutputStepSpeed` | 1048 | 2510 | 81% | ок |
+| libc_output | `cOutputTimeSpeed` | 1048 | 2510 | 81% | ок |
 | libc_output | `cOutputClrCount` | 660 | 1441 | 78% | ок |
 | libc_output | `cOutputStart` | 652 | 1627 | 65% | сокращено |
 | libc_output | `cOutputSetType` | 624 | 1180 | 104% | ок |
-| libc_output | `cOutputPower` | 624 | 1527 | 19% | ок |
-| libc_output | `cOutputStop` | 620 | 1527 | 19% | ок |
-| libc_output | `cOutputSpeed` | 620 | 1515 | 19% | ок |
-| libc_output | `cOutputPolarity` | 620 | 1397 | 22% | ок |
+| libc_output | `cOutputPower` | 624 | 1527 | 76% | ок |
+| libc_output | `cOutputStop` | 620 | 1527 | 76% | ок |
+| libc_output | `cOutputSpeed` | 620 | 1515 | 77% | ок |
+| libc_output | `cOutputPolarity` | 620 | 1397 | 85% | ок |
 | libc_output | `cOutputReady` | 612 | 1501 | 78% | ок |
 | libc_output | `cOutputPackParam` | 548 | 793 | 87% | ок |
 | libc_output | `cOutputReset` | 540 | 1295 | 85% | ок |
@@ -543,7 +542,7 @@
 | libc_output | `cOutputRead` | 248 | 637 | 70% | ок |
 | libc_output | `cMotorGetBusyFlags` | 244 | 401 | 83% | ок |
 | libc_output | `OutputReset` | 200 | 395 | 67% | сокращено |
-| libc_sound | `cSoundEntry` | 2408 | 5369 | 41% | через `QuantiseTone, QuantiseFile` |
+| libc_sound | `cSoundEntry` | 2408 | 5369 | 53% | через `QuantiseTone, QuantiseFile` |
 | libc_sound | `cSoundUpdate` | 2368 | 4682 | 106% | ок |
 | libc_sound | `cSoundGetAdPcmValue` | 928 | 1028 | 76% | ок |
 | libc_sound | `cSoundClose` | 324 | 532 | 97% | ок |

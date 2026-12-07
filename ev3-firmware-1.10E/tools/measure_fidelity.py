@@ -53,6 +53,11 @@ COMPILER_RT = re.compile(
     r"__eqsf2$|__nesf2$|__unordsf2$|__cmpsf2$|__adddf3$|__subdf3$|"
     #  uf2d is stripped, so its compiler helpers keep their FUN_ name.
     r"FUN_0000a888$|"
+    #  libc_ui: __aeabi_dmul ends in a shared special-case block (NaN,
+    #  Inf, zero) that Ghidra split off as its own function.  It is reached
+    #  by a branch out of __aeabi_dmul and returns through that function's
+    #  saved registers, so it is libgcc code, not LEGO code.
+    r"FUN_0002ddbc$|"
     r"__muldf3$|__divdf3$|__fixdfsi$|__floatsidf$|__floatunsidf$|"
     r"__aeabi_cf|__aeabi_fcmp|__aeabi_dcmp|__aeabi_fcm|__aeabi_dcm)")
 
@@ -169,8 +174,17 @@ def measure():
                 continue
             ratio = len(body) / glen if glen else 0
 
-            used = [h for h in helpers if re.search(r"\b%s\s*\(" % re.escape(h), body)]
-            shared = max((helpers[h] for h in used), default=0)
+            #  Ghidra prints the inlined copy of a helper once per use, so
+            #  a function that calls PinLow twice is missing two copies of
+            #  that body.  Count occurrences, not distinct names: that is
+            #  what "the same logic, factored" actually costs.
+            used = []
+            shared = 0
+            for helper, hlen in helpers.items():
+                count = len(re.findall(r"\b%s\s*\(" % re.escape(helper), body))
+                if count:
+                    used.append(helper)
+                    shared += hlen * count
             effective = (len(body) + shared) / glen if glen else 0
 
             if ratio >= 0.7 or effective >= 0.7:
@@ -181,7 +195,7 @@ def measure():
                 tag = "condensed"
             else:
                 tag = "stub"
-            rows.append((stem, fn, size, glen, ratio, tag,
+            rows.append((stem, fn, size, glen, max(ratio, effective), tag,
                          ", ".join(used) if tag == "helper" else ""))
     return rows
 

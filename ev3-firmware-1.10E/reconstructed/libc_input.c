@@ -579,34 +579,40 @@ void cInputTypeDataInit(void)
 }
 
 
-/*  Read a whole .rcf file.  Lines starting with '/' or '*' are comments. */
+/*  Read a whole .rcf file.  Lines starting with '/' or '*' are comments.
+ *
+ *  The status starts at 2 -- "could not open" -- and drops to 0 only once
+ *  the file has been read, which is the shape the compiled code has: one
+ *  exit and one status variable rather than an early return.
+ */
 int cInputInsertTypeDataFile(char *Path)
 {
   char   Line[255];
   FILE  *File;
   char  *Got;
+  int    Result = 2;
 
   File = fopen(Path, "r");
 
-  if (File == NULL)
+  if (File != NULL)
   {
-    return 2;
-  }
-
-  do
-  {
-    Got = fgets(Line, 0xFF, File);
-
-    if ((Got != NULL) && (Line[0] != '/') && (Line[0] != '*'))
+    do
     {
-      cInputInsertTypeData(Line, 0);
+      Got = fgets(Line, 0xFF, File);
+
+      if ((Got != NULL) && (Line[0] != '/') && (Line[0] != '*'))
+      {
+        cInputInsertTypeData(Line, 0);
+      }
     }
+    while (Got != NULL);
+
+    fclose(File);
+
+    Result = 0;
   }
-  while (Got != NULL);
 
-  fclose(File);
-
-  return 0;
+  return Result;
 }
 
 

@@ -2516,10 +2516,13 @@ void InitGpio(void)
 /* ------------------------------------------------------------------ */
 /*  Tacho edge handlers                                                */
 /*                                                                     */
-/*  IntA..IntD in the original are four copies of the same quadrature  */
-/*  decoder, one per port (404, 436, 392 and 392 bytes).  The only     */
-/*  difference is the port index baked into the constants, so here it  */
-/*  is one function and four thin wrappers.                            */
+/*  IntA..IntD in the binary are four copies of the same quadrature      */
+/*  decoder, one per port (404, 436, 384 and 384 bytes).  They differ    */
+/*  only in the port index baked into the constants, and IntB also drops */
+/*  one store: IntA rewrites the time stamp it has just written          */
+/*  (TachoSamples[i] = Stamp, same value, a no-op) which IntB does not.  */
+/*  Here it is one function and four thin wrappers; the redundant store  */
+/*  is kept, so all four behave as IntA does.                            */
 /* ------------------------------------------------------------------ */
 
 static int IntTacho(int Port)

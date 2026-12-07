@@ -23,6 +23,8 @@ MANDATORY = [
     ("check_uart.py", "UART"),
     ("check_makecode.py", "MakeCode"),
     ("coverage.py", "покрытие"),
+    ("verify_opcodes.py", "таблица опкодов"),
+    ("verify_data.py", "таблицы данных"),
     ("verify_mods.py", "правки образа"),
 ]
 
