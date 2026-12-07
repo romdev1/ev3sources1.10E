@@ -26,7 +26,7 @@
  *
  *  What is not:
  *
- *    - the ~80 stock fsg_*/usb_* functions.  They are verbatim Linux
+ *    - the ~80 stock fsg_* / usb_* functions.  They are verbatim Linux
  *      2.6.33 code compiled into the module; they are listed with their
  *      sizes at the end of this file and were deliberately not
  *      re-invented.  Where the LEGO layer calls into them the call is
@@ -36,7 +36,6 @@
  *  decompiled code; the field comments give the offset.
  *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
  *  официальном исходнике LEGO, и здесь они восстановлены по образу.
- */
 
 #include  <linux/module.h>
 #include  <linux/miscdevice.h>

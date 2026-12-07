@@ -621,4 +621,3 @@ void cMath(void)
 /*                                                                     */
 /*  Nothing: the dispatcher and every operation above are transcribed.  */
 /*  Full list: decompiled/libinfo/c_math.txt                            */
- */

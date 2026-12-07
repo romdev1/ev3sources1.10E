@@ -1792,4 +1792,3 @@ int cInputStartTypeDataUpload(void)
 /*  links in; they are not LEGO code.                                   */
 /*                                                                     */
 /*  Full list with sizes: decompiled/libinfo/libc_input.txt            */
- */

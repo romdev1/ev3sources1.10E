@@ -1175,4 +1175,3 @@ float new_bat_temp(float Vbatt, float Ibatt)
 /*    cUiTextboxGetLines         480                                   */
 /*                                                                     */
 /*  Full list: decompiled/libinfo/libc_ui.txt                          */
- */

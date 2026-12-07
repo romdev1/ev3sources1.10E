@@ -1909,7 +1909,7 @@ enum hrtimer_restart Device3TimerInterrupt1(struct hrtimer *Timer)
   for (Port = 0; Port < 4; Port++)
   {
     INPIN          *Pin = &OutputPortPin[Port][0];
-    OUTPUT_STATE   *Out = (OUTPUT_STATE *)&OutputPort[Port];
+    OutputPortT   *Out = (OutputPortT *)&OutputPort[Port];
     unsigned char   Pins;
 
     switch (Out->State)

@@ -986,4 +986,3 @@ int cValidateDisassembleProgram(unsigned short Program, int Image,
 /*  formats one instruction's operands as it walks the object.          */
 /*                                                                     */
 /*  Full list: decompiled/libinfo/validate.txt                         */
- */

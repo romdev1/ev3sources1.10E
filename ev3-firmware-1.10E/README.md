@@ -265,6 +265,8 @@ tools/check_uart.py        сверка таблиц d_uart с бинарник�
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
 tools/make_bootlogo.py     генератор загрузочного логотипа
 tools/check_braces.py      проверка баланса скобок в .c
+tools/lint.py              дубликаты, вызовы в никуда, static
+tools/syntax.py            разбор C парсером (pycparser)
 tools/decompile_mods.ps1   пакетный Ghidra по драйверам
 tools/decompile_lib.ps1    пакетный Ghidra по библиотекам
 tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java

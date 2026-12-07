@@ -122,7 +122,10 @@ typedef struct
   ((MEMORY_HANDLE *)(MemoryInstance + OFF_TABLE +                      \
                      (Pool) * POOL_STRIDE + (Index) * HANDLE_ENTRY))
 
-/*  The header in front of every payload.  */
+/*  The header in front of every payload.  Its size is the HANDLE_HEADER
+ *  macro below (0x0C); the type is called MEMORY_HEADER so the two do not
+ *  collide when the macro is expanded.
+ */
 typedef struct
 {
   int            Index;          /* +0x00  element count               */
@@ -131,7 +134,7 @@ typedef struct
   unsigned char  Type;           /* +0x09  0..3 = 8/16/32 bit or float */
   unsigned char  Pad0A[2];
   unsigned char  Data[0];        /* +0x0C                              */
-} HANDLE_HEADER;
+} MEMORY_HEADER;
 
 /*  The payload of a file handle, 0x80 bytes.
  *
@@ -464,7 +467,7 @@ void cMemoryFreeAll(void)
  */
 void *cMemoryResize(unsigned short Pool, short Handle, int Count)
 {
-  HANDLE_HEADER  *Header = NULL;
+  MEMORY_HEADER  *Header = NULL;
   void           *Base;
   unsigned int    Size;
 
@@ -473,7 +476,7 @@ void *cMemoryResize(unsigned short Pool, short Handle, int Count)
     return NULL;
   }
 
-  Header = (HANDLE_HEADER *)Base;
+  Header = (MEMORY_HEADER *)Base;
 
   Size = (unsigned int)Header->ElementSize * (unsigned int)Count + HANDLE_HEADER;
 
@@ -481,7 +484,7 @@ void *cMemoryResize(unsigned short Pool, short Handle, int Count)
 
   if (Base != NULL)
   {
-    Header = (HANDLE_HEADER *)Base;
+    Header = (MEMORY_HEADER *)Base;
     Header->Index = Count;
   }
 
@@ -1482,7 +1485,7 @@ void cMemoryFile(void)
   char            Buffer[1000];
   unsigned char   End[8];
   struct stat     Info;
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
 
   switch (SubCode)
   {
@@ -1789,7 +1792,7 @@ void cMemoryFile(void)
         {
           if (cMemoryGetPointer(Program, Handle, &Pointer) == 0)
           {
-            Header   = (HANDLE_HEADER *)Pointer;
+            Header   = (MEMORY_HEADER *)Pointer;
             Length   = Header->Length + Total;
             Capacity = Header->Index;
 
@@ -1816,7 +1819,7 @@ void cMemoryFile(void)
             {
               if (cMemoryGetPointer(Program, Handle, &Pointer) == 0)
               {
-                Header = (HANDLE_HEADER *)Pointer;
+                Header = (MEMORY_HEADER *)Pointer;
 
                 memcpy(Header->Data + Header->Length, Buffer, Total);
                 Header->Length += Total;
@@ -1874,7 +1877,7 @@ void cMemoryFile(void)
             {
               unsigned char *Data;
 
-              Header   = (HANDLE_HEADER *)Pointer;
+              Header   = (MEMORY_HEADER *)Pointer;
               Data     = Header->Data;
               Length   = Header->Length + 8;
               Capacity = Header->Index;
@@ -2115,7 +2118,7 @@ void cMemoryFile(void)
             if (cMemoryAlloc(Program, HANDLE_KIND_DATA, 0x3F4, &Pointer,
                              &Handle) == 0)
             {
-              Header = (HANDLE_HEADER *)Pointer;
+              Header = (MEMORY_HEADER *)Pointer;
 
               Header->Type        = 0;
               Header->ElementSize = 1;
@@ -2267,7 +2270,7 @@ void cMemoryArray(void)
   void           *Source;
   void           *Destination;
   void           *Buffer;
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
 
   switch (SubCode)
   {
@@ -2293,7 +2296,7 @@ void cMemoryArray(void)
       if (cMemoryAlloc(Program, HANDLE_KIND_DATA, Count + HANDLE_HEADER,
                        &Base, &Handle) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         Header->Type        = 0;
         Header->ElementSize = ElementSize;
@@ -2319,7 +2322,7 @@ void cMemoryArray(void)
                        Count * ElementSize + HANDLE_HEADER,
                        &Base, &Handle) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         Header->Type        = 1;
         Header->ElementSize = ElementSize;
@@ -2345,7 +2348,7 @@ void cMemoryArray(void)
                        Count * ElementSize + HANDLE_HEADER,
                        &Base, &Handle) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         Header->Type        = 2;
         Header->ElementSize = ElementSize;
@@ -2371,7 +2374,7 @@ void cMemoryArray(void)
                        Count * ElementSize + HANDLE_HEADER,
                        &Base, &Handle) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         Header->Type        = 3;
         Header->ElementSize = ElementSize;
@@ -2408,7 +2411,7 @@ void cMemoryArray(void)
 
       if (cMemoryGetPointer(Program, Handle, &Base) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
         Index  = Header->Index;
 
         switch (Header->Type)
@@ -2459,9 +2462,9 @@ void cMemoryArray(void)
 
       if ((cMemoryGetPointer(Program, Handle, &Source) == 0) &&
           (cMemoryGetPointer(Program, DestinationHandle, &Base) == 0) &&
-          (((HANDLE_HEADER *)Source)->Type == ((HANDLE_HEADER *)Base)->Type))
+          (((MEMORY_HEADER *)Source)->Type == ((MEMORY_HEADER *)Base)->Type))
       {
-        Count  = ((HANDLE_HEADER *)Source)->Index;
+        Count  = ((MEMORY_HEADER *)Source)->Index;
         Status = 0x100;
 
         if (cMemoryResize(Program, DestinationHandle, Count) == NULL)
@@ -2472,10 +2475,10 @@ void cMemoryArray(void)
         if ((Status == 0x100) &&
             (cMemoryGetPointer(Program, DestinationHandle, &Base) == 0))
         {
-          TotalBytes = ((HANDLE_HEADER *)Source)->ElementSize * Count;
+          TotalBytes = ((MEMORY_HEADER *)Source)->ElementSize * Count;
 
-          memcpy(((HANDLE_HEADER *)Base)->Data,
-                 ((HANDLE_HEADER *)Source)->Data, TotalBytes);
+          memcpy(((MEMORY_HEADER *)Base)->Data,
+                 ((MEMORY_HEADER *)Source)->Data, TotalBytes);
         }
         else
         {
@@ -2494,9 +2497,9 @@ void cMemoryArray(void)
 
       if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
           (Start >= 0) &&
-          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+          ((Start + Count) <= ((MEMORY_HEADER *)Base)->Index))
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         for (; Count != 0; Count--)
         {
@@ -2519,9 +2522,9 @@ void cMemoryArray(void)
 
       if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
           (Start >= 0) &&
-          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+          ((Start + Count) <= ((MEMORY_HEADER *)Base)->Index))
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         for (; Count != 0; Count--)
         {
@@ -2545,9 +2548,9 @@ void cMemoryArray(void)
 
       if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
           (Start >= 0) &&
-          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+          ((Start + Count) <= ((MEMORY_HEADER *)Base)->Index))
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         for (; Count != 0; Count--)
         {
@@ -2566,7 +2569,7 @@ void cMemoryArray(void)
 
       if (cMemoryGetPointer(Program, Handle, &Base) == 0)
       {
-        Count = ((HANDLE_HEADER *)Base)->Index;
+        Count = ((MEMORY_HEADER *)Base)->Index;
       }
 
       *(int *)PrimParPointer() = Count;
@@ -2590,7 +2593,7 @@ void cMemoryArray(void)
 
       if (cMemoryGetPointer(SourcePool, Handle, &Base) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
 
         if (VM_HANDLE >= 0)
         {
@@ -2638,7 +2641,7 @@ void cMemoryArray(void)
 
       if (cMemoryGetPointer(DestinationPool, Handle, &Base) == 0)
       {
-        Header      = (HANDLE_HEADER *)Base;
+        Header      = (MEMORY_HEADER *)Base;
         ElementSize = Header->ElementSize;
 
         if (ElementSize != 0)
@@ -2681,7 +2684,7 @@ void cMemoryArray(void)
 
       if (cMemoryGetPointer(SourcePool, Handle, &Base) == 0)
       {
-        Header = (HANDLE_HEADER *)Base;
+        Header = (MEMORY_HEADER *)Base;
         Count  = Header->Index * Header->ElementSize;
       }
 
@@ -2720,7 +2723,7 @@ void cMemoryArrayWrite(void)
   short           Handle = *(short *)PrimParPointer();
   int             Index  = *(int *)PrimParPointer();
   int             Value  = *(int *)PrimParPointer();
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
   void           *Base;
   unsigned char  *Data;
   unsigned int    OldBytes;
@@ -2732,7 +2735,7 @@ void cMemoryArrayWrite(void)
     return;
   }
 
-  Header = (HANDLE_HEADER *)Base;
+  Header = (MEMORY_HEADER *)Base;
 
   Status = 0x100;
   Fill   = 0;
@@ -2753,7 +2756,7 @@ void cMemoryArrayWrite(void)
   if ((Status == 0x100) &&
       (cMemoryGetPointer(Program, Handle, &Base) == 0))
   {
-    Header = (HANDLE_HEADER *)Base;
+    Header = (MEMORY_HEADER *)Base;
     Data   = Header->Data;
 
     if (Fill != 0)
@@ -2792,13 +2795,13 @@ void cMemoryArrayRead(void)
   unsigned short  Program = CurrentProgramId();
   short           Handle = *(short *)PrimParPointer();
   int             Index  = *(int *)PrimParPointer();
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
   void           *Base;
   unsigned char  *Data;
 
   if ((cMemoryGetPointer(Program, Handle, &Base) == 0) && (Index >= 0))
   {
-    Header = (HANDLE_HEADER *)Base;
+    Header = (MEMORY_HEADER *)Base;
 
     if ((unsigned int)Index < (unsigned int)Header->Index)
     {
@@ -2840,7 +2843,7 @@ void cMemoryArrayAppend(void)
   unsigned short  Program = CurrentProgramId();
   short           Handle = *(short *)PrimParPointer();
   int             Value  = *(int *)PrimParPointer();
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
   void           *Base;
   unsigned char  *Data;
   int             Index;
@@ -2850,7 +2853,7 @@ void cMemoryArrayAppend(void)
     return;
   }
 
-  Header = (HANDLE_HEADER *)Base;
+  Header = (MEMORY_HEADER *)Base;
   Index  = Header->Index;
 
   Status = 0x100;
@@ -2863,7 +2866,7 @@ void cMemoryArrayAppend(void)
   if ((Status == 0x100) &&
       (cMemoryGetPointer(Program, Handle, &Base) == 0))
   {
-    Header = (HANDLE_HEADER *)Base;
+    Header = (MEMORY_HEADER *)Base;
     Data   = Header->Data;
 
     switch (Header->Type)
@@ -2895,7 +2898,7 @@ void cMemoryUsage(void)
 {
   unsigned short  Program = CurrentProgramId();
   short           Handle  = *(short *)PrimParPointer();
-  HANDLE_HEADER  *Header;
+  MEMORY_HEADER  *Header;
   void           *Base;
   int            *Result = (int *)PrimParPointer();
 
@@ -2903,7 +2906,7 @@ void cMemoryUsage(void)
 
   if (cMemoryGetPointer(Program, Handle, &Base) == 0)
   {
-    Header = (HANDLE_HEADER *)Base;
+    Header = (MEMORY_HEADER *)Base;
 
     *Result = Header->Index;
   }

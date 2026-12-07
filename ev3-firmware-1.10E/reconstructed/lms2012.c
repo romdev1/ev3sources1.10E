@@ -1,4 +1,4 @@
-﻿/*
+/*
  *  lms2012.c  --  the bytecode virtual machine
  *
  *  Reconstructed from lms2012 of firmware 1.10E.
@@ -3843,7 +3843,6 @@ void Tst(void)
 /*    NoteToFreq / PortCnv*                                             */
 /*                                                                     */
 /*  Full list: decompiled/libinfo/lms2012.txt                          */
- */
 
 
 
