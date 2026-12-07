@@ -57,6 +57,29 @@ REQUIRED = sorted(list(IMAGES) + list(SLICES) + list(SD_IMAGES) +
                   ["boot.scr", "SHA256SUMS.txt", "README.md",
                    "FLASH-USB.md", "FLASH-SD.md", "BOOT-SD.md"])
 
+#  The source kit: what must be inside release/source/ for the folder to be
+#  self-contained.
+KIT_FILES = [
+    "build.py",
+    "README.md",
+    "boot.scr.txt",
+    "MANIFEST.sha256",
+    "firmware/ev3-image-1.10e.bin",
+    "tools/cramfs.py",
+    "tools/mkcramfs_ev3.py",
+    "tools/apply_mods.py",
+    "tools/make_bootlogo.py",
+    "tools/mkbootscr.py",
+    "tools/mksdimage.py",
+    "tools/verify_mods.py",
+    "tools/verify_sdimage.py",
+    "tools/check_makecode.py",
+    "reconstructed/uf2d.c",
+    "reconstructed/bytecodes.h",
+    "original/README.md",
+    "docs/MODS.md",
+]
+
 
 def fail(message):
     print("ОШИБКА: " + message)
@@ -220,8 +243,76 @@ def main():
         print("%-22s SD-образ годен, ФС совпадает с %s"
               % (name, SD_IMAGES[name]))
 
+    #  8. the source kit, so release/ can be handed over as one folder
+    code = check_source_kit()
+    if code:
+        return code
+
     print()
     print("ИТОГ: папка release/ готова к использованию.")
+    return 0
+
+
+def check_source_kit():
+    kit = os.path.join(REL, "source")
+    if not os.path.isdir(kit):
+        return fail("нет release/source/ — запустите tools/make_release.py")
+
+    missing = [n for n in KIT_FILES if not os.path.exists(
+        os.path.join(kit, n.replace("/", os.sep)))]
+    if missing:
+        return fail("в наборе исходников нет: %s" % ", ".join(missing))
+    print("набор исходников: %d обязательных файлов на месте" % len(KIT_FILES))
+
+    #  The manifest must describe the kit as it actually is.
+    manifest = os.path.join(kit, "MANIFEST.sha256")
+    listed = {}
+    for line in open(manifest, encoding="ascii"):
+        line = line.strip()
+        if line:
+            digest, name = line.split("  ", 1)
+            listed[name] = digest
+
+    bad = []
+    for name, digest in sorted(listed.items()):
+        path = os.path.join(kit, name.replace("/", os.sep))
+        if not os.path.exists(path):
+            bad.append("%s: файла нет" % name)
+        elif sha256(path) != digest:
+            bad.append("%s: хеш не совпадает" % name)
+    if bad:
+        return fail("набор исходников: " + "; ".join(bad[:5]))
+
+    on_disk = 0
+    for dirpath, dirs, files in os.walk(kit):
+        #  out/, rootfs/ and backup/ are produced by build.py, and
+        #  __pycache__ by Python importing the tools; none is part of the
+        #  kit as shipped.
+        dirs[:] = [d for d in dirs
+                   if d not in ("out", "rootfs", "backup", "__pycache__")]
+        for name in files:
+            if name.endswith(".pyc"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, name), kit)
+            if rel.replace(os.sep, "/") != "MANIFEST.sha256":
+                on_disk += 1
+    if on_disk != len(listed):
+        return fail("набор исходников: в манифесте %d файлов, на диске %d"
+                    % (len(listed), on_disk))
+
+    #  The base image inside the kit must be the same stock image.
+    inside = os.path.join(kit, "firmware", "ev3-image-1.10e.bin")
+    if sha256(inside) != sha256(STOCK):
+        return fail("набор исходников: стоковый образ внутри отличается")
+
+    size = 0
+    for dirpath, dirs, files in os.walk(kit):
+        dirs[:] = [d for d in dirs
+                   if d not in ("out", "rootfs", "backup", "__pycache__")]
+        size += sum(os.path.getsize(os.path.join(dirpath, f)) for f in files)
+    print("набор исходников: %d файлов, %.1f МБ, манифест сходится"
+          % (len(listed), size / 1048576))
+    print("                  пересборка: cd release/source && python build.py")
     return 0
 
 

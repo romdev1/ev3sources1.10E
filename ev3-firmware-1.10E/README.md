@@ -223,6 +223,8 @@ tools/mkbootscr.py         boot.scr для загрузчика EV3
 tools/verify_release.py    проверка папки release целиком
 tools/mksdimage.py         загрузочный SD-образ: MBR+FAT16+cramfs
 tools/verify_sdimage.py    разбор SD-образа с нуля
+tools/build_from_source.py пересборка из набора release/source
+tools/source_kit_README.md README для набора исходников
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
 tools/verify_mods.py       доказать, что кроме правок ничего не задето
 tools/make_bootlogo.py     генератор загрузочного логотипа
@@ -251,7 +253,21 @@ release/README.md       что внутри и что брать
 release/FLASH-USB.md    прошивка через USB, программой LEGO
 release/FLASH-SD.md     прошивка через microSD: два файла копированием
 release/BOOT-SD.md      загрузка с microSD: записать образ, ничего не пишет
+release/source/         исходники и инструменты для пересборки
 ```
+
+`release/source/` — самодостаточный набор: стоковая прошивка, все
+инструменты, реконструкция, официальные исходники LEGO, скрипт сборки.
+Он не ссылается ни на что за своими пределами:
+
+```powershell
+cd release\source
+python build.py
+```
+
+Скрипт собирает все восемь файлов заново в `out/` и сверяет их SHA256 с
+`../SHA256SUMS.txt`. Сейчас совпадают все восемь — набор действительно
+воспроизводит выпущенные бинарники побайтно.
 
 Собираются и проверяются одной командой:
 

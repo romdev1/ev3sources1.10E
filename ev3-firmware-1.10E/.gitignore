@@ -7,3 +7,9 @@ __pycache__/
 release/*.bin
 release/*.img
 release/restore/*.bin
+
+#  The source kit is a generated copy of tools/, reconstructed/, original/,
+#  docs/ and the stock image, so that release/ can be handed to someone as
+#  one folder.  It duplicates ~23 MB that git already tracks, so it is
+#  rebuilt by tools/make_release.py rather than committed.
+release/source/

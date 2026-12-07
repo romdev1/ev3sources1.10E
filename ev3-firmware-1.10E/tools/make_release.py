@@ -86,6 +86,80 @@ def slice_cramfs(image_path, out_path):
     return out_path
 
 
+#  ----------------------------------------------------------------------
+#  The source kit
+#  ----------------------------------------------------------------------
+
+KIT_DIRS = ["tools", "reconstructed", "original", "docs"]
+
+
+def copy_tree(src, dst):
+    """Copy a directory, skipping what does not belong in a kit."""
+    for dirpath, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git")]
+        rel = os.path.relpath(dirpath, src)
+        target = dst if rel == "." else os.path.join(dst, rel)
+        os.makedirs(target, exist_ok=True)
+        for name in files:
+            if name.endswith((".pyc", ".orig", ".bak")):
+                continue
+            shutil.copyfile(os.path.join(dirpath, name),
+                            os.path.join(target, name))
+
+
+def make_source_kit(tool):
+    """Write release/source/: sources, tools, base image, build script."""
+    kit = os.path.join(REL, "source")
+    print()
+    print("== набор исходников: %s ==" % kit)
+
+    if os.path.isdir(kit):
+        shutil.rmtree(kit)
+    os.makedirs(kit)
+
+    for name in KIT_DIRS:
+        src = os.path.join(ROOT, name)
+        if not os.path.isdir(src):
+            print("   нет %s/, пропускаю" % name)
+            continue
+        copy_tree(src, os.path.join(kit, name))
+        print("   %-14s скопирован" % (name + "/"))
+
+    #  The base image is what the whole build starts from.
+    os.makedirs(os.path.join(kit, "firmware"), exist_ok=True)
+    shutil.copyfile(STOCK, os.path.join(kit, "firmware",
+                                        "ev3-image-1.10e.bin"))
+    print("   %-14s скопирован" % "firmware/")
+
+    #  The build script and the readable boot script.
+    shutil.copyfile(os.path.join(HERE, "build_from_source.py"),
+                    os.path.join(kit, "build.py"))
+    shutil.copyfile(os.path.join(REL, "boot.scr.txt"),
+                    os.path.join(kit, "boot.scr.txt"))
+    shutil.copyfile(os.path.join(HERE, "source_kit_README.md"),
+                    os.path.join(kit, "README.md"))
+    print("   build.py, boot.scr.txt, README.md записаны")
+
+    #  A manifest of the kit itself, so a copy can be checked.
+    lines = []
+    for dirpath, dirs, files in os.walk(kit):
+        dirs.sort()
+        for name in sorted(files):
+            if name == "MANIFEST.sha256":
+                continue
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, kit).replace(os.sep, "/")
+            lines.append("%s  %s" % (sha256(path), rel))
+
+    with open(os.path.join(kit, "MANIFEST.sha256"), "w",
+              encoding="ascii", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+    total = sum(os.path.getsize(os.path.join(dirpath, name))
+                for dirpath, _d, files in os.walk(kit) for name in files)
+    print("   файлов %d, %.1f МБ" % (len(lines), total / 1048576))
+
+
 def main():
     if not os.path.exists(STOCK):
         sys.exit("нет стокового образа: %s" % STOCK)
@@ -147,6 +221,9 @@ def main():
         [tool("mkbootscr.py"),
          os.path.join(REL, "boot.scr.txt"),
          os.path.join(REL, "boot.scr")])
+
+    #  The source kit: everything needed to rebuild the artifacts above.
+    make_source_kit(tool)
 
     #  Checksums of everything that a card or a flasher will see.
     targets = [
