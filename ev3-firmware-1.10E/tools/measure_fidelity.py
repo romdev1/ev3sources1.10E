@@ -51,6 +51,8 @@ COMPILER_RT = re.compile(
     r"__truncdfsf2$|__fixsfsi$|__fixunssfsi$|__floatsisf$|__floatunsisf$|"
     r"__floatdisf$|__floatundisf$|__gtsf2$|__ltsf2$|__gesf2$|__lesf2$|"
     r"__eqsf2$|__nesf2$|__unordsf2$|__cmpsf2$|__adddf3$|__subdf3$|"
+    #  uf2d is stripped, so its compiler helpers keep their FUN_ name.
+    r"FUN_0000a888$|"
     r"__muldf3$|__divdf3$|__fixdfsi$|__floatsidf$|__floatunsidf$|"
     r"__aeabi_cf|__aeabi_fcmp|__aeabi_dcmp|__aeabi_fcm|__aeabi_dcm)")
 
@@ -67,6 +69,42 @@ ALIASES = {
     "IntB": "IntTacho",
     "IntC": "IntTacho",
     "IntD": "IntTacho",
+    #  uf2d is stripped, so Ghidra named its functions FUN_<address>.  The
+    #  reconstruction uses real names; map them here so the sizes can be
+    #  compared at all.
+    "FUN_0000a7dc": "BuildSector",      #  the FAT16 sector generator
+    "FUN_00009cb8": "WriteRequest",     #  host write, progress, restart
+    "FUN_00009004": "RunNbd",           #  the NBD request loop
+    "FUN_0000a194": "AddRootText",      #  add entries to the tree
+    "FUN_0000a048": "ReadDir",          #  build the entry list
+    "FUN_00009710": "SetUniqueNames",   #  "~N" disambiguation
+    "FUN_00009340": "Supervisor",       #  fork/waitpid loop
+    "FUN_00009444": "ShortNameLength",
+    "FUN_00009468": "SameBaseName",
+    "FUN_00009938": "NewEntryBlock",
+    "FUN_000096c0": "IsNameChar",
+    "FUN_0000959c": "ExpandName",
+    "FUN_00009960": "CopyShortName",
+    "FUN_000095f8": "ShortNameChecksum",
+    "FUN_000099f8": "NewNode",
+    "FUN_00009628": "AttachNode",
+    "FUN_00009b4c": "AddFileEntry",
+    "FUN_00009aac": "AddDirEntry",
+    "FUN_00009bfc": "NormalisePath",
+    "FUN_000097f0": "SetBackingFile",
+    "FUN_000098cc": "ClearBackingFile",
+    "FUN_00008ea0": "NbdRead",
+    "FUN_00008f7c": "NbdWrite",
+    "FUN_0000a448": "SplitDateTime",
+    "FUN_0000a3a8": "MountTree",
+    "FUN_0000ab14": "StatEntry",
+    "FUN_00008c74": "Swap64",
+    "FUN_00008cbc": "SetLunActive",
+    "FUN_00008d04": "Uf2Log",
+    "FUN_00008da0": "NbdIoctl",
+    "FUN_00008df0": "NbdChild",
+    "FUN_00008e48": "WriteAll",
+    "FUN_00008f24": "ReadAll",
 }
 
 

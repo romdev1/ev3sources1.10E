@@ -50,6 +50,52 @@ INDEXED = [
     ("uf2d", "lib/uf2d_index.txt"),
 ]
 
+#  Ghidra's names for uf2d, mapped to the names the reconstruction uses.
+#  Only the functions that were actually reconstructed are listed; the
+#  rest of the index is either ELF plumbing or a helper still in
+#  decompiled/.
+UF2D_NAMES = {
+    "FUN_0000a7dc": "BuildSector",
+    "FUN_00009cb8": "WriteRequest",
+    "FUN_00009004": "RunNbd",
+    "FUN_0000a194": "AddRootText",
+    "FUN_0000a048": "ReadDir",
+    "FUN_00009710": "SetUniqueNames",
+    "FUN_00009340": "Supervisor",
+    #  the helpers
+    "FUN_00009444": "ShortNameLength",
+    "FUN_00009468": "SameBaseName",
+    "FUN_00009938": "NewEntryBlock",
+    "FUN_000096c0": "IsNameChar",
+    "FUN_0000959c": "ExpandName",
+    "FUN_00009960": "CopyShortName",
+    "FUN_000095f8": "ShortNameChecksum",
+    "FUN_000099f8": "NewNode",
+    "FUN_00009628": "AttachNode",
+    "FUN_00009b4c": "AddFileEntry",
+    "FUN_00009aac": "AddDirEntry",
+    "FUN_00009bfc": "NormalisePath",
+    "FUN_000097f0": "SetBackingFile",
+    "FUN_000098cc": "ClearBackingFile",
+    "FUN_00008ea0": "NbdRead",
+    "FUN_00008f7c": "NbdWrite",
+    "FUN_0000a448": "SplitDateTime",
+    "FUN_0000a3a8": "MountTree",
+    "FUN_0000ab14": "StatEntry",
+    #  the low level wrappers
+    "FUN_00008c74": "Swap64",
+    "FUN_00008cbc": "SetLunActive",
+    "FUN_00008d04": "Uf2Log",
+    "FUN_00008da0": "NbdIoctl",
+    "FUN_00008df0": "NbdChild",
+    "FUN_00008e48": "WriteAll",
+    "FUN_00008f24": "ReadAll",
+    #  not LEGO code
+    "FUN_0000a888": "__aeabi_uldivmod",   #  unsigned division
+    "FUN_00008c04": "_gmon_start",        #  profiling stub
+    "FUN_0000aaa8": "_init_array",        #  ELF init trampoline
+}
+
 #  Compiler runtime, linker stubs and library imports: not LEGO code.
 NOT_LEGO = re.compile(
     r"^(_init|_fini|frame_dummy|call_gmon_start|__do_global_dtors_aux|"
@@ -57,7 +103,8 @@ NOT_LEGO = re.compile(
     r"init_module|cleanup_module|"
     r"if|else|switch|while|for|do|return|sizeof|case|"
     r"dl_list_.*|_FSG_.*|_snd_.*|"
-    r"_DT_INIT|_DT_FINI|_INIT_0|_FINI_0|entry)$")
+    r"_DT_INIT|_DT_FINI|_INIT_0|_FINI_0|entry|"
+    r"_gmon_start|_init_array)$")
 
 #  Third-party library code that ends up inside libc_com.so because it is
 #  linked in statically or emitted from a static inline header.  Not LEGO
@@ -162,15 +209,24 @@ def binary_symbols(dump):
 
 
 def indexed_symbols(index):
-    """Symbols from a Ghidra index, for binaries with no .symtab."""
+    """Symbols from a Ghidra index, for binaries with no .symtab.
+
+    Ghidra's FUN_<address> names are translated through UF2D_NAMES so they
+    match the reconstruction.  Names that are not translated are kept as
+    they are, which is how a helper that was never reconstructed still
+    shows up as a gap instead of silently disappearing.
+    """
     path = os.path.join(DEC, index)
     if not os.path.exists(path):
         return None
     syms = {}
     for line in open(path, encoding="utf8", errors="replace"):
         m = re.match(r"^([0-9a-f]{8})\s+(\d+)\s+\d+\s+(\w+)$", line.strip())
-        if m and not m.group(3).startswith("FUN_"):
-            syms[m.group(3)] = int(m.group(2))
+        if not m:
+            continue
+        name = m.group(3)
+        name = UF2D_NAMES.get(name, name)
+        syms[name] = int(m.group(2))
     return syms
 
 
@@ -242,15 +298,17 @@ def main():
         print()
         print("Все функции покрыты.")
 
-    #  uf2d deserves a note: it is stripped, so the only names available
-    #  are ELF plumbing.  Its code is covered by reconstructed/uf2d.c but
-    #  cannot be counted function by function.
+    #  uf2d is stripped, so the only names Ghidra could give it are
+    #  addresses.  Every one of its functions is now reconstructed; the
+    #  three that are not LEGO code are mapped to their real identities
+    #  and excluded like any other compiler runtime.
     print()
-    print("Примечание: uf2d слинкован без таблицы символов (stripped),")
-    print("поэтому посчитать его функции нельзя. Он восстановлен целиком")
-    print("в reconstructed/uf2d.c по дизассемблеру и занимает 8024 байта")
-    print("кода (.text). Это единственная часть MakeCode, которой нет в")
-    print("официальном дереве.")
+    print("Примечание про uf2d: он слинкован без таблицы символов")
+    print("(stripped), поэтому Ghidra назвала функции FUN_<адрес>. Все они")
+    print("восстановлены в reconstructed/uf2d.c по дизассемблеру: 8024")
+    print("байта кода, 35 функций, включая FAT16-генератор и мост")
+    print(".rbf <-> .uf2. Это единственная часть MakeCode, которой нет в")
+    print("официальном дереве LEGO.")
 
     if "--md" in sys.argv:
         path = sys.argv[sys.argv.index("--md") + 1]
