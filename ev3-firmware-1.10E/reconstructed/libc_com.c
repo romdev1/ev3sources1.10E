@@ -5829,6 +5829,125 @@ int cComClose(void)
 
 
 /* ------------------------------------------------------------------ */
+/*  WiFi: the access point table and the discovery beacon              */
+/* ------------------------------------------------------------------ */
+
+/*  The AP table holds records of 0x183 bytes.  The last byte of a record
+ *  (offset 0x182) is a flag byte; bit 1 means "connected".
+ *  cWiFiClearAll and cWiFiClearConnectFlags both clear it on every
+ *  record, which is why their bodies are identical.
+ */
+#define   AP_RECORD_SIZE      0x183
+#define   AP_FLAG_OFFSET      0x182
+#define   AP_FLAG_CONNECTED   0x02
+
+extern int            ApTableSize;            /* [sym]                 */
+extern unsigned char  ApTable[];              /* [sym]                 */
+
+void cWiFiClearAll(void)
+{
+  int  i;
+
+  if (ApTableSize > 1)
+  {
+    for (i = 0; i < ApTableSize; i++)
+    {
+      ApTable[i * AP_RECORD_SIZE + AP_FLAG_OFFSET] &= ~AP_FLAG_CONNECTED;
+    }
+  }
+}
+
+
+/*  Kept as a separate entry point because the UI calls it when the user
+ *  leaves the network screen.
+ */
+void cWiFiClearConnectFlags(void)
+{
+  int  i;
+
+  if (ApTableSize > 1)
+  {
+    for (i = 0; i < ApTableSize; i++)
+    {
+      ApTable[i * AP_RECORD_SIZE + AP_FLAG_OFFSET] &= ~AP_FLAG_CONNECTED;
+    }
+  }
+}
+
+
+/*  The discovery beacon.
+ *
+ *  Once a second the brick multicasts a small text block on UDP port
+ *  3015 so the PC software can find it without knowing its address.  The
+ *  block is four plain-text lines, CRLF terminated:
+ *
+ *      Serial-Number: 1234567890
+ *      Port: 5555
+ *      Name: EV3
+ *      Protocol: EV3
+ *
+ *  5555 (0x15B3) is the TCP port the brick listens on for the command
+ *  protocol; the beacon goes to the broadcast address on 3015 (0x0BC7).
+ *  Both numbers are fixed by the PC side.
+ *
+ *  Any send error closes the socket, so the next attempt re-opens it.
+ */
+extern int             UdpSocketDescriptor;   /* [sym]                 */
+extern int             UdpTxCount;            /* [sym]                 */
+extern char            MyBroadCastAdr[];      /* [sym]                 */
+extern char            BtSerialNo[];          /* [sym]                 */
+extern char            BrickName[];           /* [sym]                 */
+extern char            Buffer[];              /* [sym]                 */
+extern char            ServerAddr[];          /* [sym]  sockaddr_in    */
+
+extern void            cWiFiSetBtSerialNo(void);
+extern void            cWiFiSetBrickName(void);
+extern void            cWiFiUdpClientClose(void);
+extern int             sendto(int Sock, const void *Buf, unsigned int Len,
+                               int Flags, const void *Addr, int AddrLen);
+extern unsigned short  htons(unsigned short Value);
+extern unsigned int    inet_addr(const char *Text);
+
+#define   BEACON_PORT         3015            /*  0x0BC7               */
+#define   COMMAND_PORT        5555            /*  0x15B3               */
+
+int cWiFiTransmitBeacon(void)
+{
+  int  Result = 2;
+  int  Sent;
+
+  /*  The destination is rebuilt every time because the broadcast
+   *  address changes when the interface is reconfigured.
+   */
+  *(unsigned short *)(ServerAddr + 2) = htons(BEACON_PORT);
+  *(unsigned int *)(ServerAddr + 4)   = inet_addr(MyBroadCastAdr);
+
+  cWiFiSetBtSerialNo();
+  cWiFiSetBrickName();
+
+  sprintf(Buffer,
+          "Serial-Number: %s\r\nPort: %d\r\nName: %s\r\nProtocol: EV3\r\n",
+          BtSerialNo, COMMAND_PORT, BrickName);
+
+  Sent = sendto(UdpSocketDescriptor, Buffer, strlen(Buffer), 0,
+                ServerAddr, 16);
+
+  UdpTxCount = Sent;
+
+  if (Sent < 0)
+  {
+    cWiFiUdpClientClose();
+  }
+  else
+  {
+    Result = 0;
+  }
+
+  return Result;
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  What is here and what is not                                       */
 /*                                                                     */
 /*  Transcribed in this file:                                          */
@@ -5887,6 +6006,10 @@ int cComClose(void)
 /*    I2C bridge to the PIC                                            */
 /*      I2cCtrl                2816   I2cRead                 332      */
 /*      I2cWrite                288   I2cInit                 228      */
+/*                                                                     */
+/*    WiFi: table flags and the discovery beacon                       */
+/*      cWiFiClearAll           236   cWiFiClearConnectFlags  236      */
+/*      cWiFiTransmitBeacon     308                                    */
 /*                                                                     */
 /*  Not transcribed - declared and called exactly as the original      */
 /*  does, but their bodies are still only in decompiled/lib/:          */

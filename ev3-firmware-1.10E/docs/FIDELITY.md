@@ -11,9 +11,9 @@
 
 | всего функций | дословно | написано компактно | не написано |
 |---|---:|---:|---:|
-| 523 | 235 | 55 | 228 |
+| 523 | 238 | 55 | 225 |
 
-Покрытие кода: **51.8%** (242352 из 468284 байт).
+Покрытие кода: **51.9%** (243132 из 468284 байт).
 
 | модуль | функция | байт | Ghidra, симв. | верность | статус |
 |---|---|---:|---:|---:|---|
@@ -244,7 +244,7 @@
 | libc_com | `cWiFiTcpClose` | 316 | 728 | 0% | **нет** |
 | libc_com | `cBtDisconnect` | 312 | 715 | 0% | **нет** |
 | libc_com | `cWiFiSetPsk` | 312 | 659 | 0% | **нет** |
-| libc_com | `cWiFiTransmitBeacon` | 308 | 597 | 0% | **нет** |
+| libc_com | `cWiFiTransmitBeacon` | 308 | 597 | 122% | ок |
 | libc_com | `BtClearSearchListEntry` | 304 | 378 | 0% | **нет** |
 | libc_com | `cBtGetSearchListEntry` | 304 | 463 | 0% | **нет** |
 | libc_com | `BtSetOnOff` | 300 | 535 | 0% | **нет** |
@@ -282,8 +282,8 @@
 | libc_com | `cWiFiSetEncryptToNone` | 240 | 234 | 0% | **нет** |
 | libc_com | `cWiFiWaitForTcpConnection` | 240 | 363 | 0% | **нет** |
 | libc_com | `cDaisyPrepareNext` | 236 | 291 | 72% | ок |
-| libc_com | `cWiFiClearAll` | 236 | 250 | 0% | **нет** |
-| libc_com | `cWiFiClearConnectFlags` | 236 | 259 | 0% | **нет** |
+| libc_com | `cWiFiClearAll` | 236 | 250 | 76% | ок |
+| libc_com | `cWiFiClearConnectFlags` | 236 | 259 | 76% | ок |
 | libc_com | `cDaisyCheckBusyBit` | 232 | 438 | 79% | ок |
 | libc_com | `DaisyAsyncReadCallBack` | 232 | 362 | 0% | **нет** |
 | libc_com | `cDaisyExit` | 232 | 306 | 101% | ок |

@@ -121,10 +121,14 @@ def official_functions(moddir, only=None):
     if only is not None:
         files = [f for f in files if os.path.basename(f) in only]
 
+    #  Three brace styles occur in the tree: brace on the next line
+    #  (LEGO code), brace on the next line after an indented header
+    #  (nested definitions in c_ui.c), and the function name on one line
+    #  with "(" on the next (the TI PRU firmware).  All three must match.
     head = re.compile(
         r"^[ \t]*(?:static[ \t]+|inline[ \t]+)?"
         r"(?:[A-Za-z_][\w \t\*]*?[ \t\*\n])?"
-        r"([A-Za-z_]\w*)[ \t]*\([^;{]*\)[ \t]*\n[ \t]*\{", re.M)
+        r"([A-Za-z_]\w*)[ \t]*\n?[ \t]*\([^;{]*\)[ \t]*\n?[ \t]*\{", re.M)
 
     for path in files:
         text = open(path, encoding="utf8", errors="replace").read()
