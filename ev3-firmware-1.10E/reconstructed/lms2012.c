@@ -66,8 +66,11 @@
  */
 
 #include  <stdio.h>
+#include  <stdlib.h>
 #include  <string.h>
 #include  <unistd.h>
+#include  <fcntl.h>
+#include  <sys/ioctl.h>
 
 #include  "lms2012.h"
 
@@ -190,15 +193,19 @@ typedef struct
 #define   PROGRAM_RUNNING   0x40
 #define   PROGRAM_STOPPED   0x80
 
-/*  Object code table entry, 0xC bytes: offset into the image, a word
- *  the original does not use, and the trigger count.
+/*  Object code table entry, 0xC bytes:
+ *
+ *      +0x0  int    offset of the object's code in the image
+ *      +0x4  short  parent object, 0 for a top-level thread
+ *      +0x6  short  trigger count, 0 = start immediately
+ *      +0x8  int    size of the object's local data block
  */
 typedef struct
 {
   int             Offset;                      /* +0x00               */
-  unsigned char   Pad04[2];
+  unsigned short  Parent;                      /* +0x04               */
   unsigned short  Counter;                     /* +0x06               */
-  unsigned char   Pad08[4];                    /* +0x08               */
+  int             Size;                        /* +0x08               */
 } OBJECT_CODE;
 
 /*  Per-program variable table: 0x45 entries of four bytes.           */
@@ -220,6 +227,18 @@ int   cMemoryResize(unsigned short Pool, short Handle, int Count);
 int   cMemoryArraryPointer(unsigned short Pool, short Handle, void **Pointer);
 int   cMemoryGetUsage(int *Total, int *Free, char Force);
 int   cMemoryClose(unsigned short Pool);
+int   cMemoryOpen(unsigned short Pool, unsigned int Size, void **Pointer);
+int   cValidateProgram(unsigned short Program, int Image, int Globals,
+                       int Verbose);
+void  cValidateDisassemble(unsigned short Program, int Image, int Globals);
+char  cUiEscape(void);
+int   LogErrorGet(void);
+void  Info(void);
+int   cUiOpen(void);
+int   cOutputOpen(void);
+int   cInputOpen(void);
+int   cComOpen(void);
+int   cSoundOpen(void);
 int   ProgramReset(unsigned short Program, void *Image, int Length,
                    unsigned char Mode);
 void  ProgramEnd(unsigned short Program);
@@ -245,6 +264,13 @@ void  BreakSet(void);
 void  BreakPoint(void);
 void  Monitor(void);
 void  TstClose(void);
+int   GetAmountOfRamForImage(void *Image);
+void  PortCnvOutput(void);
+void  PortCnvInput(void);
+void  Random(void);
+void  NoteToFreq(void);
+int   CheckUsbstick(unsigned char *Present, unsigned int *A, unsigned int *B);
+int   TstOpen(unsigned short Timeout);
 int   mSchedInit(int ArgC, char **ArgV);
 int   mSchedCtrl(char *Restart);
 int   mSchedExit(void);
@@ -1117,6 +1143,181 @@ int ObjectExec(void)
 /*  Program lifecycle                                                  */
 /* ------------------------------------------------------------------ */
 
+/*  Size of the memory block an image needs at run time.
+ *
+ *  The image header (see docs/OPCODES.md) is:
+ *
+ *      +0x0   int    total size
+ *      +0x4   ...    the object code table, 0xC bytes per object
+ *      +0xA   short  number of objects
+ *
+ *  The block holds the global data, the descriptor pointer table and one
+ *  local data area per object, each aligned to four bytes.
+ */
+int GetAmountOfRamForImage(void *Image)
+{
+  unsigned char   *Base = (unsigned char *)Image;
+  unsigned short   Count;
+  unsigned short   i;
+  int              Total;
+
+  Count = *(unsigned short *)(Base + 0xA);
+
+  Total = ((*(int *)(Base + 0xC) + 3) & ~3) + (Count + 1) * 4;
+
+  for (i = 1; i <= Count; i++)
+  {
+    Total = ((OBJECT_CODE *)(Base + 4))[i].Size + ((Total + 3) & ~3) + 0xC;
+  }
+
+  return Total;
+}
+
+
+/*  Load a program image and make it ready to run.
+ *
+ *  <Image> is the validated .rbf in memory, <Length> the caller-supplied
+ *  local data (0 = use the block), <Mode> 1 = paused, 2 = triggered.
+ *
+ *  Returns 0 on success.  Anything else leaves the program in the
+ *  "running" state with no objects, which is how the caller detects the
+ *  failure.
+ */
+int ProgramReset(unsigned short Program, void *Image, int Length,
+                 unsigned char Mode)
+{
+  int             Result = 2;
+  unsigned char  *Base;
+  unsigned char  *Block;
+  unsigned char  *Descriptor;
+  unsigned char  *Local;
+  OBJECT        **Table;
+  OBJECT_CODE    *Codes;
+  unsigned short  Count;
+  unsigned short  i;
+  char            Slot;
+
+  PROG_STATUS(Program) = PROGRAM_RUNNING;
+  PROG_CHANGE(Program) = PROGRAM_RUNNING;
+  PROG_ERROR(Program)  = 2;
+
+  if (Image == NULL)
+  {
+    return Result;
+  }
+
+  if (cMemoryOpen(Program, (unsigned int)GetAmountOfRamForImage(Image),
+                  &Base) != 0)
+  {
+    return Result;
+  }
+
+  PROG_PAUSED(Program) = (Mode == 1) ? 1 : 0;
+
+  PROG_CODE(Program) = Image;
+
+  if (cValidateProgram(Program, (int)Image, (int)PROG_VARS(Program),
+                       VMInstance[OFF_TERMINAL]) != 0)
+  {
+    /*  A bad image is rejected before anything else is touched.  */
+    if (Program != 2)
+    {
+      LogErrorNumber(0x13);
+    }
+
+    return Result;
+  }
+
+  /*  Zero the whole block, then lay it out.  */
+  memset(Base, 0, (size_t)GetAmountOfRamForImage(Image));
+
+  for (Slot = 0; Slot < 4; Slot++)
+  {
+    *(int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x124) = 0;
+    *(int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x128) = 0;
+  }
+
+  Codes = (OBJECT_CODE *)((unsigned char *)Image + 4);
+  Count = *(unsigned short *)((unsigned char *)Image + 0xA);
+
+  PROG_OBJCNT(Program) = Count;
+  PROG_OBJDATA(Program) = Base;
+
+  PROG_DATA(Program) = (Length == 0) ? Base : (void *)Length;
+
+  /*  The descriptor pointer table sits right after the global data.   */
+  Table = (OBJECT **)((Base + *(int *)((unsigned char *)Image + 0xC) + 3) & ~3U);
+
+  PROG_OBJDESC(Program) = Table;
+  PROG_OBJTAB(Program)  = (unsigned char *)Image + 4;
+
+  Block = (unsigned char *)(Table + Count + 1);
+
+  for (i = 1; i <= Count; i++)
+  {
+    Block = (unsigned char *)(((unsigned long)Block + 3) & ~3UL);
+
+    Table[i] = (OBJECT *)Block;
+
+    Table[i]->Code    = (unsigned char *)Image + Codes[i].Offset;
+    Table[i]->Counter = Codes[i].Counter;
+
+    if ((Codes[i].Counter == 0) && (i < 2))
+    {
+      Table[i]->State = (Mode == 2) ? OBJECT_TRIGGERED : OBJECT_QUEUED;
+    }
+    else
+    {
+      Table[i]->State = OBJECT_DONE;
+    }
+
+    Table[i]->ReturnDispatch = 0;
+
+    /*  An object with no parent owns its data; otherwise it shares the
+     *  parent's block.  The descriptor itself is 0xC bytes.          */
+    if (Codes[i].Parent == 0)
+    {
+      Table[i]->Data = (unsigned char *)Table[i] + 0xC;
+    }
+    else
+    {
+      Table[i]->Data = (unsigned char *)Table[Codes[i].Parent] + 0xC;
+    }
+
+    Block = Block + Codes[i].Size + 0xC;
+  }
+
+  PROG_OBJID(Program)  = 1;
+  PROG_STATUS(Program) = PROGRAM_LOADING;
+  PROG_CHANGE(Program) = PROGRAM_LOADING;
+  PROG_ERROR(Program)  = 1;
+
+  Result = 0;
+
+  /*  The first program to use the brick opens the big subsystems.    */
+  if (Program == 1)
+  {
+    if (*(unsigned short *)VM(OFF_SCHED) == 0)
+    {
+      Result = 0;
+
+      Result |= cUiOpen();
+      Result |= cOutputOpen();
+      Result |= cInputOpen();
+      Result |= cComOpen();
+      Result |= cSoundOpen();
+    }
+
+    (*(unsigned short *)VM(OFF_SCHED))++;
+  }
+
+  PROG_INSTR(Program)    = 0;
+  PROG_START_MS(Program) = GetTimeMS();
+  PROG_START(Program)    = cTimerGetuS();
+
+  return Result;
+}
+
 /*  Load the running program's fields from its record.  */
 void ProgramInit(void)
 {
@@ -1783,7 +1984,7 @@ void Probe(void)
     if (Length != 0)
     {
       snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
-               "    PROBE  Prg=%d Obj=%d Offs=%ld Lng=%ld\r\n    {\r\n  ",
+               "    PROBE  Prg=%d Obj=%d Offs=%ld Lng=%ld\r\n    \x7b\r\n  ",
                Program, Object, (long)Offset, (long)Length);
       VmPrint((char *)VM(OFF_ERROR_TEXT));
 
@@ -1805,7 +2006,7 @@ void Probe(void)
         }
       }
 
-      VmPrint("\r\n    }\r\n");
+      VmPrint("\r\n    \x7d\r\n");
     }
   }
 }
@@ -2087,7 +2288,7 @@ int mSchedCtrl(char *Restart)
       }
 
       snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
-               "}\r\nPROGRAM \"%d\" FAIL BREAK just before %lu!\r\n",
+               "\x7d\r\nPROGRAM \"%d\" FAIL BREAK just before %lu!\r\n",
                CurrentProgramId(),
                (unsigned long)(*(int *)VM(OFF_IP) -
                                (int)PROG_CODE(CurrentProgramId())));
@@ -2168,7 +2369,7 @@ int mSchedExit(void)
   int   Result = 0;
   char  Command[250];
 
-  VmPrint("}\r\nVM STOPPED\r\n\n");
+  VmPrint("\x7d\r\nVM STOPPED\r\n\n");
 
   if (VMInstance[0x0724] == 1)
   {
@@ -2191,6 +2392,475 @@ int mSchedExit(void)
   closelog();
 
   return Result;
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  Opcodes: ports, random, notes, test mode                           */
+/* ------------------------------------------------------------------ */
+
+/*  PORT_CNV_OUTPUT: split an EV3 port number into the fields the output
+ *  layer wants.
+ *
+ *  A port number is decimal "LDI": L = layer, D = device group, I =
+ *  index within the group, each starting at 1.  So 12 is the second
+ *  output and 101 is the first input on the second layer.
+ *
+ *  Outputs: layer index (0-based), a two bit mask with one bit per
+ *  digit, and a flag that says which digit comes first in the mask.
+ */
+void PortCnvOutput(void)
+{
+  int    Port    = *(int *)PrimParPointer();
+  int    Layer   = Port / 100;
+  int    Group   = Port / 10;
+  unsigned char IndexBit = (unsigned char)(1 << ((Port % 10) - 1));
+  unsigned char GroupBit = (unsigned char)(1 << ((Group % 10) - 1));
+  char   Index;
+
+  Index = (char)((Layer % 10) - 1);
+
+  if (Index < 0)
+  {
+    Index = 0;
+  }
+
+  *(char *)PrimParPointer()           = Index;
+  *(unsigned char *)PrimParPointer()  = (unsigned char)(GroupBit | IndexBit);
+  *(unsigned char *)PrimParPointer()  = (IndexBit < GroupBit) ? 1 : 0;
+}
+
+
+/*  PORT_CNV_INPUT: the reverse, for the input layer.  */
+void PortCnvInput(void)
+{
+  int   Port  = *(int *)PrimParPointer();
+  char  Layer = (char)((Port / 100) % 10 - 1);
+
+  if (Layer < 0)
+  {
+    Layer = 0;
+  }
+
+  *(char *)PrimParPointer() = Layer;
+  *(char *)PrimParPointer() = (char)(Port % 10 - 1);
+}
+
+
+/*  RANDOM: a value in [Min, Max), scaled from rand().
+ *
+ *  The 15 bit modulus keeps the result in range on the 16 bit accumulator
+ *  the original uses; the rounding term makes the distribution match.
+ */
+void Random(void)
+{
+  short  Min = *(short *)PrimParPointer();
+  short  Max = *(short *)PrimParPointer();
+  short  Value;
+
+  Value = (short)rand();
+
+  if (Value < 0)
+  {
+    Value = -Value;
+  }
+
+  *(short *)PrimParPointer() =
+      (short)(((int)Value * ((int)Max - (int)Min) + 0x3FFF) / 0x7FFF) + Min;
+}
+
+
+/*  NOTE_TO_FREQ: note name to frequency in Hz.
+ *
+ *  The table holds three octaves of natural notes (C4..B6) followed by
+ *  the sharps, so "C5" and "C#5" both resolve.  An unknown name gives
+ *  440 Hz, the default the original starts with.
+ */
+void NoteToFreq(void)
+{
+  static const struct
+  {
+    char   Name[4];
+    short  Frequency;
+  } NoteFreq[36] =
+  {
+    { "C4",  262 }, { "D4",  294 }, { "E4",  330 }, { "F4",  349 },
+    { "G4",  392 }, { "A4",  440 }, { "B4",  494 }, { "C5",  523 },
+    { "D5",  587 }, { "E5",  659 }, { "F5",  698 }, { "G5",  784 },
+    { "A5",  880 }, { "B5",  988 }, { "C6", 1047 }, { "D6", 1175 },
+    { "E6", 1319 }, { "F6", 1397 }, { "G6", 1568 }, { "A6", 1760 },
+    { "B6", 1976 }, { "C#4", 277 }, { "D#4", 311 }, { "F#4", 370 },
+    { "G#4", 415 }, { "A#4", 466 }, { "C#5", 554 }, { "D#5", 622 },
+    { "F#5", 740 }, { "G#5", 831 }, { "A#5", 932 }, { "C#6", 1109 },
+    { "D#6", 1245 }, { "F#6", 1480 }, { "G#6", 1661 }, { "A#6", 1865 }
+  };
+
+  char  *Name = (char *)PrimParPointer();
+  short  Frequency = 440;
+  int    i;
+
+  for (i = 0; i < 36; i++)
+  {
+    if (strcmp(NoteFreq[i].Name, Name) == 0)
+    {
+      Frequency = NoteFreq[i].Frequency;
+    }
+  }
+
+  *(short *)PrimParPointer() = Frequency;
+}
+
+
+/*  On the final hardware there is no USB stick to probe: the port is
+ *  always reported absent.  Kept because the scheduler calls it.
+ */
+int CheckUsbstick(unsigned char *Present, unsigned int *A, unsigned int *B)
+{
+  *Present = 0;
+  *A       = 0;
+  *B       = 0;
+
+  return 0;
+}
+
+
+/*  TST_OPEN: put the test interface into pin and UART mode for
+ *  <Timeout> milliseconds.  Zero means "already open, just retime".
+ */
+int TstOpen(unsigned short Timeout)
+{
+  int  Result = 2;
+  int  File;
+
+  if ((Timeout != 0) && (Timeout < 0x7531))
+  {
+    if (*(unsigned short *)VM(OFF_TEST_TIME) == 0)
+    {
+      File = open("/dev/lms_tst_pin", O_RDWR);
+
+      if (File > 2)
+      {
+        ioctl(File, 0xC00B7401, 0);
+        close(File);
+
+        File = open("/dev/lms_tst_uart", O_RDWR);
+
+        if (File > 2)
+        {
+          ioctl(File, 0xC0487405, 0);
+          close(File);
+
+          Result = 0;
+
+          *(unsigned short *)VM(OFF_TEST_TIME) = Timeout;
+        }
+      }
+    }
+    else
+    {
+      Result = 0;
+
+      *(unsigned short *)VM(OFF_TEST_TIME) = Timeout;
+    }
+  }
+
+  return Result;
+}
+
+
+/*  TST_CLOSE: release the test interface.  */
+void TstClose(void)
+{
+  int  File;
+
+  if (*(unsigned short *)VM(OFF_TEST_TIME) != 0)
+  {
+    File = open("/dev/lms_tst_uart", O_RDWR);
+
+    if (File > 2)
+    {
+      ioctl(File, 0xC0487406, 0);
+      close(File);
+
+      File = open("/dev/lms_tst_pin", O_RDWR);
+
+      if (File > 2)
+      {
+        ioctl(File, 0xC00B7402, 0);
+        close(File);
+
+        *(unsigned short *)VM(OFF_TEST_TIME) = 0;
+      }
+    }
+  }
+}
+
+
+/*  INFO: the system information opcodes.
+ *
+ *      1  set error         2  get error       3  error text
+ *      4  get volume        5  set volume      6  get sleep minutes
+ *      7  set sleep minutes
+ *
+ *  ERRORTEXT (3) asks for the human readable form of an error number.
+ *  The original looks it up in a 34-entry table of 0x20-byte records;
+ *  that table could not be located in the image (Ghidra resolved its
+ *  address to code, so the reference is a GOT constant it did not
+ *  fold).  Until it is found, numbers outside the table fall back to
+ *  "Number %02d", which is what the original does for numbers past the
+ *  end of the table anyway.
+ */
+void Info(void)
+{
+  unsigned char  SubCode = *(unsigned char *)PrimParPointer();
+
+  switch (SubCode)
+  {
+    case 1:
+      LogErrorNumber((int)*(unsigned char *)PrimParPointer());
+      break;
+
+    case 2:
+      *(unsigned char *)PrimParPointer() = (unsigned char)LogErrorGet();
+      break;
+
+    case 3:
+      {
+        unsigned char  Number = *(unsigned char *)PrimParPointer();
+        char           Length = *(char *)PrimParPointer();
+        char          *Buffer = (char *)PrimParPointer();
+        char           Needed = 10;
+
+        if (VM_HANDLE >= 0)
+        {
+          if (Needed < Length || Length == -1)
+          {
+            Length = Needed;
+          }
+
+          Buffer = (char *)VmMemoryResize(VM_HANDLE, (int)Length);
+        }
+
+        if ((Buffer != NULL) && ((*Buffer = 0), Number != 0))
+        {
+          snprintf(Buffer, (int)Length, "Number %02d", Number);
+        }
+      }
+      break;
+
+    case 4:
+      *(unsigned char *)PrimParPointer() = GetVolumePercent();
+      break;
+
+    case 5:
+      SetVolumePercent((unsigned char)*(char *)PrimParPointer());
+      break;
+
+    case 6:
+      *(unsigned char *)PrimParPointer() = GetSleepMinutes();
+      break;
+
+    case 7:
+      SetSleepMinutes((unsigned char)*(char *)PrimParPointer());
+      break;
+
+    default:
+      break;
+  }
+}
+
+
+/*  MONITOR: the single-step debugger.
+ *
+ *  State 1 dumps the machine, state 2 waits for the UI: space runs one
+ *  opcode, '<' runs one and leaves, anything else stops stepping.
+ *  The dump shows the instruction pointer, sixteen bytes of code, the
+ *  global data, then one line per object with its state letter:
+ *
+ *      r queued   w triggered   s done   h calling   > current
+ */
+void Monitor(void)
+{
+  static int   SavedBudget;
+  unsigned int i;
+  unsigned int Length;
+  unsigned short Id;
+  unsigned char  State;
+  char           Letter;
+  int            Offset;
+
+  if (*(unsigned short *)VM(OFF_MONITOR) == 1)
+  {
+    SavedBudget = *(int *)VM(OFF_BUDGET);
+
+    snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+             "\r\n         %d %2d IP=%08lX -> ",
+             CurrentProgramId(), *(unsigned short *)VM(OFF_OBJ_ID),
+             (unsigned long)*(int *)VM(OFF_IP));
+
+    VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+    Length = 0x10;
+
+    for (i = 0; i < Length; i++)
+    {
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "%02X ",
+               *(unsigned char *)(*(int *)VM(OFF_IP) + i));
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+      if (((i & 3) == 3) && ((i & 0xF) != 0xF))
+      {
+        VmPrint(" ");
+      }
+
+      if (((i & 0xF) == 0xF) && (i < (Length - 1)))
+      {
+        VmPrint("\r\n");
+      }
+    }
+
+    VmPrint("\r\n");
+
+    snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "              GV=%08lX -> ",
+             (unsigned long)*(int *)VM(OFF_GLOBAL_DATA));
+
+    VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+    Length = *(unsigned int *)(*(int *)VM(OFF_PROG_CODE) + 0xC);
+
+    for (i = 0; i < Length; i++)
+    {
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "%02X ",
+               *(unsigned char *)(*(int *)VM(OFF_GLOBAL_DATA) + i));
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+      if (((i & 3) == 3) && ((i & 0xF) != 0xF))
+      {
+        VmPrint(" ");
+      }
+
+      if (((i & 0xF) == 0xF) && (i < (Length - 1)))
+      {
+        VmPrint("\r\n                             ");
+      }
+    }
+
+    VmPrint("\r\n");
+
+    for (Id = 1; Id <= *(unsigned short *)VM(OFF_OBJ_COUNT); Id++)
+    {
+      State = ((OBJECT **)VM(OFF_OBJ_DESC))[Id]->State;
+
+      switch (State)
+      {
+        case OBJECT_TRIGGERED:  Letter = 'w'; break;
+        case OBJECT_QUEUED:     Letter = 'r'; break;
+        case OBJECT_DONE:       Letter = 's'; break;
+        case OBJECT_CALLING:    Letter = 'h'; break;
+        default:                Letter = '?'; break;
+      }
+
+      if (Id == *(unsigned short *)VM(OFF_OBJ_ID))
+      {
+        Letter = '>';
+      }
+
+      {
+        OBJECT_CODE *Entry = (OBJECT_CODE *)((unsigned char *)VM(OFF_OBJ_TABLE) +
+                                             Id * sizeof(OBJECT_CODE));
+        unsigned char *Local = ((OBJECT **)VM(OFF_OBJ_DESC))[Id]->Data;
+
+        if (Entry->Parent == 0)
+        {
+          Length = (unsigned int)Entry->Size;
+        }
+        else
+        {
+          Length = (unsigned int)((OBJECT_CODE *)((unsigned char *)
+                                                   VM(OFF_OBJ_TABLE) +
+                                                   Entry->Parent *
+                                                   sizeof(OBJECT_CODE)))->Size;
+        }
+
+        snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+                 "         %c %2d LV=%08lX -> ", Letter, Id,
+                 (unsigned long)Local);
+
+        VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+        for (i = 0; i < Length; i++)
+        {
+          snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "%02X ", Local[i]);
+          VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+          if (((i & 3) == 3) && ((i & 0xF) != 0xF))
+          {
+            VmPrint(" ");
+          }
+
+          if (((i & 0xF) == 0xF) && (i < (Length - 1)))
+          {
+            VmPrint("\r\n                             ");
+          }
+        }
+
+        VmPrint("\r\n");
+      }
+    }
+
+    VmPrint("\r\n");
+
+    Offset = *(int *)VM(OFF_IP) - *(int *)VM(OFF_PROG_CODE);
+
+    cValidateDisassemble(CurrentProgramId(), *(int *)VM(OFF_PROG_CODE),
+                         (int)PROG_VARS(CurrentProgramId()));
+
+    (*(unsigned short *)VM(OFF_MONITOR))++;
+
+    cUiEscape();
+  }
+
+  if (*(unsigned short *)VM(OFF_MONITOR) == 2)
+  {
+    char  Key = cUiEscape();
+
+    if (Key == ' ')
+    {
+      *(int *)VM(OFF_BUDGET) = SavedBudget - 1;
+
+      {
+        unsigned char  OpCode = *(unsigned char *)VM(OFF_IP);
+
+        (*(int *)VM(OFF_IP))++;
+
+        PrimDispatchTabel[OpCode]();
+      }
+
+      (*(unsigned short *)VM(OFF_MONITOR))--;
+    }
+    else if (Key == '<')
+    {
+      *(int *)VM(OFF_BUDGET) = SavedBudget - 1;
+
+      {
+        unsigned char  OpCode = *(unsigned char *)VM(OFF_IP);
+
+        (*(int *)VM(OFF_IP))++;
+
+        PrimDispatchTabel[OpCode]();
+      }
+
+      *(unsigned short *)VM(OFF_MONITOR) = 0;
+    }
+    else
+    {
+      *(int *)VM(OFF_BUDGET) = 0;
+    }
+  }
+
+  (void)Offset;
 }
 
 
