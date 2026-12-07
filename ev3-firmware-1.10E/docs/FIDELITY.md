@@ -343,26 +343,26 @@
 | libc_input | `cInputCompressDevice` | 236 | 376 | 79% | ок |
 | libc_input | `cInputInsertTypeDataFile` | 204 | 570 | 66% | сокращено |
 | libc_input | `cInputCalDataExit` | 200 | 304 | 94% | ок |
-| libc_memory | `cMemoryFile` | 8556 | 21251 | 0% | **нет** |
+| libc_memory | `cMemoryFile` | 8556 | 21251 | 97% | ок |
 | libc_memory | `cMemoryArray` | 4204 | 11662 | 0% | **нет** |
 | libc_memory | `cMemoryFileName` | 2000 | 5113 | 0% | **нет** |
 | libc_memory | `cMemorySortEntry` | 1264 | 2456 | 0% | **нет** |
-| libc_memory | `cMemoryGetSubFolderName` | 792 | 1371 | 0% | **нет** |
+| libc_memory | `cMemoryGetSubFolderName` | 792 | 1371 | 84% | ок |
 | libc_memory | `cMemoryFreeHandle` | 752 | 948 | 76% | ок |
 | libc_memory | `cMemoryAlloc` | 692 | 941 | 77% | ок |
 | libc_memory | `cMemoryArrayWrite` | 672 | 2010 | 76% | ок |
-| libc_memory | `cMemoryReadFile` | 660 | 1461 | 88% | ок |
+| libc_memory | `cMemoryReadFile` | 660 | 1461 | 86% | ок |
 | libc_memory | `cMemoryGetCacheName` | 640 | 1030 | 0% | **нет** |
 | libc_memory | `cMemoryGetItemText` | 632 | 1304 | 0% | **нет** |
 | libc_memory | `cMemoryInit` | 600 | 1091 | 83% | ок |
-| libc_memory | `FindName` | 584 | 1292 | 0% | **нет** |
+| libc_memory | `FindName` | 584 | 1292 | 57% | сокращено |
 | libc_memory | `cMemoryArrayAppend` | 532 | 1626 | 66% | сокращено |
 | libc_memory | `cMemoryGetFolderItems` | 528 | 1286 | 0% | **нет** |
 | libc_memory | `cMemoryGetItemName` | 528 | 1191 | 0% | **нет** |
-| libc_memory | `cMemoryOpenFile` | 484 | 1100 | 120% | ок |
+| libc_memory | `cMemoryOpenFile` | 484 | 1100 | 119% | ок |
 | libc_memory | `cMemoryWriteFile` | 484 | 1040 | 111% | ок |
 | libc_memory | `cMemoryGetItemIcon` | 484 | 1027 | 0% | **нет** |
-| libc_memory | `cMemoryFindLogName` | 480 | 679 | 0% | **нет** |
+| libc_memory | `cMemoryFindLogName` | 480 | 679 | 74% | ок |
 | libc_memory | `cMemoryGetFileHandle` | 464 | 864 | 86% | ок |
 | libc_memory | `cMemoryReallocate` | 448 | 677 | 61% | сокращено |
 | libc_memory | `cMemoryOpenFolder` | 440 | 1136 | 0% | **нет** |
@@ -371,17 +371,17 @@
 | libc_memory | `cMemoryGetUsage` | 416 | 812 | 77% | ок |
 | libc_memory | `cMemoryGetIcon` | 400 | 975 | 0% | **нет** |
 | libc_memory | `cMemoryGetItem` | 392 | 919 | 0% | **нет** |
-| libc_memory | `cMemoryFindType` | 380 | 926 | 0% | **нет** |
-| libc_memory | `cMemoryFindSize` | 372 | 866 | 0% | **нет** |
-| libc_memory | `cMemoryDeleteCacheFile` | 360 | 565 | 0% | **нет** |
-| libc_memory | `cMemoryFindSubFolders` | 336 | 732 | 0% | **нет** |
+| libc_memory | `cMemoryFindType` | 380 | 926 | 58% | сокращено |
+| libc_memory | `cMemoryFindSize` | 372 | 866 | 73% | ок |
+| libc_memory | `cMemoryDeleteCacheFile` | 360 | 565 | 64% | сокращено |
+| libc_memory | `cMemoryFindSubFolders` | 336 | 732 | 72% | ок |
 | libc_memory | `cMemoryGetPointer` | 328 | 430 | 72% | ок |
 | libc_memory | `cMemoryFindFiles` | 328 | 725 | 0% | **нет** |
-| libc_memory | `cMemoryCheckFilename` | 324 | 992 | 85% | ок |
-| libc_memory | `ConstructFilename` | 316 | 564 | 0% | **нет** |
+| libc_memory | `cMemoryCheckFilename` | 324 | 992 | 87% | ок |
+| libc_memory | `ConstructFilename` | 316 | 564 | 100% | ок |
 | libc_memory | `cMemoryGetMediaName` | 316 | 560 | 0% | **нет** |
-| libc_memory | `cMemorySort` | 284 | 605 | 0% | **нет** |
-| libc_memory | `cMemoryDeleteSubFolders` | 272 | 729 | 0% | **нет** |
+| libc_memory | `cMemorySort` | 284 | 605 | 124% | ок |
+| libc_memory | `cMemoryDeleteSubFolders` | 272 | 729 | 83% | ок |
 | libc_memory | `cMemoryFilename` | 268 | 399 | 0% | **нет** |
 | libc_memory | `cMemoryFreePool` | 228 | 340 | 79% | ок |
 | libc_memory | `cMemoryExit` | 220 | 344 | 90% | ок |
@@ -581,10 +581,14 @@ USB-транспорт, `COM_GET`/`COM_SET`, загрузка файлов,
 
 Сделаны таблица хэндлов (5 пулов по 500), выделение и
 освобождение, `cMemoryResize` для массивов, учёт свободного
-места через `statvfs`, загрузка/сохранение `lastrun.rcf` и
-проверка имени файла. Не сделан файловый и папочный слой:
-`cMemoryFile` (8.5 КБ), `cMemoryArray` (4.2 КБ) и ещё ~40
-функций работы с путями и иконками.
+места через `statvfs`, загрузка/сохранение `lastrun.rcf`,
+проверка имени файла, весь диспетчер файловых опкодов
+`cMemoryFile` (97%) и его помощники: `ConstructFilename`,
+`FindName`, `FindDot`, `cMemorySort`, `cMemoryFindType`,
+`cMemoryFindSize`, `cMemoryFindSubFolders`,
+`cMemoryGetSubFolderName`, `cMemoryDeleteSubFolders`,
+`cMemoryFindLogName` и `cMemoryDeleteCacheFile`. Остались
+`cMemoryArray` (4.2 КБ) и слой иконок/проводника.
 
 ### lms2012 (сама VM)
 
