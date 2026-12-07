@@ -943,6 +943,199 @@ int cUiExit(void)
 
 
 /* ------------------------------------------------------------------ */
+/*  Battery thermal model                                              */
+/* ------------------------------------------------------------------ */
+
+/*  The model has two nodes, the battery cell and the electronics next to
+ *  it, and follows the same 11 constants that the 1.04 firmware read
+ *  from ../prjs/Const/TempConst.rtf (see cUiInitTemp in original-1.04).
+ *
+ *  In 1.04 this was split over three functions (init, check, exit); in
+ *  1.10E it is one function that is called every 400 ms and returns the
+ *  battery temperature.
+ *
+ *  The series resistance is not a constant: it is one of two quartics in
+ *  the pack voltage, and which one applies depends on whether the pack
+ *  has ever been above 7.5 V.  The coefficients below were read out of
+ *  .rodata of libc_ui.so, so they are exact, not fitted.
+ */
+
+/*  Pack voltage above which the "fresh pack" curve is left behind.    */
+#define   BAT_FRESH_LIMIT     7.5f
+
+/*  Integration step, seconds (the caller runs every 400 ms).          */
+#define   BAT_STEP            0.4f
+
+/*  Below this voltage the resistance curve is the first quartic.      */
+#define   BAT_CURVE_SPLIT     2.0f
+
+/*  Model state.  The original keeps these as file-scope statics with
+ *  names like T_bat_6555; the numbers are gone here because they were
+ *  just the compiler's local numbering.
+ */
+static int    BatSamples;          /*  how many readings so far         */
+static float  BatCurrentMean;      /*  running mean of the pack current */
+static float  BatTemp;             /*  cell temperature                 */
+static float  ElecTemp;            /*  electronics temperature          */
+static float  BatResistanceOld;    /*  previous model output            */
+static float  BatResistance;       /*  filtered series resistance       */
+static char   BatFreshSeen;        /*  'Y' once above 7.5 V was seen    */
+
+/*  The eleven constants, defaulted to the values from TempConst.rtf.
+ *  cUiInitTemp overwrites them when the file is present.
+ */
+float  R_bat_init           = 1.0f;
+float  heat_cap_bat         = 1.0f;
+float  K_bat_loss_to_elec   = 1.0f;
+float  K_bat_gain_from_elec = 1.0f;
+float  K_bat_to_room        = 0.0f;
+float  battery_power_boost  = 1.0f;
+float  R_bat_neg_gain       = 1.0f;
+float  K_elec_heat_slope    = 0.0f;
+float  K_elec_loss_to_bat   = 1.0f;
+float  K_elec_gain_from_bat = 1.0f;
+float  K_elec_to_room       = 0.0f;
+
+/*  One step of the thermal model.  Returns the cell temperature.       */
+float new_bat_temp(float Vbatt, float Ibatt)
+{
+  float  V2, V3, V4;
+  float  CurveLow;
+  float  CurveHigh;
+  float  Slope;
+  float  Intercept;
+  float  Heat;
+  float  ToElec;
+  float  FromElec;
+  float  ToRoom;
+  float  ElecHeat;
+  float  ElecToBat;
+  float  ElecFromBat;
+  float  ElecToRoom;
+  float  Delta;
+
+  /*  Running mean of the pack current.                                */
+  if (BatSamples < 1)
+  {
+    BatCurrentMean = Ibatt;
+  }
+  else
+  {
+    BatCurrentMean = ((float)BatSamples * BatCurrentMean + Ibatt) /
+                     (float)(BatSamples + 1);
+  }
+
+  BatSamples++;
+
+  /*  Two quartics in the pack voltage.                                */
+  V2 = Vbatt * Vbatt;
+  V3 = V2 * Vbatt;
+  V4 = V3 * Vbatt;
+
+  CurveLow = V4 *  0.014071f
+           + V3 * -0.335324f
+           + V2 *  2.933404f
+           + Vbatt * -11.243047f
+           + 16.897461f;
+
+  CurveHigh = V4 *  0.014420f
+            + V3 * -0.316728f
+            + V2 *  2.559347f
+            + Vbatt * -9.084076f
+            + 12.794176f;
+
+  /*  Linear interpolation between the two curves by current, exactly as
+   *  the original writes it (intercept is taken from the 1 A curve).
+   */
+  Slope     = (CurveLow - CurveHigh) / (0.05f - BAT_CURVE_SPLIT);
+  Intercept = CurveLow - Slope * CurveLow;
+  CurveLow  = Slope * BatCurrentMean + Intercept;
+
+  /*  A pack that has never been above 7.5 V uses the nominal value;    */
+  /*  once it has, the resistance follows the model with a filter that  */
+  /*  is faster going down than going up.                              */
+  if ((Vbatt > BAT_FRESH_LIMIT) && (BatFreshSeen != 'Y'))
+  {
+    BatResistance = R_bat_init;
+  }
+  else
+  {
+    Delta = CurveLow - BatResistanceOld;
+
+    if (Delta > 0.0f)
+    {
+      BatResistance = BatResistance + CurveLow - BatResistanceOld;
+    }
+    else
+    {
+      BatResistance = Delta * R_bat_neg_gain + BatResistance;
+    }
+
+    BatFreshSeen = 'Y';
+  }
+
+  BatResistanceOld = CurveLow;
+
+  /*  Joule heating in the pack: R * I^2 * dt, scaled by the boost and
+   *  divided by the thermal capacity.
+   */
+  Heat = BatResistance * Ibatt;
+  Heat = Heat * Ibatt;
+  Heat = Heat * BAT_STEP;
+  Heat = Heat * battery_power_boost;
+  Heat = Heat / heat_cap_bat;
+
+  /*  Exchange between the two nodes, and leakage to the room.         */
+  if (BatTemp > ElecTemp)
+  {
+    ToElec = (BatTemp - ElecTemp) * K_bat_loss_to_elec * BAT_STEP;
+  }
+  else
+  {
+    ToElec = 0.0f;
+  }
+
+  if (BatTemp < ElecTemp)
+  {
+    FromElec = (ElecTemp - BatTemp) * K_bat_gain_from_elec * BAT_STEP;
+  }
+  else
+  {
+    FromElec = 0.0f;
+  }
+
+  ToRoom = K_bat_to_room * BatTemp * BAT_STEP;
+
+  ElecHeat = K_elec_heat_slope * BAT_STEP;
+
+  if (ElecTemp > BatTemp)
+  {
+    ElecToBat = (ElecTemp - BatTemp) * K_elec_loss_to_bat * BAT_STEP;
+  }
+  else
+  {
+    ElecToBat = 0.0f;
+  }
+
+  if (ElecTemp < BatTemp)
+  {
+    ElecFromBat = (BatTemp - ElecTemp) * K_elec_gain_from_bat * BAT_STEP;
+  }
+  else
+  {
+    ElecFromBat = 0.0f;
+  }
+
+  ElecToRoom = K_elec_to_room * ElecTemp * BAT_STEP;
+
+  BatTemp = BatTemp + Heat + ToElec + FromElec + ToRoom;
+  ElecTemp = ElecTemp + ElecHeat + ElecToBat + ElecFromBat + ElecToRoom;
+
+  return BatTemp;
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  Not transcribed                                                    */
 /*                                                                     */
 /*  The widget layer.  Declared and called exactly as the original     */
@@ -955,7 +1148,6 @@ int cUiExit(void)
 /*    cUiKeyboard               4472   the text keyboard                */
 /*    cUiNotification           4204   popups                          */
 /*    cUiUpdate                 3676   the update loop                  */
-/*    new_bat_temp              3332   battery/temperature curves       */
 /*    cUiTextbox                3076   scrollable text                  */
 /*    cUiWrite                  2328   the bytecode UI_WRITE dispatcher */
 /*    cUiQuestion               2524                                   */

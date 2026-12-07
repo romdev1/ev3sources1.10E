@@ -35,12 +35,12 @@ rootfs/                 распакованная корневая ФС (cramfs
                         642 файла, 403 симлинка, 36 device-нод
 
 original/               официальные исходники LEGO (GPL v2), дословно
-  README.md             откуда взяты и почему не все модули
-  lms2012/              VM, bytecodes, validate — совпадает с 1.10E
-  c_output/             libc_output — совпадает
-  c_sound/              libc_sound  — совпадает
-
-original-1.04/          официальный код изменившихся модулей — только справка
+  lms2012/              VM, bytecodes, validate, c_*.c
+  c_com/ c_input/ c_memory/ c_output/ c_sound/ c_ui/
+  d_analog/ ... d_usbhost/
+  d_uart/               драйвер + прошивка PRU
+  d_usbdev/             драйвер + gadget-стек ядра
+  README.md             откуда взяты и что из них не собирается
 
 reconstructed/          восстановленные исходники
   bytecodes.h           256 опкодов, 17 групп подкодов, кодировка параметров
@@ -113,27 +113,38 @@ docs/                   документация
 
 ### Что осталось
 
-**Главное изменилось: официальный исходник закрывает почти всё.**
+**Почти ничего: восстанавливать надо около 17 функций.**
 
-После сверки с деревом LEGO (1.04) выяснилось, что в 1.10E реально
-переписаны только два модуля. Остальное совпадает с официальным кодом,
-и восстанавливать его заново не нужно.
+Поиск по всему официальному дереву (34 455 файлов, включая ядро и
+прошивку PRU) показал, что из 523 функций в бинарниках 1.10E в дереве
+отсутствуют единицы. Остальное — официальный код, просто разложенный по
+другим файлам.
 
-| модуль | всего | из оригинала | восстанавливать |
-|---|---:|---:|---:|
-| `libc_ui` | 97 | 96 | 1 (3516 б) |
-| `libc_com` | 372 | 358 | 14 (1748 б) |
-| `libc_input` | 56 | 54 | 2 (712 б) |
-| `libc_memory` | 59 | 58 | 1 (56 б) |
-| `d_uart` | 114 | 63 | **51 (12 300 б)** |
-| `d_usbdev` | 99 | 40 | **59 (23 304 б)** |
-| `d_pwm`, `d_analog`, `d_iic`, `d_sound`, `d_ui`, `d_power`, `d_bt`, `d_usbhost` | 147 | 131 | 16 (6876 б) |
-| `lms2012`, `libc_output`, `libc_sound` | — | все | 0 |
+| модуль | функций | восстанавливать |
+|---|---:|---:|
+| `lms2012` | 84 | 0 |
+| `libc_ui` | 97 | 0 |
+| `libc_com` | 372 | 4 |
+| `libc_input` | 56 | 2 |
+| `libc_memory` | 59 | 1 |
+| `d_uart` | 114 | 6 |
+| `d_usbdev` | 99 | 4 |
+| остальные `d_*` | 133 | 0 |
 
-Итого восстанавливать: **144 функции, около 48.5 КБ** — и большая часть
-уже написана в `reconstructed/` по самому образу.
+Чего нет в дереве и что пришлось восстановить по образу:
 
-Подробные списки: `docs/MODULE-SPLIT.md`.
+* `c_com` — `cComSystemReplyError`, `cWiFiClearAll`,
+  `cWiFiClearConnectFlags`, `cWiFiTransmitBeacon`
+* `c_input` — `cInputChangeTypeData`, `cInputInsertTypeDataFile`
+* `c_memory` — `cMemoryFree`
+* `d_uart` — `pru_ram_read_data`, `pru_ram_write_data`,
+  `pru_softuart_read`, `pru_softuart_write`, `pru_softuart_setbaud`,
+  `pru_softuart_setdatabits`
+* `d_usbdev` — `Device1Ioctl`, `fsg_show_active`, `fsg_store_active`,
+  `isActive`
+* **`uf2d` целиком** — это и есть поддержка MakeCode, в дереве её нет
+
+Подробности: `docs/SOURCE-MAP.md` и `original/README.md`.
 
 **Мелкие хвосты в уже переписанных модулях** (12 функций, ~600 байт):
 

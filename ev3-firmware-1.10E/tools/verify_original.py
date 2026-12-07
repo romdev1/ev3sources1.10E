@@ -24,13 +24,29 @@ DEC = os.path.join(ROOT, "decompiled")
 #  defined in lms2012.c; the other .c files in that directory are
 #  separate compilation units.
 MODULES = [
-    ("lms2012",  "libinfo/lms2012.txt",     ["lms2012.c"]),
-    ("c_output", "libinfo/libc_output.txt", None),
-    ("c_sound",  "libinfo/libc_sound.txt",  None),
+    ("lms2012",     "libinfo/lms2012.txt",      ["lms2012.c"]),
+    ("c_output",    "libinfo/libc_output.txt",  None),
+    ("c_sound",     "libinfo/libc_sound.txt",   None),
+    ("c_ui",        "libinfo/libc_ui.txt",      None),
+    ("c_com",       "libinfo/libc_com.txt",     None),
+    ("c_input",     "libinfo/libc_input.txt",   None),
+    ("c_memory",    "libinfo/libc_memory.txt",  None),
+    ("d_uart",      "modinfo/d_uart.txt",       None),
+    ("d_usbdev",    "modinfo/d_usbdev.txt",     None),
+    ("d_pwm",       "modinfo/d_pwm.txt",        None),
+    ("d_analog",    "modinfo/d_analog.txt",     None),
+    ("d_iic",       "modinfo/d_iic.txt",        None),
+    ("d_sound",     "modinfo/d_sound.txt",      None),
+    ("d_ui",        "modinfo/d_ui.txt",         None),
+    ("d_power",     "modinfo/d_power.txt",      None),
+    ("d_bt",        "modinfo/d_bt.txt",         None),
+    ("d_usbhost",   "modinfo/d_usbhost.txt",    None),
 ]
 
 STUB = re.compile(r"^(_init|_fini|frame_dummy|call_gmon_start|"
-                  r"__do_global_dtors_aux|__.*|_GLOBAL.*|stat|statvfs)$")
+                  r"__do_global_dtors_aux|__.*|_GLOBAL.*|stat|statvfs|"
+                  r"init_module|cleanup_module|"
+                  r"if|else|switch|while|for|do|return|sizeof|case)$")
 
 
 def mask(text):
@@ -89,15 +105,26 @@ def mask(text):
 
 
 def official_functions(moddir, only=None):
-    """Every function defined in the module's .c files."""
+    """Every function defined in the module's .c files.
+
+    Two details matter here and both bit me once:
+      * the brace may be indented (nested definitions in c_ui.c),
+      * some modules keep code in subdirectories (the PRU firmware in
+        d_uart, the gadget stack in d_usbdev), so the walk is recursive.
+    """
     names = {}
-    files = glob.glob(os.path.join(moddir, "*.c"))
+    files = []
+    for dirpath, _dirs, fs in os.walk(moddir):
+        for f in fs:
+            if f.endswith(".c"):
+                files.append(os.path.join(dirpath, f))
     if only is not None:
         files = [f for f in files if os.path.basename(f) in only]
 
     head = re.compile(
-        r"^[ \t]*(?:static[ \t]+)?[A-Za-z_][\w \t\*]*?[ \t\*]"
-        r"([A-Za-z_]\w*)[ \t]*\([^;{]*\)[ \t]*\n\{", re.M)
+        r"^[ \t]*(?:static[ \t]+|inline[ \t]+)?"
+        r"(?:[A-Za-z_][\w \t\*]*?[ \t\*\n])?"
+        r"([A-Za-z_]\w*)[ \t]*\([^;{]*\)[ \t]*\n[ \t]*\{", re.M)
 
     for path in files:
         text = open(path, encoding="utf8", errors="replace").read()
@@ -106,7 +133,7 @@ def official_functions(moddir, only=None):
 
         for m in head.finditer(clean):
             name = m.group(1)
-            brace = m.end() - 1
+            brace = clean.index("{", m.end() - 2)
             depth = 0
             i = brace
             while i < len(clean):
@@ -155,17 +182,18 @@ def main():
             continue
 
         bset = {n for n in b if not STUB.match(n)}
-        oset = set(o)
+        oset = {n for n in o if not STUB.match(n)}
 
         missing = sorted(bset - oset)
         extra = sorted(oset - bset)
 
         covered = 100.0 * len(bset & oset) / len(bset) if bset else 0
 
-        if not missing and not extra:
-            verdict = "совпадает"
-        elif not missing:
-            verdict = "совпадает (лишнее в источнике)"
+        #  Only "missing" is a problem: the binary has a function the
+        #  source does not.  Extra functions in the source are the ones
+        #  removed in 1.10E, which is expected.
+        if not missing:
+            verdict = "совпадает" if not extra else "совпадает (есть удалённые)"
         else:
             verdict = "НЕ СОВПАДАЕТ"
             bad += 1

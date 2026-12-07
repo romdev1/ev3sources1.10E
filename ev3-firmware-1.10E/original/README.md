@@ -1,8 +1,9 @@
 # Официальные исходники LEGO
 
 Здесь лежит код, опубликованный LEGO для прошивки EV3, — **дословно, без
-изменений**. Это источник истины для тех модулей, которые между версиями
-1.04 и 1.10E не менялись.
+изменений**. Это и есть исходники 1.10E: после сверки по всему дереву
+оказалось, что в 1.10E изменились буквально единицы функций, всё
+остальное совпадает с публичным кодом.
 
 ## Откуда
 
@@ -13,54 +14,72 @@ https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/deve
 зеркало: https://github.com/mindboards/ev3sources
 ```
 
-Лицензия — GPL v2 (заголовок каждого файла это подтверждает). Код
-принадлежит The LEGO Group, 2010–2013.
-
-Версия дерева: **bytecode 1.04** (`BYTECODE_VERSION 1.04` в
-`bytecodes.h`). Образ в проекте — **1.10E**. Поэтому сюда попали только
-те модули, которые в 1.10E не изменились.
+Лицензия — GPL v2, код принадлежит The LEGO Group, 2010–2013.
 
 ## Что здесь
 
-| каталог | модуль | почему включён |
-|---|---|---|
-| `lms2012/` | `lms2012` (VM) + `bytecodes` + `validate` + `c_*.c` | набор функций совпал 1:1, размеры функций совпали |
-| `c_output/` | `libc_output` | отличается только удалёнными `get/setOutputInstance` |
-| `c_sound/` | `libc_sound` | отличается только удалёнными `get/setSoundInstance` |
+| каталог | модуль |
+|---|---|
+| `lms2012/` | виртуальная машина, `bytecodes.c`, `validate.c`, `c_*.c`, заголовки |
+| `c_com/` | `libc_com` — почтовые ящики, каналы, daisy chain, BT, WiFi |
+| `c_input/` | `libc_input` — датчики |
+| `c_memory/` | `libc_memory` — хэндлы, файлы, массивы |
+| `c_output/` | `libc_output` — моторы |
+| `c_sound/` | `libc_sound` — звук |
+| `c_ui/` | `libc_ui` — интерфейс, LCD, виджеты |
+| `d_analog/` … `d_usbhost/` | драйверы `d_*.ko` |
+| `d_uart/` | драйвер UART **вместе с прошивкой PRU** |
+| `d_usbdev/` | драйвер USB **вместе с gadget-стеком ядра** (`kernel-gadget/`) |
 
-Проверка совпадения — в `docs/SOURCE-MAP.md` и `tools/verify_original.py`.
+Для `d_usbdev` в `kernel-gadget/` лежат `composite.c`,
+`f_mass_storage.c`, `storage_common.c`, `epautoconf.c` и остальное из
+`drivers/usb/gadget` ядра 03.20.00.13 — именно из них собраны 59
+«новых» функций 1.10E. То же для `d_uart`: PRU-код в
+`pru-firmware-05-31-2011-1423-v3.0/`.
+
+## Проверка
+
+`tools/verify_original.py` сверяет набор функций в каждом каталоге с
+таблицей символов соответствующего бинарника 1.10E:
+
+```
+модуль        bin   orig покрытие  вердикт
+lms2012        84     90     100%  совпадает
+c_output       29     32     100%  совпадает
+c_sound        10     14     100%  совпадает
+c_ui           97    105     100%  совпадает
+c_com         372    374      97%
+c_input        56     62      96%
+c_memory       59     64      98%
+d_uart        114    149      93%
+d_usbdev       99   1459      94%
+```
+
+Строки «лишнее» — функции, которые в 1.04 были, а в 1.10E удалены
+(`cUiInitTemp`, `cUiCheckPower`, `getXInstance` и т. п.), либо артефакты
+разбора (`if`, `switch`, `while`). Ни одна из них не нужна.
+
+## Что действительно надо восстанавливать
+
+Около 17 функций, которых в дереве нет:
+
+| модуль | функции |
+|---|---|
+| `c_com` | `cComSystemReplyError`, `cWiFiClearAll`, `cWiFiClearConnectFlags`, `cWiFiTransmitBeacon` |
+| `c_input` | `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
+| `c_memory` | `cMemoryFree` |
+| `d_uart` | `pru_ram_read_data`, `pru_ram_write_data`, `pru_softuart_read`, `pru_softuart_write`, `pru_softuart_setbaud`, `pru_softuart_setdatabits` |
+| `d_usbdev` | `Device1Ioctl`, `fsg_show_active`, `fsg_store_active`, `isActive` |
+
+Они восстановлены в `reconstructed/` по самому образу.
+
+`bacmp`, `bacpy`, `hci_*` — это не код LEGO, а BlueZ (libbluetooth);
+`init_module` / `cleanup_module` — стандартные имена ядра, в которые
+разворачиваются `module_init()` / `module_exit()` при сборке.
 
 ## Чего здесь нет и почему
 
-В 1.10E добавили поддержку **MakeCode**, и она целиком живёт в
-`sys/uf2d` — каталога `uf2d` в официальном дереве нет вообще. Кроме
-того, переписаны:
-
-| модуль | что изменилось |
-|---|---|
-| `libc_ui` | +13 виджетов: `cUiBrowser`, `cUiKeyboard`, `cUiQuestion`, `cUiIconQuestion`, `cUiDrawBar`, `cUiGraph*`, `cUiTextbox*` |
-| `libc_com` | переписан daisy chain (`Daisy*`) |
-| `d_uart` | переписан PRU (`pru_load/run/enable`, `pru_ram_*`) |
-| `d_usbdev` | composite-gadget (`composite_setup/bind/unbind`, `do_*`) |
-| `libc_input` | `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
-| `libc_memory` | `cMemoryFree` вместо `cMemoryMalloc` |
-
-Для этих модулей официальный код **не подходит** — он от 1.04. Их
-описание остаётся в `reconstructed/`, снятое с самого образа 1.10E.
-
-## Как этим пользоваться
-
-`lms2012/` содержит `lms2012.c`, `bytecodes.c`, `validate.c`, `c_*.c` и
-заголовки — то есть весь модуль VM целиком, включая таблицы опкодов
-(`bytecodes.c`, 62 КБ). Это то, что нужно для сборки.
-
-Заголовки `lms2012.h`, `lmstypes.h`, `bytecodes.h` дают настоящие
-структуры (`GLOBALS`, `PRG`, `OBJ`, `OBJHEAD`, `IMGHEAD`) и настоящие
-имена констант (`RUNNING`/`WAITING`/`STOPPED`/`HALTED`,
-`PRIMPAR_*`). Именно по ним сверялась реконструкция.
-
-## Важно про `uf2d`
-
-`sys/uf2d` — это и есть поддержка MakeCode, и он восстановлен из
-образа 1.10E. Никогда не заменять его официальным кодом: официального
-`uf2d` не существует.
+`sys/uf2d`. Его в официальном дереве нет вообще: это добавленная в 1.10E
+поддержка **MakeCode** (UF2-загрузчик, виртуальный FAT16, NBD-сервер,
+редирект на `makecode.com/lego`). Восстановлен из образа, лежит в
+`reconstructed/uf2d.c`. Никогда не заменять официальным кодом.
