@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Run every check in one go and print a single summary.
+
+Each check is a separate script with its own exit code.  The mandatory
+ones must all pass; verify_original.py is informational: it reports
+modules whose official text is missing the functions that 1.10E added,
+and those are exactly the functions reconstructed/ supplies, so its
+non-zero exit is expected and does not fail the run.
+
+Usage:  python tools/check_all.py
+"""
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+MANDATORY = [
+    ("syntax.py", "разбор C"),
+    ("lint.py", "структура"),
+    ("check_braces.py", "скобки"),
+    ("check_packets.py", "пакеты"),
+    ("check_uart.py", "UART"),
+    ("check_makecode.py", "MakeCode"),
+    ("coverage.py", "покрытие"),
+    ("verify_mods.py", "правки образа"),
+]
+
+INFORMATIONAL = [
+    ("verify_original.py", "официальный текст"),
+]
+
+
+def run(script, extra=()):
+    path = os.path.join(HERE, script)
+    proc = subprocess.run([sys.executable, path] + list(extra),
+                          capture_output=True, text=True,
+                          encoding="utf8", errors="replace")
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def tail(text, lines=3):
+    rows = [r for r in text.splitlines() if r.strip()]
+    return rows[-lines:] if rows else [""]
+
+
+def main():
+    print("=== обязательные ===")
+    failed = []
+
+    for script, label in MANDATORY:
+        extra = ["--rootfs"] if script == "check_makecode.py" else []
+        code, out = run(script, extra)
+        status = "ок" if code == 0 else "ОШИБКА"
+        print("%-22s %-16s %s" % (script, label, status))
+        if code != 0:
+            failed.append((script, out))
+
+    print()
+    print("=== справочные ===")
+
+    for script, label in INFORMATIONAL:
+        code, out = run(script)
+        note = "ок" if code == 0 else "есть расхождения"
+        print("%-22s %-16s %s" % (script, label, note))
+        for row in tail(out, 2):
+            print("    " + row)
+
+    print()
+    print("Расхождения в verify_original.py ожидаемы: это модули, где")
+    print("1.10E добавила функции, которых нет в официальном тексте. Они")
+    print("восстановлены в reconstructed/, а coverage.py считает их вместе.")
+    print()
+
+    if failed:
+        for script, out in failed:
+            print("== %s ==" % script)
+            for row in tail(out, 12):
+                print("   " + row)
+            print()
+        print("ИТОГ: провалено проверок: %d" % len(failed))
+        return 1
+
+    print("ИТОГ: все обязательные проверки прошли.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

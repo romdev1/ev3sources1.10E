@@ -221,11 +221,26 @@ HALTED  = 0x0080,   // приостановлен, идёт вызов
 ## Проверка перед сборкой
 
 ```
+python tools/check_all.py            # всё сразу, один итог
+```
+
+`check_all.py` запускает обязательные проверки (`syntax`, `lint`,
+`check_braces`, `check_packets`, `check_uart`, `check_makecode`,
+`coverage`, `verify_mods`) и печатает одну строку на каждую. Он же
+показывает `verify_original.py` как справочную: её ненулевой код
+ожидаем, это модули, где 1.10E добавила функции, которых нет в
+официальном тексте.
+
+По отдельности те же проверки:
+
+```
 python tools/verify_original.py      # набор функций по модулям
 python tools/check_makecode.py --rootfs    # MakeCode на месте
 python tools/check_braces.py         # реконструкции сбалансированы
 python tools/lint.py                 # дубликаты, вызовы в никуда, static
 python tools/syntax.py               # полный разбор C (pycparser)
+python tools/coverage.py             # каждая функция где-то есть
+python tools/verify_mods.py          # образ отличается только правками
 ```
 
 `verify_original.py` возвращает 1 при расхождении, `check_makecode.py` —

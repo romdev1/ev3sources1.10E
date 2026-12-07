@@ -268,6 +268,7 @@ tools/make_bootlogo.py     генератор загрузочного лого�
 tools/check_braces.py      проверка баланса скобок в .c
 tools/lint.py              дубликаты, вызовы в никуда, static
 tools/syntax.py            разбор C парсером (pycparser)
+tools/check_all.py         все проверки одной командой
 tools/decompile_mods.ps1   пакетный Ghidra по драйверам
 tools/decompile_lib.ps1    пакетный Ghidra по библиотекам
 tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
