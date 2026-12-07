@@ -40,6 +40,8 @@ original/               официальные исходники LEGO (GPL v2),
   c_output/             libc_output — совпадает
   c_sound/              libc_sound  — совпадает
 
+original-1.04/          официальный код изменившихся модулей — только справка
+
 reconstructed/          восстановленные исходники
   bytecodes.h           256 опкодов, 17 групп подкодов, кодировка параметров
   d_power.c  d_bt.c  d_ppboard.c  d_usbhost.c  d_display.c  d_ui.c
