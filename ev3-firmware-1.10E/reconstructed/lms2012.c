@@ -144,23 +144,39 @@ unsigned char  VMInstance[0x26E8];           /* [sym] */
 #define   PROG_STRIDE    0x114
 #define   OBJ_STRIDE     0x45 * 4
 
-/*  Per-program fields.  The block is 0x114 bytes per slot.            */
+/*  Per-program fields.  The block is 0x114 bytes per slot; names follow
+ *  the original PRG structure in lms2012.h.
+ */
 #define   PROG_INSTR(i)  (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x120))
-#define   PROG_DURATION(i)(*(int *)(VMInstance + (i) * PROG_STRIDE + 0x124))
+#define   PROG_INSTRTIME(i)(*(int *)(VMInstance + (i) * PROG_STRIDE + 0x124))
 #define   PROG_START_MS(i)(*(int *)(VMInstance + (i) * PROG_STRIDE + 0x128))
-#define   PROG_START(i)  (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x12C))
-#define   PROG_CODE(i)   (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x130))
-#define   PROG_OBJDATA(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x138))
-#define   PROG_OBJTAB(i) (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x13C))
-#define   PROG_OBJDESC(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x140))
-#define   PROG_IP(i)     (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x144))
-#define   PROG_DATA(i)   (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x148))
+#define   PROG_RUNTIME(i)(*(int *)(VMInstance + (i) * PROG_STRIDE + 0x12C))
+#define   PROG_IMAGE(i)  (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x130))
+#define   PROG_PDATA(i)  (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x134))
+#define   PROG_PGLOBAL(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x138))
+#define   PROG_OBJHEAD(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x13C))
+#define   PROG_OBJLIST(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x140))
+#define   PROG_OBJIP(i)  (*(void **)(VMInstance + (i) * PROG_STRIDE + 0x144))
+#define   PROG_OBJLOCAL(i)(*(void **)(VMInstance + (i) * PROG_STRIDE + 0x148))
 #define   PROG_OBJCNT(i) (*(unsigned short *)(VMInstance + (i) * PROG_STRIDE + 0x14C))
 #define   PROG_OBJID(i)  (*(unsigned short *)(VMInstance + (i) * PROG_STRIDE + 0x14E))
 #define   PROG_STATUS(i) (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x150))
 #define   PROG_CHANGE(i) (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x154))
-#define   PROG_ERROR(i)  (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x158))
-#define   PROG_PAUSED(i) (*(unsigned short *)(VMInstance + (i) * PROG_STRIDE + 0x1FC))
+#define   PROG_RESULT(i) (*(int *)(VMInstance + (i) * PROG_STRIDE + 0x158))
+#define   PROG_LABEL(i)  ((int *)(VMInstance + (i) * PROG_STRIDE + 0x17C))
+#define   PROG_DEBUG(i)  (*(unsigned short *)(VMInstance + (i) * PROG_STRIDE + 0x1FC))
+
+/*  Older names kept so the rest of the file reads unchanged.           */
+#define   PROG_DURATION(i)  PROG_INSTRTIME(i)
+#define   PROG_START(i)     PROG_RUNTIME(i)
+#define   PROG_CODE(i)      PROG_IMAGE(i)
+#define   PROG_OBJDATA(i)   PROG_PGLOBAL(i)
+#define   PROG_OBJTAB(i)    PROG_OBJHEAD(i)
+#define   PROG_OBJDESC(i)   PROG_OBJLIST(i)
+#define   PROG_IP(i)        PROG_OBJIP(i)
+#define   PROG_DATA(i)      PROG_OBJLOCAL(i)
+#define   PROG_ERROR(i)     PROG_RESULT(i)
+#define   PROG_PAUSED(i)    PROG_DEBUG(i)
 
 /*  Object descriptor, pointed to by the per-program descriptor table.
  *
@@ -182,18 +198,14 @@ typedef struct
   unsigned short  Counter;                     /* +0x0A               */
 } OBJECT;
 
-/*  Object states.  */
-#define   OBJECT_QUEUED     0x10
-#define   OBJECT_TRIGGERED  0x20
-#define   OBJECT_DONE       0x40
-#define   OBJECT_CALLING    0x80
-
-/*  Program status values.  */
-#define   PROGRAM_FREE      0x00
-#define   PROGRAM_LOADING   0x10
-#define   PROGRAM_READY     0x20
-#define   PROGRAM_RUNNING   0x40
-#define   PROGRAM_STOPPED   0x80
+/*  Object and program status.  The original uses one enum, OBJSTAT,
+ *  for both: a program is a thread of objects and moves through the
+ *  same states.  Values verified against bytecodes.h of the source.
+ */
+#define   RUNNING     0x10   /*  executing                     */
+#define   WAITING     0x20   /*  waiting for its last trigger   */
+#define   STOPPED     0x40   /*  stopped or not triggered yet   */
+#define   HALTED      0x80   /*  halted, a call is in progress  */
 
 /*  Object code table entry, 0xC bytes:
  *
@@ -210,8 +222,10 @@ typedef struct
   int             Size;                        /* +0x08               */
 } OBJECT_CODE;
 
-/*  Per-program variable table: 0x45 entries of four bytes.           */
-#define   PROG_VARS(i)   ((int *)(VMInstance + (i) * OBJ_STRIDE + 0x17C))
+/*  Per-program variable table used by the "small constant" operand form:
+ *  it is the label table, 0x45 entries of four bytes.
+ */
+#define   PROG_VARS(i)   PROG_LABEL(i)
 
 
 /*  Two flags live next to the instance, not inside it.               */
@@ -768,7 +782,7 @@ void ObjectEnQueue(unsigned short Id)
     Entry  = (OBJECT_CODE *)((unsigned char *)VM(OFF_OBJ_TABLE) +
                              Id * sizeof(OBJECT_CODE));
 
-    Object->State   = OBJECT_QUEUED;
+    Object->State   = RUNNING;
     Object->Code    = (unsigned char *)VM(OFF_PROG_CODE) + Entry->Offset;
     Object->Counter  = Entry->Counter;
   }
@@ -785,7 +799,7 @@ void ObjectDeQueue(unsigned short Id)
     Object = ((OBJECT **)VM(OFF_OBJ_DESC))[Id];
 
     Object->Code  = (unsigned char *)VM(OFF_IP);
-    Object->State = OBJECT_DONE;
+    Object->State = STOPPED;
 
     SetDispatchStatus(0x200);
   }
@@ -800,7 +814,7 @@ void ObjectTrig(void)
   unsigned short  Id = *(unsigned short *)PrimParPointer();
   OBJECT         *Object = ((OBJECT **)VM(OFF_OBJ_DESC))[Id];
 
-  Object->State = OBJECT_TRIGGERED;
+  Object->State = WAITING;
 
   if (Object->Counter != 0)
   {
@@ -823,7 +837,7 @@ void ObjectWait(void)
   int             Ip = *(int *)VM(OFF_IP);
   unsigned short  Id = *(unsigned short *)PrimParPointer();
 
-  if (((OBJECT **)VM(OFF_OBJ_DESC))[Id]->State != OBJECT_DONE)
+  if (((OBJECT **)VM(OFF_OBJ_DESC))[Id]->State != STOPPED)
   {
     *(int *)VM(OFF_IP) = Ip - 1;
 
@@ -840,7 +854,7 @@ void ObjectCall(void)
   OBJECT         *Callee = ((OBJECT **)VM(OFF_OBJ_DESC))[Id];
   OBJECT         *Caller;
 
-  if (Callee->State == OBJECT_DONE)
+  if (Callee->State == STOPPED)
   {
     PrimParPointer();
 
@@ -852,11 +866,11 @@ void ObjectCall(void)
 
     Caller = ((OBJECT **)VM(OFF_OBJ_DESC))[*(unsigned short *)VM(OFF_OBJ_ID)];
     Caller->Code  = (unsigned char *)VM(OFF_IP);
-    Caller->State = OBJECT_CALLING;
+    Caller->State = HALTED;
 
     *(unsigned short *)VM(OFF_OBJ_ID) = Id;
 
-    Callee->State = OBJECT_QUEUED;
+    Callee->State = RUNNING;
 
     *(int *)VM(OFF_IP)    = (int)Callee->Code;
     *(int *)VM(OFF_LOCAL_DATA) = (int)Callee->Data;
@@ -885,7 +899,7 @@ void ObjectReturn(void)
   CopyLocalsToPars(CallerId);
 
   Current->Code  = (unsigned char *)VM(OFF_IP);
-  Current->State = OBJECT_DONE;
+  Current->State = STOPPED;
 
   if (Current->ReturnDispatch != 0)
   {
@@ -896,7 +910,7 @@ void ObjectReturn(void)
 
   *(unsigned short *)VM(OFF_OBJ_ID) = CallerId;
 
-  Caller->State = OBJECT_QUEUED;
+  Caller->State = RUNNING;
 
   *(int *)VM(OFF_IP)    = (int)Caller->Code;
   *(int *)VM(OFF_LOCAL_DATA) = (int)Caller->Data;
@@ -1057,7 +1071,7 @@ void ObjectEnd(void)
 
   Object->Code  = (unsigned char *)PROG_CODE(CurrentProgramId()) +
                   Entry->Offset;
-  Object->State = OBJECT_DONE;
+  Object->State = STOPPED;
 
   SetDispatchStatus(0x200);
 }
@@ -1072,7 +1086,7 @@ int ObjectInit(void)
 
   if ((Id != 0) &&
       (Id <= *(unsigned short *)VM(OFF_OBJ_COUNT)) &&
-      (((OBJECT **)VM(OFF_OBJ_DESC))[Id]->State == OBJECT_QUEUED))
+      (((OBJECT **)VM(OFF_OBJ_DESC))[Id]->State == RUNNING))
   {
     Object = ((OBJECT **)VM(OFF_OBJ_DESC))[Id];
 
@@ -1103,11 +1117,11 @@ void ObjectExit(void)
 
   if ((Id != 0) &&
       (Id <= *(unsigned short *)VM(OFF_OBJ_COUNT)) &&
-      (PROG_STATUS(CurrentProgramId()) != PROGRAM_RUNNING))
+      (PROG_STATUS(CurrentProgramId()) != STOPPED))
   {
     Object = ((OBJECT **)VM(OFF_OBJ_DESC))[Id];
 
-    if (Object->State == OBJECT_QUEUED)
+    if (Object->State == RUNNING)
     {
       Object->Code = (unsigned char *)VM(OFF_IP);
     }
@@ -1129,9 +1143,9 @@ int ObjectExec(void)
   unsigned short *Id     = (unsigned short *)VM(OFF_OBJ_ID);
   OBJECT        **Table  = (OBJECT **)VM(OFF_OBJ_DESC);
 
-  if ((CurrentProgramId() == 0) && (PROG_STATUS(0) != PROGRAM_RUNNING))
+  if ((CurrentProgramId() == 0) && (PROG_STATUS(0) != STOPPED))
   {
-    if ((Max > 2) && (PROG_STATUS(3) != PROGRAM_RUNNING))
+    if ((Max > 2) && (PROG_STATUS(3) != STOPPED))
     {
       *Id = (*Id == 2) ? 3 : 2;
     }
@@ -1154,7 +1168,7 @@ int ObjectExec(void)
         Result = 4;
       }
     }
-    while ((Result == 0) && (Table[*Id]->State != OBJECT_QUEUED));
+    while ((Result == 0) && (Table[*Id]->State != RUNNING));
   }
 
   return Result;
@@ -1219,8 +1233,8 @@ int ProgramReset(unsigned short Program, void *Image, int Length,
   unsigned short  i;
   char            Slot;
 
-  PROG_STATUS(Program) = PROGRAM_RUNNING;
-  PROG_CHANGE(Program) = PROGRAM_RUNNING;
+  PROG_STATUS(Program) = STOPPED;
+  PROG_CHANGE(Program) = STOPPED;
   PROG_ERROR(Program)  = 2;
 
   if (Image == NULL)
@@ -1263,9 +1277,14 @@ int ProgramReset(unsigned short Program, void *Image, int Length,
   Count = *(unsigned short *)((unsigned char *)Image + 0xA);
 
   PROG_OBJCNT(Program) = Count;
-  PROG_OBJDATA(Program) = Base;
 
-  PROG_DATA(Program) = (Length == 0) ? Base : (void *)Length;
+  /*  pData is the whole block; pGlobal is the caller's buffer when one
+   *  was supplied, otherwise the start of the block.  These are two
+   *  different fields in the original and mixing them up shifts every
+   *  object's locals, so they are spelled out here.
+   */
+  PROG_PDATA(Program)   = Base;
+  PROG_PGLOBAL(Program) = (Length == 0) ? Base : (void *)Length;
 
   /*  The descriptor pointer table sits right after the global data.   */
   Table = (OBJECT **)((Base + *(int *)((unsigned char *)Image + 0xC) + 3) & ~3U);
@@ -1286,11 +1305,11 @@ int ProgramReset(unsigned short Program, void *Image, int Length,
 
     if ((Codes[i].Counter == 0) && (i < 2))
     {
-      Table[i]->State = (Mode == 2) ? OBJECT_TRIGGERED : OBJECT_QUEUED;
+      Table[i]->State = (Mode == 2) ? WAITING : RUNNING;
     }
     else
     {
-      Table[i]->State = OBJECT_DONE;
+      Table[i]->State = STOPPED;
     }
 
     Table[i]->ReturnDispatch = 0;
@@ -1310,8 +1329,8 @@ int ProgramReset(unsigned short Program, void *Image, int Length,
   }
 
   PROG_OBJID(Program)  = 1;
-  PROG_STATUS(Program) = PROGRAM_LOADING;
-  PROG_CHANGE(Program) = PROGRAM_LOADING;
+  PROG_STATUS(Program) = RUNNING;
+  PROG_CHANGE(Program) = RUNNING;
   PROG_ERROR(Program)  = 1;
 
   Result = 0;
@@ -1347,8 +1366,8 @@ void ProgramInit(void)
   unsigned char  *Record;
 
   if ((Id < 5) &&
-      ((PROG_STATUS(Id) == PROGRAM_LOADING) ||
-       (PROG_STATUS(Id) == PROGRAM_READY)))
+      ((PROG_STATUS(Id) == RUNNING) ||
+       (PROG_STATUS(Id) == WAITING)))
   {
     Record = (unsigned char *)VM(Id * PROG_STRIDE);
 
@@ -1406,7 +1425,7 @@ int ProgramExec(void)
 
   while ((i < 5) && (Result == 4))
   {
-    if (PROG_STATUS(i) != PROGRAM_RUNNING)
+    if (PROG_STATUS(i) != STOPPED)
     {
       Result = 0;
     }
@@ -1425,7 +1444,7 @@ int ProgramExec(void)
         *Id = 0;
       }
     }
-    while (PROG_STATUS(*Id) == PROGRAM_RUNNING);
+    while (PROG_STATUS(*Id) == STOPPED);
   }
 
   return Result;
@@ -1460,12 +1479,12 @@ int ProgramStatusChange(unsigned short Program)
  */
 void ProgramEnd(unsigned short Program)
 {
-  if (PROG_STATUS(Program) != PROGRAM_RUNNING)
+  if (PROG_STATUS(Program) != STOPPED)
   {
     PROG_DURATION(Program) = cTimerGetuS() - PROG_START(Program);
     PROG_OBJCNT(Program)   = 0;
-    PROG_STATUS(Program)   = PROGRAM_RUNNING;
-    PROG_CHANGE(Program)   = PROGRAM_RUNNING;
+    PROG_STATUS(Program)   = STOPPED;
+    PROG_CHANGE(Program)   = STOPPED;
 
     if ((Program != 0) && (Program != CurrentProgramId()))
     {
@@ -1515,14 +1534,14 @@ void ProgramStart(void)
   Image = *(void **)PrimParPointer();
   Mode  = *(unsigned char *)PrimParPointer();
 
-  if (PROG_STATUS(Program) == PROGRAM_RUNNING)
+  if (PROG_STATUS(Program) == STOPPED)
   {
     short  Current = CurrentProgramId();
 
     if ((Current == 2) || (Current == 3))
     {
-      if ((PROG_STATUS(2) == PROGRAM_RUNNING) &&
-          (PROG_STATUS(3) == PROGRAM_RUNNING))
+      if ((PROG_STATUS(2) == STOPPED) &&
+          (PROG_STATUS(3) == STOPPED))
       {
         ProgramReset(Program, Image, 0, Mode);
       }
@@ -1608,12 +1627,12 @@ void Do(void)
   void   *Image   = *(void **)PrimParPointer();
   int     Length  = *(int *)PrimParPointer();
 
-  if (ProgramStatus((unsigned short)Program) != PROGRAM_RUNNING)
+  if (ProgramStatus((unsigned short)Program) != STOPPED)
   {
     ProgramEnd(Program);
   }
 
-  if ((ProgramStatus((unsigned short)Program) == PROGRAM_RUNNING) &&
+  if ((ProgramStatus((unsigned short)Program) == STOPPED) &&
       (ProgramReset((unsigned short)Program, Image, Length, 0) != 0) &&
       (Program != 2))
   {
@@ -1898,7 +1917,7 @@ void MemoryRead(void)
   unsigned int    i;
 
   if ((Program < 5) &&
-      (PROG_STATUS(Program) != PROGRAM_RUNNING) &&
+      (PROG_STATUS(Program) != STOPPED) &&
       (Object <= PROG_OBJCNT(Program)))
   {
     if (Object == 0)
@@ -1943,7 +1962,7 @@ void MemoryWrite(void)
   unsigned int    i;
 
   if ((Program < 5) &&
-      (PROG_STATUS(Program) != PROGRAM_RUNNING) &&
+      (PROG_STATUS(Program) != STOPPED) &&
       (Object <= PROG_OBJCNT(Program)))
   {
     if (Object == 0)
@@ -1982,7 +2001,7 @@ void Probe(void)
   unsigned int    Available;
   unsigned int    i;
 
-  if (PROG_STATUS(Program) != PROGRAM_RUNNING)
+  if (PROG_STATUS(Program) != STOPPED)
   {
     if (Object == 0)
     {
@@ -2053,9 +2072,9 @@ void ProgramInfo(void)
       Object = *(unsigned short *)PrimParPointer();
 
       if ((Object != 0) && (Object <= PROG_OBJCNT(Program)) &&
-          (PROG_STATUS(Program) != PROGRAM_RUNNING))
+          (PROG_STATUS(Program) != STOPPED))
       {
-        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = OBJECT_DONE;
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = STOPPED;
       }
       break;
 
@@ -2063,7 +2082,7 @@ void ProgramInfo(void)
       Object = *(unsigned short *)PrimParPointer();
 
       if ((Object != 0) && (Object <= PROG_OBJCNT(Program)) &&
-          (PROG_STATUS(Program) != PROGRAM_RUNNING))
+          (PROG_STATUS(Program) != STOPPED))
       {
         if (Object == 1)
         {
@@ -2071,7 +2090,7 @@ void ProgramInfo(void)
           PROG_START(Program)    = cTimerGetuS();
         }
 
-        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = OBJECT_QUEUED;
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = RUNNING;
 
         ((OBJECT **)PROG_OBJDESC(Program))[Object]->Code =
             (unsigned char *)PROG_CODE(Program) +
@@ -2123,7 +2142,7 @@ void BreakSet(void)
   int            *Saved;
   unsigned char  *Image;
 
-  if ((Slot < 4) && (PROG_STATUS(Program) != PROGRAM_RUNNING))
+  if ((Slot < 4) && (PROG_STATUS(Program) != STOPPED))
   {
     Position = (int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x124);
     Saved    = (int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x128);
@@ -2396,7 +2415,7 @@ int mSchedInit(int ArgC, char **ArgV)
 
   for (Program = 0; Program < 5; Program++)
   {
-    PROG_STATUS(Program) = PROGRAM_RUNNING;
+    PROG_STATUS(Program) = STOPPED;
     PROG_CHANGE(Program) = 0;
   }
 
@@ -3000,10 +3019,10 @@ void Monitor(void)
 
       switch (State)
       {
-        case OBJECT_TRIGGERED:  Letter = 'w'; break;
-        case OBJECT_QUEUED:     Letter = 'r'; break;
-        case OBJECT_DONE:       Letter = 's'; break;
-        case OBJECT_CALLING:    Letter = 'h'; break;
+        case WAITING:  Letter = 'w'; break;
+        case RUNNING:     Letter = 'r'; break;
+        case STOPPED:       Letter = 's'; break;
+        case HALTED:    Letter = 'h'; break;
         default:                Letter = '?'; break;
       }
 

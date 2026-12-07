@@ -11,7 +11,7 @@
 
 | всего функций | дословно | написано компактно | не написано |
 |---|---:|---:|---:|
-| 523 | 236 | 53 | 229 |
+| 523 | 235 | 54 | 229 |
 
 Покрытие кода: **51.0%** (239020 из 468284 байт).
 
@@ -459,43 +459,43 @@
 | libc_ui | `FUN_0002ddbc` | 216 | 1650 | 0% | **нет** |
 | libc_ui | `dLcdFillRect` | 208 | 569 | 0% | **нет** |
 | libc_ui | `dLcdAutoUpdate` | 200 | 256 | 0% | **нет** |
-| lms2012 | `ProgramReset` | 3168 | 6225 | 54% | сокращено |
+| lms2012 | `ProgramReset` | 3168 | 6225 | 58% | сокращено |
 | lms2012 | `Strings` | 2996 | 7941 | 94% | ок |
 | lms2012 | `mSchedInit` | 1972 | 4404 | 90% | ок |
 | lms2012 | `Tst` | 1952 | 5584 | 89% | ок |
-| lms2012 | `Monitor` | 1616 | 4121 | 109% | ок |
+| lms2012 | `Monitor` | 1616 | 4121 | 108% | ок |
 | lms2012 | `PrimParPointer` | 1596 | 3773 | 112% | ок |
 | lms2012 | `mSchedCtrl` | 1376 | 3193 | 109% | ок |
-| lms2012 | `ProgramInfo` | 1340 | 2644 | 76% | ок |
+| lms2012 | `ProgramInfo` | 1340 | 2644 | 75% | ок |
 | lms2012 | `CopyLocalsToPars` | 948 | 2700 | 57% | сокращено |
 | lms2012 | `CopyParsToLocals` | 900 | 2515 | 59% | сокращено |
-| lms2012 | `BreakSet` | 896 | 1401 | 63% | сокращено |
+| lms2012 | `BreakSet` | 896 | 1401 | 62% | сокращено |
 | lms2012 | `CheckSdcard` | 780 | 1929 | 81% | ок |
 | lms2012 | `Probe` | 740 | 1944 | 87% | ок |
-| lms2012 | `ProgramEnd` | 696 | 1190 | 73% | ок |
+| lms2012 | `ProgramEnd` | 696 | 1190 | 71% | ок |
 | lms2012 | `ExecuteByteCode` | 692 | 1734 | 100% | ок |
-| lms2012 | `MemoryRead` | 628 | 1387 | 81% | ок |
+| lms2012 | `MemoryRead` | 628 | 1387 | 80% | ок |
 | lms2012 | `MemoryWrite` | 608 | 1320 | 81% | ок |
 | lms2012 | `Info` | 592 | 1809 | 72% | ок |
 | lms2012 | `PrimParAdvance` | 548 | 1163 | 85% | ок |
 | lms2012 | `BreakPoint` | 516 | 1076 | 102% | ок |
-| lms2012 | `ObjectCall` | 440 | 1164 | 71% | ок |
+| lms2012 | `ObjectCall` | 440 | 1164 | 70% | сокращено |
 | lms2012 | `PortCnvOutput` | 440 | 655 | 85% | ок |
 | lms2012 | `GetAmountOfRamForImage` | 428 | 475 | 85% | ок |
 | lms2012 | `ObjectReturn` | 428 | 1077 | 66% | сокращено |
-| lms2012 | `ObjectExec` | 364 | 858 | 83% | ок |
+| lms2012 | `ObjectExec` | 364 | 858 | 80% | ок |
 | lms2012 | `ProgramExit` | 316 | 1008 | 68% | сокращено |
-| lms2012 | `ProgramStart` | 316 | 716 | 94% | ок |
-| lms2012 | `ProgramExec` | 312 | 559 | 79% | ок |
-| lms2012 | `ProgramInit` | 300 | 943 | 87% | ок |
-| lms2012 | `ObjectInit` | 300 | 727 | 85% | ок |
+| lms2012 | `ProgramStart` | 316 | 716 | 91% | ок |
+| lms2012 | `ProgramExec` | 312 | 559 | 76% | ок |
+| lms2012 | `ProgramInit` | 300 | 943 | 85% | ок |
+| lms2012 | `ObjectInit` | 300 | 727 | 84% | ок |
 | lms2012 | `PortCnvInput` | 276 | 435 | 56% | сокращено |
 | lms2012 | `mSchedExit` | 272 | 727 | 68% | сокращено |
-| lms2012 | `ObjectEnd` | 260 | 474 | 108% | ок |
+| lms2012 | `ObjectEnd` | 260 | 474 | 107% | ок |
 | lms2012 | `TstOpen` | 256 | 631 | 107% | ок |
-| lms2012 | `ObjectEnQueue` | 240 | 503 | 95% | ок |
-| lms2012 | `ObjectExit` | 228 | 467 | 86% | ок |
-| lms2012 | `ObjectTrig` | 208 | 572 | 58% | сокращено |
+| lms2012 | `ObjectEnQueue` | 240 | 503 | 94% | ок |
+| lms2012 | `ObjectExit` | 228 | 467 | 83% | ок |
+| lms2012 | `ObjectTrig` | 208 | 572 | 56% | сокращено |
 | validate | `cValidateDisassemble` | 5536 | 18668 | 0% | **нет** |
 | validate | `cValidateBytecode` | 3588 | 11411 | 40% | через `ReadOperand` |
 | validate | `cValidateDisassembleProgram` | 2004 | 5702 | 90% | ок |
