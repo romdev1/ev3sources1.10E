@@ -11,9 +11,9 @@
 
 | всего функций | дословно | написано компактно | не написано |
 |---|---:|---:|---:|
-| 523 | 234 | 53 | 231 |
+| 523 | 236 | 53 | 229 |
 
-Покрытие кода: **50.3%** (235668 из 468284 байт).
+Покрытие кода: **51.0%** (239020 из 468284 байт).
 
 | модуль | функция | байт | Ghidra, симв. | верность | статус |
 |---|---|---:|---:|---:|---|
@@ -498,8 +498,8 @@
 | lms2012 | `ObjectTrig` | 208 | 572 | 58% | сокращено |
 | validate | `cValidateDisassemble` | 5536 | 18668 | 0% | **нет** |
 | validate | `cValidateBytecode` | 3588 | 11411 | 40% | через `ReadOperand` |
-| validate | `cValidateDisassembleProgram` | 2004 | 5702 | 0% | **нет** |
-| validate | `ShowOpcode` | 1348 | 3261 | 0% | **нет** |
+| validate | `cValidateDisassembleProgram` | 2004 | 5702 | 90% | ок |
+| validate | `ShowOpcode` | 1348 | 3261 | 80% | ок |
 | validate | `cValidateProgram` | 932 | 2512 | 83% | ок |
 | validate | `cValidateCheckAlignment` | 208 | 421 | 76% | ок |
 | uf2d | `FUN_0000a7dc` | 1172 | 6699 | 0% | **нет** |

@@ -76,7 +76,10 @@ int   cValidateBytecode(int Image, unsigned int *Ip, int *Jumps);
 void  cValidateDisassembleProgram(unsigned short Program, int Image,
                                   int Globals);
 void  cValidateDisassemble(unsigned short Program, int Image, int Globals);
-void  ShowOpcode(void);
+int   cValidateDisassembleProgram(unsigned short Program, int Image,
+                                  int Globals);
+int   cValidateDisassemble(int Image, int *Ip, int Globals);
+void  ShowOpcode(unsigned char Opcode, char *Text, size_t Size);
 
 
 int cValidateInit(void)
@@ -618,17 +621,366 @@ int cValidateBytecode(int Image, unsigned int *Ip, int *Jumps)
 }
 
 /* ------------------------------------------------------------------ */
+/*  The disassembler                                                   */
+/* ------------------------------------------------------------------ */
+
+/*  Parameter type names, indexed by (nibble - PT_DATA8).  Six entries,
+ *  matching the table in .rodata; the original indexes past the end for
+ *  PT_ANY (15), which reads the ParMin table as text.
+ */
+const char  ParTypeNames[6][8] =
+{
+  "DATA8",
+  "DATA16",
+  "DATA32",
+  "DATAF",
+  "STRING",
+  "UNKNOWN"
+};
+
+/*  Text form of one opcode and its whole parameter list.
+ *
+ *  This is the header printer: for an opcode with subcodes it lists
+ *  every named subcode of its group, one per line, each with its own
+ *  parameter list.  <Text> receives the result and must hold <Size>
+ *  bytes.
+ */
+void ShowOpcode(unsigned char Opcode, char *Text, size_t Size)
+{
+  char           Saved[255];
+  char          *Type;
+  unsigned int   Params;
+  unsigned int   Nibble;
+  unsigned int   Group;
+  int            Code;
+  int            Written;
+  int            Pad;
+  char           Listed = 0;
+
+  *Text = 0;
+
+  if (OpCodes[Opcode].Name == NULL)
+  {
+    return;
+  }
+
+  Written = snprintf(Text, Size, "  %s,", OpCodes[Opcode].Name);
+
+  Pad = 0x17 - Written;
+
+  Written += snprintf(Text + Written, Size - Written, "%*.*s",
+                      0x17 - Written, Pad, "");
+
+  Params = OpCodes[Opcode].Params;
+
+  do
+  {
+    Nibble = Params & 0xF;
+
+    /*  A subcode byte: print every named subcode of the group.  */
+    if (Nibble == PT_SUBCODE)
+    {
+      Params >>= 4;
+      Group   = Params & 0xF;
+
+      for (Code = 0; Code < 0x21; Code++)
+      {
+        Params = 0;
+
+        if (SubCodes[Group][Code].Name != NULL)
+        {
+          if (Listed == 0)
+          {
+            snprintf(Saved, 0xFF, "%s", Text);
+          }
+          else
+          {
+            Written += snprintf(Text + Written, Size - Written, "\r\n");
+            Written += snprintf(Text + Written, Size - Written, "%s", Saved);
+          }
+
+          Listed = 1;
+
+          Written += snprintf(Text + Written, Size - Written, "%s, ",
+                              SubCodes[Group][Code].Name);
+
+          Params = SubCodes[Group][Code].Params;
+        }
+
+        /*  Everything but the count nibble is a parameter type.  */
+        for (; (Params & 0xF) > 7; Params >>= 4)
+        {
+          if (((Params >> 4) & 0xF) != PT_SUBCODE)
+          {
+            Type = (char *)ParTypeNames[(Params & 0xF) - PT_DATA8];
+
+            Written += snprintf(Text + Written, Size - Written, "%s, ",
+                                Type);
+          }
+        }
+      }
+    }
+
+    /*  A bare parameter: one type, no subcode.  */
+    if ((Nibble == PT_COUNT) || (Nibble == PT_LABEL))
+    {
+      if (((Params >> 4) & 0xF) != PT_SUBCODE)
+      {
+        Written += snprintf(Text + Written, Size - Written, "%s, ",
+                            ParTypeNames[0]);
+      }
+
+      Params >>= 4;
+    }
+
+    /*  A repeated parameter carries its type in the next nibble.  */
+    if (Nibble == PT_REPEAT)
+    {
+      Params >>= 4;
+    }
+
+    if (Nibble > 7)
+    {
+      if (((Params >> 4) & 0xF) != PT_SUBCODE)
+      {
+        Type = (char *)ParTypeNames[(Params & 0xF) - PT_DATA8];
+
+        Written += snprintf(Text + Written, Size - Written, "%s, ", Type);
+      }
+
+      Params >>= 4;
+    }
+  }
+  while (Nibble != PT_NONE);
+
+  snprintf(Text + Written, Size - Written, "\r\n");
+}
+
+
+/*  Print one program as a C array.
+ *
+ *  The output is a compilable listing: the program header, one header
+ *  call per object, then the bytes of each object with the mnemonics in
+ *  the comments.  It is the same format the PC tools use, which makes
+ *  the brick's own disassembler output directly usable.
+ */
+int cValidateDisassembleProgram(unsigned short Program, int Image,
+                                int Globals)
+{
+  int             Result = 0;
+  unsigned short  Count;
+  unsigned short  Id;
+  unsigned int    Offset;
+  unsigned int    Start;
+  unsigned int    End;
+  unsigned int    HeaderSize;
+  unsigned int    Next;
+  unsigned int    ErrorAt;
+  unsigned int    Value;
+  unsigned char   Byte;
+  char            Stop;
+  int             ImageBase = Image;
+  int             Codes;
+
+  (void)Globals;
+
+  Codes = ImageBase + 4;
+  Count = *(unsigned short *)(ImageBase + 10);
+
+  printf("\r\n//****************************************************************************");
+  printf("\r\n// Disassembler Listing");
+  printf("\r\n//****************************************************************************");
+  puts("\r\n\nUBYTE     prg[] =\r\n\x7b\r");
+
+  Offset     = 0;
+  HeaderSize = 0;
+
+  ErrorAt = (unsigned int)cValidateGetErrorIndex();
+
+  if ((ErrorAt != 0) && (ErrorAt < 0x10))
+  {
+    printf("ERROR ");
+  }
+
+  printf("  /* %4u */  PROGRAMHeader(%.2f,%d,%d),\r\n",
+         Offset,
+         (double)((float)*(unsigned short *)(ImageBase + 8) / 100.0f),
+         (int)*(unsigned short *)(ImageBase + 10),
+         *(int *)(ImageBase + 12));
+
+  Offset += 0x10;
+
+  /*  One header call per object, with an alias note when two objects
+   *  share their code offset.
+   */
+  for (Id = 1; Id <= Count; Id++)
+  {
+    ErrorAt = (unsigned int)cValidateGetErrorIndex();
+
+    if ((Offset <= ErrorAt) && (ErrorAt < (Offset + 0xC)))
+    {
+      printf("ERROR ");
+    }
+
+    if (*(short *)(Codes + Id * 0xC + 4) == 0)
+    {
+      if (*(short *)(Codes + Id * 0xC + 6) == 1)
+      {
+        printf("  /* %4u */  SUBCALLHeader(%u,%u),", Offset,
+               *(unsigned int *)(Codes + Id * 0xC),
+               *(unsigned int *)(Codes + Id * 0xC + 8));
+      }
+      else
+      {
+        printf("  /* %4u */  VMTHREADHeader(%u,%u),", Offset,
+               *(unsigned int *)(Codes + Id * 0xC),
+               *(unsigned int *)(Codes + Id * 0xC + 8));
+      }
+    }
+    else
+    {
+      printf("  /* %4u */  BLOCKHeader(%u,%u,%u),", Offset,
+             *(unsigned int *)(Codes + Id * 0xC),
+             (unsigned int)*(unsigned short *)(Codes + Id * 0xC + 4),
+             (unsigned int)*(unsigned short *)(Codes + Id * 0xC + 6));
+    }
+
+    Value = (unsigned int)(0x29 - HeaderSize);
+
+    if (*(int *)(Codes + Id * 0xC) == (int)HeaderSize)
+    {
+      printf("%*.*s// Object %-3u (Alias for object %u)\r\n",
+             (int)Value, (int)Value, " ", (unsigned int)Id, (unsigned int)Id);
+    }
+    else
+    {
+      printf("%*.*s// Object %-3u\r\n", (int)Value, (int)Value, " ",
+             (unsigned int)Id);
+    }
+
+    HeaderSize = *(unsigned int *)(Codes + Id * 0xC);
+
+    Offset += 0xC;
+  }
+
+  /*  Then the objects themselves.  */
+  for (Id = 1; Id <= Count; Id++)
+  {
+    Start = *(unsigned int *)(Codes + Id * 0xC);
+
+    if (Id == Count)
+    {
+      End = *(unsigned int *)(ImageBase + 4);
+    }
+    else
+    {
+      End = *(unsigned int *)(Codes + (Id + 1) * 0xC);
+    }
+
+    if (*(short *)(Codes + Id * 0xC + 4) == 0)
+    {
+      if (*(short *)(Codes + Id * 0xC + 6) == 1)
+      {
+        printf("\r\n  /* Object %2d (SUBCALL) [%lu..%lu] */\r\n\n",
+               (unsigned int)Id, (unsigned long)Start, (unsigned long)End);
+
+        printf("  /* %4d */  ", (int)Start);
+
+        /*  A subcall starts with its parameter signature: a count and
+         *  one type byte per parameter.
+         */
+        Value = *(unsigned char *)(ImageBase + Start);
+        Start++;
+
+        printf("%u,", Value);
+
+        for (; Value != 0; Value--)
+        {
+          Byte = *(unsigned char *)(ImageBase + Start);
+          Start++;
+
+          if ((char)Byte < 0)
+          {
+            printf("IN_");
+          }
+
+          if ((Byte & 0x40) != 0)
+          {
+            printf("OUT_");
+          }
+
+          switch (Byte & 7)
+          {
+            case 0:
+              printf("8,");
+              break;
+
+            case 1:
+              printf("16,");
+              break;
+
+            case 2:
+              printf("32,");
+              break;
+
+            case 3:
+              printf("F,");
+              break;
+
+            case 4:
+              Next = *(unsigned char *)(ImageBase + Start);
+              Start++;
+              printf("(%d),", Next);
+              break;
+
+            default:
+              break;
+          }
+        }
+
+        puts("\r\n");
+      }
+      else
+      {
+        printf("\r\n  /* Object %2d (VMTHREAD) [%lu..%lu] */\r\n\n",
+               (unsigned int)Id, (unsigned long)Start, (unsigned long)End);
+      }
+    }
+    else
+    {
+      printf("\r\n  /* Object %2d (BLOCK) [%lu..%lu] */\r\n\n",
+             (unsigned int)Id, (unsigned long)Start, (unsigned long)End);
+    }
+
+    Next  = Start;
+    Stop  = 0;
+
+    while (((End == 0) || (Next < End)) && (Stop == 0))
+    {
+      Stop = (char)cValidateDisassemble(ImageBase, (int *)&Next, Globals);
+    }
+
+    Offset = Next;
+  }
+
+  puts("\x7d;\r");
+  puts("\r\n//****************************************************************************\r\n");
+
+  return (int)Result;
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  Not transcribed                                                    */
 /*                                                                     */
 /*    cValidateDisassemble      5536   the instruction printer          */
-/*    cValidateDisassembleProgram 2004  the object walk for the printer */
-/*    ShowOpcode                1348   one opcode's text form           */
 /*                                                                     */
-/*  What is done: the whole validation path - cValidateProgram, the      */
+/*  What is done: the whole validation path - cValidateProgram, the     */
 /*  per-instruction checker cValidateBytecode (with the operand decoder */
-/*  factored into ReadOperand, which the original duplicates inline),    */
-/*  the alignment check and the error index.  The disassembler shares    */
-/*  the same walk but prints instead of checking; that part is left.     */
+/*  factored into ReadOperand, which the original duplicates inline),   */
+/*  the alignment check and the error index - plus the two printers     */
+/*  above.  What is left is cValidateDisassemble, the routine that      */
+/*  formats one instruction's operands as it walks the object.          */
 /*                                                                     */
 /*  Full list: decompiled/libinfo/validate.txt                         */
  */
