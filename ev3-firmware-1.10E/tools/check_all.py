@@ -39,6 +39,17 @@ def run(script, extra=()):
     return proc.returncode, proc.stdout + proc.stderr
 
 
+def makecode_target():
+    """Check the built image when there is one, else the extracted tree.
+
+    The image is the real deliverable: it is what gets flashed, and it is
+    where a rebuild could lose MakeCode without the rootfs noticing.
+    """
+    image = os.path.join(os.path.dirname(HERE), "firmware",
+                         "ev3-custom.bin")
+    return [image] if os.path.exists(image) else ["--rootfs"]
+
+
 def tail(text, lines=3):
     rows = [r for r in text.splitlines() if r.strip()]
     return rows[-lines:] if rows else [""]
@@ -49,7 +60,7 @@ def main():
     failed = []
 
     for script, label in MANDATORY:
-        extra = ["--rootfs"] if script == "check_makecode.py" else []
+        extra = makecode_target() if script == "check_makecode.py" else []
         code, out = run(script, extra)
         status = "ок" if code == 0 else "ОШИБКА"
         print("%-22s %-16s %s" % (script, label, status))

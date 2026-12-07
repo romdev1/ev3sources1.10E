@@ -133,27 +133,34 @@ python tools\make_bootlogo.py
 
 ## Пересборка
 
+Всё одной командой:
+
+```
+python tools\rebuild.py
+```
+
+Она распаковывает `rootfs/` (если его нет), применяет правки, собирает
+образ и сразу проверяет его. Вручную — те же шаги:
+
 ```
 python tools\apply_mods.py
 python tools\mkcramfs_ev3.py firmware\ev3-image-1.10e.bin 0x250000 ^
        firmware\ev3-custom.bin rootfs --full
+python tools\verify_mods.py
 ```
 
-Проверка, что изменились ровно три файла и больше ничего:
-
-```
-python tools\cramfs.py firmware\ev3-custom.bin 0x250000 %TEMP%\ev3check
-```
-
-Результат текущей сборки:
+`verify_mods.py` сам читает обе ФС и доказывает, что отличие ровно в
+правках. Результат текущей сборки:
 
 ```
 cramfs: 10 255 840 байт (лимит U-Boot 10 МиБ = 10 485 760)
 0x0 .. 0x250000 (U-Boot + uImage)   побайтово совпадает с оригиналом
-uImage header + CRC                 совпадает
-cramfs flags = 0x3, имя тома        как в оригинале
-изменены: uf2d, libc_ui.so, ui/mindstorms.rgf
-остальные 746 записей               побайтово идентичны
+файлов в ФС                         1233, набор и метаданные совпадают
+изменены                            uf2d, libc_ui.so, ui/mindstorms.rgf
+в uf2d                              ровно 4 инструкции по 4 байта
+в логотипе                          ровно 300 байт в двух местах
+остальные 1230 записей              побайтово идентичны
+хвост после ФС                      0xFF
 ```
 
 Прошивка на реальном брике не проверялась.
