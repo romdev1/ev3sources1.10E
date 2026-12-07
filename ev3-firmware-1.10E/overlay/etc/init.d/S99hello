@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs at boot: /etc/init.d/rcS -> /etc/init.d/rc S -> S* scripts in order.
+echo "S99hello: custom firmware is running" > /dev/kmsg

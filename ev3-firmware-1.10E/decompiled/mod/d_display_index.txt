@@ -1,0 +1,36 @@
+# addr      size  refs  name
+00010000     20     1 Device1Read
+00010014    280     2 CreateDisplayMemGen
+0001012c    368    29 WriteCommand
+000102a4    212     2 WriteDisplayDataGen
+00010388    156     2 ClearDispRam
+00010430     44     1 cleanup_module
+00010464    148     0 Device1Write
+00010500    168     2 SetGpio
+000105b8    140     2 InitGpio
+0001065c    256     1 init_module
+00010790    656     1 Device1TimerInterrupt1
+00010aac    284     1 StartEdma
+00010be4    128     1 davinci_spi_dma_tx_callback
+00014000      1     1 misc_deregister (thunk)
+00014004      1     1 edma_set_src_index (thunk)
+00014008      1     1 hrtimer_init (thunk)
+0001400c      1     1 edma_free_slot (thunk)
+00014010      1     1 edma_alloc_channel (thunk)
+0001401c      1     7 printk (thunk)
+00014020      1     1 edma_stop (thunk)
+00014024      1     2 davinci_ioremap (thunk)
+00014028      1     1 __memzero (thunk)
+0001402c      1     1 misc_register (thunk)
+00014030      1     1 davinci_iounmap (thunk)
+00014038      1     1 edma_set_dest (thunk)
+0001403c      1     1 edma_set_src (thunk)
+00014040      1     1 edma_read_slot (thunk)
+00014044      1     1 edma_set_transfer_params (thunk)
+00014048      1     1 hrtimer_cancel (thunk)
+0001404c      1     1 edma_write_slot (thunk)
+00014050      1     1 edma_free_channel (thunk)
+00014054      1     1 hrtimer_forward (thunk)
+0001405c      1     1 __copy_from_user (thunk)
+00014060      1     1 edma_start (thunk)
+00014064      1     2 __request_region (thunk)

@@ -1,0 +1,54 @@
+# addr      size  refs  name
+00010908     12     3 _init
+00010928     12     6 open (thunk)
+00010934     12     1 mmap (thunk)
+00010958     12     1 SetDispatchStatus (thunk)
+00010964     12     1 SetObjectIp (thunk)
+00010970     12     2 cSoundGetAdPcmValue (thunk)
+0001097c     12     1 LogErrorNumber (thunk)
+00010988     12     1 GetObjectIp (thunk)
+00010994     12    10 read (thunk)
+000109a0     12     4 write (thunk)
+000109ac     12     1 cSoundInitAdPcm (thunk)
+000109b8     12     1 GetResourcePath (thunk)
+000109c4     12    14 close (thunk)
+000109d0     12     2 CallingObjectId (thunk)
+000109dc     12     1 lseek (thunk)
+000109e8     12     8 PrimParPointer (thunk)
+000109f4     12     1 __cxa_finalize (thunk)
+00010a00     12     2 sprintf (thunk)
+00010a0c     40     4 call_gmon_start
+00010a30     68     2 __do_global_dtors_aux
+00010a84     56     2 frame_dummy
+00010ac8    276     1 cSoundInit
+00010bec     48     1 cSoundOpen
+00010c1c    324     1 cSoundClose
+00010d6c    112     3 cSoundInitAdPcm
+00010de8    928     3 cSoundGetAdPcmValue
+00011198   2368     1 cSoundUpdate
+00011ae8     48     1 cSoundExit
+00011b18   2408     1 cSoundEntry
+0001249c     96     1 cSoundTest
+00012504    112     1 cSoundReady
+0001257c     28     3 stat
+0001258c      8     3 _fini
+0001b000      1     2 open (thunk)
+0001b004      1     2 mmap (thunk)
+0001b008      1     2 __xstat (thunk)
+0001b00c      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0001b010      1     3 __gmon_start__ (thunk)
+0001b014      1     2 _Jv_RegisterClasses (thunk)
+0001b018      1     2 SetDispatchStatus (thunk)
+0001b01c      1     2 SetObjectIp (thunk)
+0001b020      1     2 LogErrorNumber (thunk)
+0001b024      1     2 GetObjectIp (thunk)
+0001b028      1     2 read (thunk)
+0001b02c      1     2 write (thunk)
+0001b030      1     2 GetResourcePath (thunk)
+0001b034      1     2 close (thunk)
+0001b038      1     2 CallingObjectId (thunk)
+0001b03c      1     2 lseek (thunk)
+0001b040      1     2 PrimParPointer (thunk)
+0001b044      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+0001b048      1     4 __cxa_finalize (thunk)
+0001b04c      1     2 sprintf (thunk)

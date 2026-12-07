@@ -1,0 +1,165 @@
+# addr      size  refs  name
+00010000     48     4 usb_interface_id
+00010030    116     2 count_configs
+000100a4    100     3 collect_langs
+00010108     44     6 usb_string_id
+00010134     92     3 string_override
+00010190     20     4 fsg_lun_from_dev
+000101a4     32     2 fsg_ep_desc
+000101c4    156     3 store_cdrom_address
+00010260     36     4 exception_in_progress
+00010288     40     1 do_mode_select
+000102b4     44     2 isActive
+000102e4     16     2 fsg_lun_release
+000102f4     92     3 usb_req_arm
+00010354     60     2 read_data_from_host
+00010394     68     2 write_data_to_the_host
+000103e0     52     3 free_ep_req
+00010414    212     1 rudolf_complete
+000104ec     24     1 f_rudolf_unbind
+00010504     80     0 Device1Mmap
+0001055c    116     0 Device1Ioctl
+000105dc    196     0 Device1Write
+000106a8    324     1 do_mode_sense
+00010804    100     0 Device1Read
+0001086c     80     3 fsg_set_halt
+000108c8     80     2 disable_ep
+0001091c     40     2 disable_endpoints
+00010944     52     2 disable_rudolf
+0001097c     20     2 f_rudolf_disable
+00010990     64     3 composite_setup_complete
+000109d4    396     2 usb_add_config
+00010b84     88     2 rudolf_add
+00010be4    284     3 usb_add_function
+00010d10    116     3 reset_config
+00010d88     36     1 zero_resume
+00010db8     28     1 zero_unbind
+00010dd8     96     1 zero_suspend
+00010e50    128     1 ep0_queue
+00010ed4    108     2 enable_endpoint
+00010f44    104     2 alloc_request
+00010fb0    124     1 zero_autoresume
+00011034    856     2 do_set_interface
+000113d8    108     2 do_set_config
+0001144c     52     2 wakeup_thread
+00011484     40     0 fsg_show_active
+000114b0     60     0 fsg_show_ro
+000114f0    748    16 check_command
+00011824    140     0 composite_resume
+000118b8    140     0 composite_suspend
+0001194c     56     2 fsg_lun_close
+00011988    416     2 usb_gadget_get_string
+00011b2c     92     3 lookup_string
+00011b88    212     0 fsg_store_ro
+00011c68    152     0 fsg_show_file
+00011d04    772     2 fsg_lun_open
+00012034    224     0 fsg_store_file
+00012120    172     2 usb_function_deactivate
+000121cc    224     1 bulk_out_complete
+000122b8    212     1 bulk_in_complete
+00012394    248     7 start_transfer
+00012490    120     0 composite_disconnect
+00012508    112     2 alloc_ep_req
+0001257c    260     2 rudolf_start_ep
+00012698    256     1 f_rudolf_set_alt
+000127a4    160     6 raise_exception
+0001284c    176     3 fsg_common_release
+0001290c     92     2 fsg_disable
+00012970     68     1 fsg_set_alt
+000129b8    268     1 fsg_setup
+00012adc    124    10 sleep_thread
+00012b5c   1360     1 do_write
+00013100    376     2 send_status
+000132b0   1472     1 handle_exception
+000138f4    372     0 rudolf_setup
+00013a7c    104     4 usb_descriptor_fillbuf
+00013ae4    144     1 usb_gadget_config_buf
+00013b74    164     2 halt_bulk_in_endpoint
+00013c20     60     3 fsg_lun_fsync_sub
+00013c5c    808     1 do_read
+00013fc8   6128     1 fsg_main_thread
+000158ec   1928     1 zero_bind
+0001613c     56     2 fsg_unbind
+0001617c    280     0 rudolf_bind_config
+000162d0    208     1 fsg_bind
+000163ac    232     1 f_rudolf_bind
+000164a4     40     2 usb_composite_unregister
+000164d4    104     1 cleanup_module
+00016548   2456     0 composite_setup
+00016f1c    376     1 composite_unbind
+000170b0    468     0 composite_bind
+000172a4    184     2 usb_function_activate
+00017364    124     0 fsg_store_active
+000173e8    124     2 usb_composite_register
+00017470    184     1 init_module
+0001753c     64     2 usb_find_endpoint
+0001757c     72     3 usb_ep_autoconfig_reset
+000175c8    152     1 usb_copy_descriptors
+00017660    536     5 usb_ep_autoconfig
+0001c004      1     1 _set_bit_le (thunk)
+0001c008      1     2 filp_open (thunk)
+0001c00c      1     2 strcpy (thunk)
+0001c010      1     3 vfs_write (thunk)
+0001c014      1     1 __init_rwsem (thunk)
+0001c018      1     1 misc_deregister (thunk)
+0001c01c      1     8 dev_get_drvdata (thunk)
+0001c020      1     1 dev_set_name (thunk)
+0001c024      1     1 memmove (thunk)
+0001c028      1     1 snprintf (thunk)
+0001c02c      1     2 complete (thunk)
+0001c034      1     1 device_unregister (thunk)
+0001c038      1     1 invalidate_mapping_pages (thunk)
+0001c03c      1     1 kref_get (thunk)
+0001c044      1     1 send_sig_info (thunk)
+0001c048      1     9 memcpy (thunk)
+0001c04c      1     1 remap_pfn_range (thunk)
+0001c050      1     1 kthread_create (thunk)
+0001c054      1    13 kfree (thunk)
+0001c058      1     1 kref_init (thunk)
+0001c060      1     2 msleep_interruptible (thunk)
+0001c064      1     2 wake_up_process (thunk)
+0001c068      1    38 dev_driver_string (thunk)
+0001c06c      1     1 schedule (thunk)
+0001c074      1     2 __get_free_pages (thunk)
+0001c07c      1     1 usb_gadget_register_driver (thunk)
+0001c080      1     5 kmem_cache_alloc (thunk)
+0001c084      1     1 strrchr (thunk)
+0001c088      1     3 device_create_file (thunk)
+0001c08c      1     4 allow_signal (thunk)
+0001c090      1     1 fput (thunk)
+0001c094      1     1 down_write (thunk)
+0001c098      1     1 up_write (thunk)
+0001c09c      1    18 preempt_schedule (thunk)
+0001c0a0      1     1 mod_timer (thunk)
+0001c0a4      1     2 warn_slowpath_null (thunk)
+0001c0b0      1     2 sscanf (thunk)
+0001c0b4      1    98 printk (thunk)
+0001c0bc      1     1 device_register (thunk)
+0001c0c0      1    12 __memzero (thunk)
+0001c0c4      1     1 misc_register (thunk)
+0001c0c8      1     2 vfs_read (thunk)
+0001c0cc      1     1 wait_for_completion (thunk)
+0001c0d0      1     2 __aeabi_uidiv (thunk)
+0001c0d8      1     1 __init_waitqueue_head (thunk)
+0001c0dc      1     2 strcmp (thunk)
+0001c0e0      1     3 down_read (thunk)
+0001c0ec      1     4 sprintf (thunk)
+0001c0f0      1     1 usb_gadget_unregister_driver (thunk)
+0001c0f4      1     1 vfs_fsync (thunk)
+0001c0f8      1     1 init_timer_key (thunk)
+0001c0fc      1     1 filp_close (thunk)
+0001c104      1     3 __aeabi_uidivmod (thunk)
+0001c108      1     1 simple_strtoul (thunk)
+0001c10c      1     1 bdev_read_only (thunk)
+0001c110      1     3 dev_set_drvdata (thunk)
+0001c114      1     3 strlen (thunk)
+0001c118      1     2 del_timer (thunk)
+0001c11c      1     1 __copy_to_user (thunk)
+0001c124      1     1 dequeue_signal (thunk)
+0001c128      1     3 up_read (thunk)
+0001c12c      1     2 __copy_from_user (thunk)
+0001c130      1     1 complete_and_exit (thunk)
+0001c134      1     2 kref_put (thunk)
+0001c138      1     3 __kmalloc (thunk)
+0001c140      1     2 device_remove_file (thunk)
+0001c144      1     2 d_path (thunk)

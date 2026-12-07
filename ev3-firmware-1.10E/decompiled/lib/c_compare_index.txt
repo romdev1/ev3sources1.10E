@@ -1,0 +1,35 @@
+# addr      size  refs  name
+00010000    112     4 cCompareLt8
+00010070    112     1 cCompareLt16
+000100e0    104     1 cCompareLt32
+00010148    116     1 cCompareLtF
+000101bc    112     1 cCompareGt8
+0001022c    112     1 cCompareGt16
+0001029c    104     1 cCompareGt32
+00010304    116     1 cCompareGtF
+00010378    112     1 cCompareEq8
+000103e8    112     1 cCompareEq16
+00010458    104     1 cCompareEq32
+000104c0    116     1 cCompareEqF
+00010534    112     1 cCompareNEq8
+000105a4    112     1 cCompareNEq16
+00010614    104     1 cCompareNEq32
+0001067c    116     1 cCompareNEqF
+000106f0    112     1 cCompareLtEq8
+00010760    112     1 cCompareLtEq16
+000107d0    104     1 cCompareLtEq32
+00010838    116     1 cCompareLtEqF
+000108ac    112     1 cCompareGtEq8
+0001091c    112     1 cCompareGtEq16
+0001098c    104     1 cCompareGtEq32
+000109f4    116     1 cCompareGtEqF
+00010a68    124     1 cCompareSelect8
+00010ae4    124     1 cCompareSelect16
+00010b60    124     1 cCompareSelect32
+00010bdc    124     1 cCompareSelectF
+00011000      1   116 PrimParPointer (thunk)
+00011008      1     1 __aeabi_fcmpgt (thunk)
+0001100c      1     1 __aeabi_fcmplt (thunk)
+00011010      1     2 __aeabi_fcmpeq (thunk)
+00011014      1     1 __aeabi_fcmpge (thunk)
+00011018      1     1 __aeabi_fcmple (thunk)

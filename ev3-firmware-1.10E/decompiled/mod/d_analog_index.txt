@@ -1,0 +1,48 @@
+# addr      size  refs  name
+00010000     88     3 SpiSaveReg
+0001005c     84     2 SpiRestoreReg
+000100b4     68     9 SpiUpdate
+000100fc    152     5 InputPortFloat
+00010198    144     2 OutputPortFloat
+0001022c    104     4 Device1GetInputPins
+00010298    104     5 Device1GetOutputPins
+00010304     20     0 Device1Write
+00010318     20     0 Device2Write
+0001032c    232     0 Device2Read
+00010414     36     2 NxtColorCommReady
+0001043c    140     0 Device3Read
+000104dc     32     2 SpiExit
+00010500     72     5 NxtColorCommStop
+0001054c    308     0 Device3Write
+00010688   1068     0 Device2Ioctl
+00010ad8    248     1 cleanup_module
+00010bec     80     0 Device1Mmap
+00010c44    380     0 Device1Read
+00010dcc    144     2 SpiInit
+00010e7c    148     6 SetGpio
+00010f1c    164     2 NxtColorCommStart
+00010fd4   1044     1 Device1TimerInterrupt1
+00011404   3580     1 Device3TimerInterrupt1
+000122e4   1104     2 NxtColorCommIntr
+00012788    772     2 InitGpio
+00012acc    936     1 init_module
+00017000      1     3 misc_deregister (thunk)
+00017004      1     1 snprintf (thunk)
+00017008      1     3 hrtimer_init (thunk)
+0001700c      1     4 memcpy (thunk)
+00017010      1     1 remap_pfn_range (thunk)
+00017014      1     1 kfree (thunk)
+00017020      1     3 hrtimer_start (thunk)
+00017024      1     1 __get_free_pages (thunk)
+00017028      1     3 __aeabi_idiv (thunk)
+00017030      1     3 memcmp (thunk)
+00017034      1     7 printk (thunk)
+00017038      1     2 davinci_ioremap (thunk)
+0001703c      1     3 __memzero (thunk)
+00017040      1     3 misc_register (thunk)
+00017044      1     2 davinci_iounmap (thunk)
+0001704c      1     3 hrtimer_cancel (thunk)
+00017050      1     3 hrtimer_forward (thunk)
+00017058      1     1 __copy_to_user (thunk)
+00017064      1     2 __copy_from_user (thunk)
+00017068      1     2 __request_region (thunk)

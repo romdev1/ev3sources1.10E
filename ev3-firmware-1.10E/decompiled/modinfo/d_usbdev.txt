@@ -1,0 +1,615 @@
+======================================================================
+MODULE: d_usbdev.ko
+======================================================================
+
+-- modinfo --
+   parm=stall:false to prevent bulk stalls
+   parmtype=stall:bool
+   parm=luns:number of LUNs
+   parmtype=luns:uint
+   parm=cdrom:true to simulate CD-ROM instead of disk
+   parmtype=cdrom:array of bool
+   parm=removable:true to simulate removable media
+   parmtype=removable:array of bool
+   parm=ro:true to force read-only
+   parmtype=ro:array of bool
+   parm=file:names of backing files or devices
+   parmtype=file:array of charp
+   parmtype=SerialStr:charp
+   parmtype=HostStr:charp
+   parm=autoresume:zero, or seconds before remote wakeup
+   parmtype=autoresume:uint
+   parmtype=loopdefault:bool
+   parmtype=buflen:uint
+   description=usbdev_module
+   author=The LEGO Group
+   license=GPL
+   parm=iSerialNumber:SerialNumber string
+   parmtype=iSerialNumber:charp
+   parm=iProduct:USB Product string
+   parmtype=iProduct:charp
+   parm=iManufacturer:USB Manufacturer string
+   parmtype=iManufacturer:charp
+   parm=bcdDevice:USB Device version (BCD)
+   parmtype=bcdDevice:ushort
+   parm=idProduct:USB Product ID
+   parmtype=idProduct:ushort
+   parm=idVendor:USB Vendor ID
+   parmtype=idVendor:ushort
+   depends=
+   vermagic=2.6.33-rc4 preempt mod_unload modversions ARMv5 
+
+-- functions --
+   usb_interface_id                48 bytes
+   usb_find_endpoint               64 bytes
+   count_configs                  116 bytes
+   usb_ep_autoconfig_reset         76 bytes
+   usb_copy_descriptors           152 bytes
+   collect_langs                  100 bytes
+   usb_string_id                   44 bytes
+   usb_ep_autoconfig              544 bytes   -> __aeabi_uidiv, __aeabi_uidivmod
+   string_override                 92 bytes
+   fsg_lun_from_dev                20 bytes
+   fsg_ep_desc                     32 bytes
+   store_cdrom_address            156 bytes
+   exception_in_progress           40 bytes
+   do_mode_select                  44 bytes
+   isActive                        48 bytes
+   fsg_lun_release                 16 bytes
+   usb_req_arm                     96 bytes
+   read_data_from_host             64 bytes
+   write_data_to_the_host          76 bytes
+   free_ep_req                     52 bytes   -> kfree
+   rudolf_complete                216 bytes
+   f_rudolf_unbind                 24 bytes   -> kfree
+   Device1Mmap                     88 bytes   -> remap_pfn_range
+   Device1Ioctl                   128 bytes   -> __copy_from_user, __memzero
+   Device1Write                   204 bytes   -> __copy_from_user, __memzero
+   do_mode_sense                  348 bytes   -> __memzero
+   Device1Read                    104 bytes   -> __copy_to_user
+   fsg_set_halt                    92 bytes   -> printk
+   disable_ep                      84 bytes   -> printk
+   disable_endpoints               40 bytes
+   disable_rudolf                  56 bytes   -> printk
+   f_rudolf_disable                20 bytes
+   composite_setup_complete        68 bytes   -> printk
+   usb_add_config                 432 bytes   -> printk
+   rudolf_add                      96 bytes
+   usb_add_function               300 bytes   -> printk
+   reset_config                   120 bytes   -> printk
+   zero_resume                     48 bytes   -> del_timer, printk
+   zero_unbind                     32 bytes   -> del_timer
+   zero_suspend                   120 bytes   -> mod_timer, printk
+   ep0_queue                      132 bytes   -> dev_driver_string, printk
+   enable_endpoint                112 bytes   -> dev_driver_string, printk
+   alloc_request                  108 bytes   -> dev_driver_string, printk
+   zero_autoresume                132 bytes   -> dev_driver_string, printk
+   do_set_interface               932 bytes   -> dev_driver_string, printk
+   do_set_config                  116 bytes   -> printk
+   wakeup_thread                   56 bytes   -> wake_up_process
+   fsg_show_active                 44 bytes   -> sprintf
+   fsg_show_ro                     64 bytes   -> sprintf
+   check_command                  820 bytes   -> printk, sprintf
+   composite_resume               148 bytes   -> dev_get_drvdata, printk
+   composite_suspend              148 bytes   -> dev_get_drvdata, printk
+   fsg_lun_close                   60 bytes   -> fput, printk
+   usb_gadget_get_string          420 bytes   -> __memzero, strlen
+   lookup_string                   92 bytes
+   fsg_store_ro                   224 bytes   -> dev_get_drvdata, down_read, printk, sscanf, up_read
+   fsg_show_file                  156 bytes   -> d_path, dev_get_drvdata, down_read, memmove, strlen, up_read
+   fsg_lun_open                   816 bytes   -> bdev_read_only, dev_driver_string, filp_close, filp_open, preempt_schedule, printk
+   fsg_store_file                 236 bytes   -> dev_get_drvdata, down_write, printk, up_write
+   usb_function_deactivate        172 bytes   -> preempt_schedule
+   bulk_out_complete              236 bytes   -> preempt_schedule, printk
+   bulk_in_complete               220 bytes   -> preempt_schedule, printk
+   start_transfer                 252 bytes   -> dev_driver_string, preempt_schedule, printk
+   composite_disconnect           120 bytes   -> dev_get_drvdata, preempt_schedule
+   alloc_ep_req                   116 bytes   -> __kmalloc
+   rudolf_start_ep                284 bytes   -> dev_driver_string, printk
+   f_rudolf_set_alt               268 bytes   -> printk
+   raise_exception                168 bytes   -> preempt_schedule, send_sig_info
+   fsg_common_release             192 bytes   -> complete, device_remove_file, device_unregister, kfree, wait_for_completion
+   fsg_disable                    100 bytes   -> printk
+   fsg_set_alt                     72 bytes
+   fsg_setup                      292 bytes   -> printk
+   sleep_thread                   128 bytes   -> schedule
+   do_write                      1444 bytes   -> dev_driver_string, preempt_schedule, printk, vfs_write
+   send_status                    432 bytes   -> dev_driver_string, printk
+   handle_exception              1604 bytes   -> __memzero, dequeue_signal, dev_driver_string, preempt_schedule, printk, vfs_write
+   rudolf_setup                   392 bytes   -> dev_driver_string, memcpy, printk
+   usb_descriptor_fillbuf         104 bytes   -> memcpy
+   usb_gadget_config_buf          144 bytes   -> memcpy
+   halt_bulk_in_endpoint          172 bytes   -> dev_driver_string, msleep_interruptible, printk
+   fsg_lun_fsync_sub               60 bytes   -> vfs_fsync
+   do_read                        876 bytes   -> dev_driver_string, printk, vfs_read
+   fsg_main_thread               6436 bytes   -> __aeabi_uidivmod, __memzero, allow_signal, complete_and_exit, dev_driver_string, down_read, invalidate_mapping_pages, memcpy, msleep_interruptible, preempt_schedule, printk, sprintf, up_read, vfs_read
+   zero_bind                     2128 bytes   -> __get_free_pages, __init_rwsem, __init_waitqueue_head, __kmalloc, complete, d_path, dev_driver_string, dev_set_drvdata, dev_set_name, device_create_file, device_register, init_timer_key, kfree, kmem_cache_alloc, kref_init, kref_put, kthread_create, printk, snprintf, strcmp, wake_up_process
+   fsg_unbind                      64 bytes   -> kfree, kref_put, printk
+   rudolf_bind_config             340 bytes   -> kfree, kmem_cache_alloc, kref_get
+   fsg_bind                       220 bytes   -> dev_driver_string, printk
+   f_rudolf_bind                  248 bytes   -> dev_driver_string, printk
+   usb_composite_unregister        48 bytes   -> usb_gadget_unregister_driver
+   ModuleExit                     116 bytes   -> kfree, misc_deregister
+   cleanup_module                 116 bytes
+   composite_setup               2516 bytes   -> __memzero, _set_bit_le, dev_get_drvdata, memcpy, preempt_schedule, printk
+   composite_unbind               404 bytes   -> dev_get_drvdata, dev_set_drvdata, kfree, printk, warn_slowpath_null
+   composite_bind                 500 bytes   -> dev_set_drvdata, kmem_cache_alloc, memcpy
+   usb_function_activate          192 bytes   -> preempt_schedule, warn_slowpath_null
+   fsg_store_active               132 bytes   -> sscanf
+   usb_composite_register         136 bytes   -> usb_gadget_register_driver
+   ModuleInit                     204 bytes   -> __get_free_pages, misc_register, strcpy
+   init_module                    204 bytes
+
+-- globals --
+   __func__.35047               .rodata        +0x000  12 bytes
+   __func__.35037               .rodata        +0x00c  13 bytes
+   __func__.35026               .rodata        +0x019  16 bytes
+   __func__.34134               .rodata        +0x029  17 bytes
+   dirletter.33849              .rodata        +0x03a  4 bytes
+   __func__.33111               .rodata        +0x03e  18 bytes
+   __func__.33096               .rodata        +0x050  17 bytes
+   __func__.33287               .rodata        +0x061  9 bytes
+   __func__.33812               .rodata        +0x06a  12 bytes
+   __func__.34248               .rodata        +0x076  17 bytes
+   __func__.33210               .rodata        +0x087  8 bytes
+   __func__.34074               .rodata        +0x08f  17 bytes
+   __func__.33765               .rodata        +0x0a0  13 bytes
+   __func__.33732               .rodata        +0x0ad  16 bytes
+   __param_str_stall            .rodata        +0x0bd  6 bytes
+   __param_str_luns             .rodata        +0x0c3  5 bytes
+   __param_str_cdrom            .rodata        +0x0c8  6 bytes
+   __param_arr_cdrom            .rodata        +0x0d0  24 bytes
+   __param_str_removable        .rodata        +0x0e8  10 bytes
+   __param_arr_removable        .rodata        +0x0f4  24 bytes
+   __param_str_ro               .rodata        +0x10c  3 bytes
+   __param_arr_ro               .rodata        +0x110  24 bytes
+   __param_str_file             .rodata        +0x128  5 bytes
+   __param_arr_file             .rodata        +0x130  24 bytes
+   __param_str_SerialStr        .rodata        +0x148  10 bytes
+   __param_str_HostStr          .rodata        +0x152  8 bytes
+   __param_str_autoresume       .rodata        +0x15a  11 bytes
+   __param_str_loopdefault      .rodata        +0x165  12 bytes
+   __param_str_buflen           .rodata        +0x171  7 bytes
+   __param_str_iSerialNumber    .rodata        +0x178  14 bytes
+   __param_str_iProduct         .rodata        +0x186  9 bytes
+   __param_str_iManufacturer    .rodata        +0x18f  14 bytes
+   __param_str_bcdDevice        .rodata        +0x19d  10 bytes
+   __param_str_idProduct        .rodata        +0x1a7  10 bytes
+   __param_str_idVendor         .rodata        +0x1b1  9 bytes
+   Device1Entries               .rodata        +0x1bc  104 bytes
+   fsg_string_interface         .rodata        +0x224  13 bytes
+   __mod_stall747               .modinfo       +0x000  40 bytes
+   __mod_stalltype747           .modinfo       +0x028  20 bytes
+   __mod_luns747                .modinfo       +0x03c  25 bytes
+   __mod_lunstype747            .modinfo       +0x055  19 bytes
+   __mod_cdrom747               .modinfo       +0x068  51 bytes
+   __mod_cdromtype747           .modinfo       +0x09b  29 bytes
+   __mod_removable747           .modinfo       +0x0b8  48 bytes
+   __mod_removabletype747       .modinfo       +0x0e8  33 bytes
+   __mod_ro747                  .modinfo       +0x109  32 bytes
+   __mod_rotype747              .modinfo       +0x129  26 bytes
+   __mod_file747                .modinfo       +0x143  44 bytes
+   __mod_filetype747            .modinfo       +0x16f  29 bytes
+   __mod_SerialStrtype668       .modinfo       +0x18c  25 bytes
+   __mod_HostStrtype667         .modinfo       +0x1a5  23 bytes
+   __mod_autoresume164          .modinfo       +0x1bc  54 bytes
+   __mod_autoresumetype161      .modinfo       +0x1f2  25 bytes
+   __mod_loopdefaulttype146     .modinfo       +0x20b  26 bytes
+   __mod_buflentype139          .modinfo       +0x225  21 bytes
+   __mod_description124         .modinfo       +0x23a  26 bytes
+   __mod_author123              .modinfo       +0x254  22 bytes
+   __mod_license122             .modinfo       +0x26a  12 bytes
+   __mod_iSerialNumber93        .modinfo       +0x276  39 bytes
+   __mod_iSerialNumbertype92    .modinfo       +0x29d  29 bytes
+   __mod_iProduct89             .modinfo       +0x2ba  33 bytes
+   __mod_iProducttype88         .modinfo       +0x2db  24 bytes
+   __mod_iManufacturer85        .modinfo       +0x2f3  43 bytes
+   __mod_iManufacturertype84    .modinfo       +0x31e  29 bytes
+   __mod_bcdDevice81            .modinfo       +0x33b  40 bytes
+   __mod_bcdDevicetype80        .modinfo       +0x363  26 bytes
+   __mod_idProduct77            .modinfo       +0x37d  30 bytes
+   __mod_idProducttype76        .modinfo       +0x39b  26 bytes
+   __mod_idVendor73             .modinfo       +0x3b5  28 bytes
+   __mod_idVendortype72         .modinfo       +0x3d1  25 bytes
+   __module_depends             .modinfo       +0x3ea  9 bytes
+   __mod_vermagic5              .modinfo       +0x3f3  58 bytes
+   __param_stall                __param        +0x000  20 bytes
+   __param_luns                 __param        +0x014  20 bytes
+   __param_cdrom                __param        +0x028  20 bytes
+   __param_removable            __param        +0x03c  20 bytes
+   __param_ro                   __param        +0x050  20 bytes
+   __param_file                 __param        +0x064  20 bytes
+   __param_SerialStr            __param        +0x078  20 bytes
+   __param_HostStr              __param        +0x08c  20 bytes
+   __param_autoresume           __param        +0x0a0  20 bytes
+   __param_loopdefault          __param        +0x0b4  20 bytes
+   __param_buflen               __param        +0x0c8  20 bytes
+   __param_iSerialNumber        __param        +0x0dc  20 bytes
+   __param_iProduct             __param        +0x0f0  20 bytes
+   __param_iManufacturer        __param        +0x104  20 bytes
+   __param_bcdDevice            __param        +0x118  20 bytes
+   __param_idProduct            __param        +0x12c  20 bytes
+   __param_idVendor             __param        +0x140  20 bytes
+   ____versions                 __versions     +0x000  5312 bytes
+   pUsbSpeed                    .data          +0x000  4 bytes
+   strings_rudolf               .data          +0x004  16 bytes
+   rudolf_intf                  .data          +0x014  9 bytes
+   rudolf_driver                .data          +0x020  116 bytes
+   fsg_fs_bulk_in_desc          .data          +0x094  9 bytes
+   fsg_hs_bulk_in_desc          .data          +0x09d  9 bytes
+   fsg_fs_bulk_out_desc         .data          +0x0a6  9 bytes
+   fsg_hs_bulk_out_desc         .data          +0x0af  9 bytes
+   buflen                       .data          +0x0b8  4 bytes
+   rudolf_out_fs_desc           .data          +0x0bc  9 bytes
+   rudolf_in_fs_desc            .data          +0x0c5  9 bytes
+   rudolf_out_hs_desc           .data          +0x0ce  9 bytes
+   rudolf_in_hs_desc            .data          +0x0d7  9 bytes
+   dev_attr_ro                  .data          +0x0e0  20 bytes
+   dev_attr_file                .data          +0x0f4  20 bytes
+   hs_hid_report_descriptor     .data          +0x108  29 bytes
+   strings_dev                  .data          +0x128  24 bytes
+   device_desc                  .data          +0x140  18 bytes
+   fsg_mod_data                 .data          +0x154  152 bytes
+   fsg_strings                  .data          +0x1ec  16 bytes
+   fsg_intf_desc                .data          +0x1fc  9 bytes
+   dev_attr_active              .data          +0x208  20 bytes
+   longname                     .data          +0x21c  14 bytes
+   hs_rudolf_descs              .data          +0x22c  20 bytes
+   fsg_strings_array            .data          +0x240  8 bytes
+   fsg_fs_function              .data          +0x248  16 bytes
+   fsg_hs_function              .data          +0x258  16 bytes
+   fs_rudolf_descs              .data          +0x268  20 bytes
+   composite_driver             .data          +0x27c  84 bytes
+   zero_driver                  .data          +0x2d0  28 bytes
+   Device1                      .data          +0x2ec  36 bytes
+   fs_hid_report_descriptor     .data          +0x310  29 bytes
+   serial                       .data          +0x32d  14 bytes
+   MuxRegMap                    .data          +0x33c  2080 bytes
+   dev_strings                  .data          +0xb5c  8 bytes
+   manufacturer                 .data          +0xb64  11 bytes
+   rudolf_strings               .data          +0xb70  8 bytes
+   hs_hid_rudolf_desc           .data          +0xb78  9 bytes
+   fsg_stringtab                .data          +0xb84  8 bytes
+   fs_hid_rudolf_desc           .data          +0xb8c  9 bytes
+   stringtab_dev                .data          +0xb98  8 bytes
+   stringtab_rudolf             .data          +0xba0  8 bytes
+   epnum                        .init.data     +0x000  4 bytes
+   __this_module                .gnu.linkonce.this_module +0x000  288 bytes
+   _fsg                         .bss           +0x000  4 bytes
+   UsbSpeed                     .bss           +0x004  1 bytes
+   usb_char_buffer_out          .bss           +0x005  1024 bytes
+   usb_char_buffer_in           .bss           +0x405  1024 bytes
+   usb_char_in_length           .bss           +0x808  4 bytes
+   usb_char_out_length          .bss           +0x80c  4 bytes
+   input_state                  .bss           +0x810  4 bytes
+   save_in_ep                   .bss           +0x814  4 bytes
+   save_in_req                  .bss           +0x818  4 bytes
+   autoresume_timer             .bss           +0x81c  24 bytes
+   autoresume                   .bss           +0x834  4 bytes
+   composite                    .bss           +0x838  4 bytes
+   fsg_common                   .bss           +0x83c  4 bytes
+   unknown.33896                .bss           +0x840  16 bytes
+   UsbSpeedDefault              .bss           +0x850  1 bytes
+   __key.34400                  .bss           +0x850  0 bytes
+   __key.5119                   .bss           +0x850  0 bytes
+   kmalloc_ptr                  .bss           +0x854  4 bytes
+   idVendor                     .bss           +0x858  2 bytes
+   idProduct                    .bss           +0x85a  2 bytes
+   bcdDevice                    .bss           +0x85c  2 bytes
+   iManufacturer                .bss           +0x860  4 bytes
+   iProduct                     .bss           +0x864  4 bytes
+   iSerialNumber                .bss           +0x868  4 bytes
+   HostStr                      .bss           +0x86c  4 bytes
+   SerialStr                    .bss           +0x870  4 bytes
+   usb_full_buffer_in           .bss           +0x874  64 bytes
+   usb_full_buffer_out          .bss           +0x8b4  64 bytes
+   loopdefault                  .bss           +0x8f4  4 bytes
+
+-- .data as C --
+   buflen  (4 bytes)
+      +000  00000400
+   MuxRegMap  (2080 bytes)
+      +000  00000001 00000001 f0ffffff 08000000
+      +010  00000002 00000001 ff0fffff 00800000
+      +020  00000003 00000001 fff0ffff 00080000
+      +030  00000004 00000001 ffff0fff 00008000
+      +040  00000005 00000001 fffff0ff 00000800
+      +050  00000006 00000001 ffffff0f 00000080
+      +060  00000007 00000001 fffffff0 00000008
+      +070  0000000b 00000000 fff0ffff 00080000
+      +080  0000000c 00000000 ffff0fff 00008000
+      +090  0000000d 00000000 fffff0ff 00000800
+      +0a0  0000000e 00000000 ffffff0f 00000080
+      +0b0  0000000f 00000000 fffffff0 00000008
+      +0c0  00000010 00000004 0fffffff 80000000
+      +0d0  00000018 00000003 fffffff0 00000004
+      +0e0  00000019 00000002 f0ffffff 04000000
+      +0f0  0000001a 00000002 ff0fffff 00400000
+      +100  0000001b 00000002 fff0ffff 00040000
+      +110  0000001c 00000002 ffff0fff 00004000
+      +120  0000001d 00000002 fffff0ff 00000400
+      +130  0000001e 00000002 ffffff0f 00000040
+      +140  0000001f 00000002 fffffff0 00000008
+      +150  00000020 00000006 0fffffff 80000000
+      +160  00000021 00000006 f0ffffff 08000000
+      +170  00000022 00000006 ff0fffff 00800000
+      +180  00000023 00000006 fff0ffff 00080000
+      +190  00000024 00000006 ffff0fff 00008000
+      +1a0  00000025 00000006 fffff0ff 00000800
+      +1b0  00000026 00000006 ffffff0f 00000080
+      +1c0  00000027 00000006 fffffff0 00000008
+      +1d0  00000028 00000005 0fffffff 80000000
+      +1e0  00000029 00000005 f0ffffff 08000000
+      +1f0  0000002a 00000005 ff0fffff 00800000
+      +200  0000002b 00000005 fff0ffff 00080000
+      +210  0000002c 00000005 ffff0fff 00008000
+      +220  0000002d 00000005 fffff0ff 00000800
+      +230  00000030 00000008 0fffffff 80000000
+      +240  00000031 00000008 f0ffffff 08000000
+      +250  00000032 00000008 ff0fffff 00800000
+      +260  00000033 00000008 fff0ffff 00080000
+      +270  00000034 00000008 ffff0fff 00008000
+      +280  00000035 00000008 fffff0ff 00000800
+      +290  00000036 00000008 ffffff0f 00000080
+      +2a0  00000037 00000008 fffffff0 00000008
+      +2b0  00000038 00000007 0fffffff 80000000
+      +2c0  00000039 00000007 f0ffffff 08000000
+      +2d0  0000003a 00000007 ff0fffff 00800000
+      +2e0  0000003b 00000007 fff0ffff 00080000
+      +2f0  0000003c 00000007 ffff0fff 00008000
+      +300  0000003d 00000007 fffff0ff 00000800
+      +310  0000003e 00000007 ffffff0f 00000080
+      +320  0000003f 00000007 fffffff0 00000008
+      +330  00000041 0000000a f0ffffff 08000000
+      +340  00000048 00000009 0fffffff 80000000
+      +350  00000049 00000009 f0ffffff 08000000
+      +360  0000004a 00000009 ff0fffff 00800000
+      +370  0000004c 00000009 ffff0fff 00008000
+      +380  0000004e 00000009 ffffff0f 00000080
+      +390  00000050 0000000c 0fffffff 80000000
+      +3a0  00000051 0000000c f0ffffff 08000000
+      +3b0  00000052 0000000c ff0fffff 00800000
+      +3c0  00000053 0000000c fff0ffff 00080000
+      +3d0  00000054 0000000c ffff0fff 00008000
+      +3e0  00000055 0000000c fffff0ff 00000800
+      +3f0  00000056 0000000c ffffff0f 00000080
+      +400  00000057 0000000c fffffff0 00000008
+      +410  00000058 0000000b 0fffffff 80000000
+      +420  00000059 0000000b f0ffffff 08000000
+      +430  0000005a 0000000b ff0fffff 00800000
+      +440  0000005b 0000000b fff0ffff 00080000
+      +450  0000005c 0000000b ffff0fff 00008000
+      +460  0000005d 0000000b fffff0ff 00000800
+      +470  0000005e 0000000b ffffff0f 00000080
+      +480  0000005f 0000000b fffffff0 00000008
+      +490  00000060 00000013 f0ffffff 08000000
+      +4a0  00000061 00000013 ff0fffff 00800000
+      +4b0  00000062 00000013 fff0ffff 00080000
+      +4c0  00000063 00000013 ffff0fff 00008000
+      +4d0  00000064 00000013 fffff0ff 00000800
+      +4e0  00000065 00000010 ffffff0f 00000080
+      +4f0  00000066 0000000e ffffff0f 00000080
+      +500  00000067 0000000e fffffff0 00000008
+      +510  00000068 0000000d 0fffffff 80000000
+      +520  00000069 0000000d f0ffffff 08000000
+      +530  0000006a 0000000d ff0fffff 00800000
+      +540  0000006b 0000000d fff0ffff 00080000
+      +550  0000006c 0000000d ffff0fff 00008000
+      +560  0000006d 0000000d fffff0ff 00000800
+      +570  0000006e 0000000d ffffff0f 00000080
+      +580  0000006f 0000000d fffffff0 00000008
+      +590  00000074 00000011 ff0fffff 00800000
+      +5a0  00000078 00000011 ffffff0f 00000080
+      +5b0  00000079 00000011 fffffff0 00000008
+      +5c0  0000007a 00000010 0fffffff 80000000
+      +5d0  0000007b 00000010 f0ffffff 08000000
+      +5e0  0000007c 00000010 ff0fffff 00800000
+      +5f0  0000007d 00000010 fff0ffff 00080000
+      +600  0000007e 00000010 ffff0fff 00008000
+      +610  0000007f 00000010 fffff0ff 00000800
+      +620  00000082 00000003 f0ffffff 04000000
+      +630  00000083 00000003 ff0fffff 00400000
+      +640  00000085 00000003 ffff0fff 00004000
+      +650  00000086 00000003 fffff0ff 00000400
+      +660  00000088 00000013 ffffff0f 00000080
+      +670  00000089 00000013 fffffff0 00000008
+      +680  0000008a 00000012 0fffffff 80000000
+      +690  0000008b 00000012 f0ffffff 08000000
+      +6a0  0000008c 00000012 ff0fffff 00800000
+      +6b0  0000008d 00000012 fff0ffff 00080000
+      +6c0  0000008e 00000012 ffff0fff 00008000
+      +6d0  0000008f 00000012 fffff0ff 00000800
+      +6e0  00000091 00000003 ff0fffff 00200000
+      +6f0  00000092 00000003 fff0ffff 00020000
+      +700  00000093 00000004 0fffffff 20000000
+      +710  00000094 00000004 f0ffffff 02000000
+      +720  00000095 00000003 ffff0fff 00001000
+      +730  00000096 00000003 fffff0ff 00000100
+      +740  00000097 00000003 fffffff0 00000001
+      +750  00000098 00000003 f0ffffff 01000000
+      +760  00000099 00000005 ff0fffff 00100000
+      +770  0000009a 00000005 fff0ffff 00010000
+      +780  0000009b 00000005 fffff0ff 00000100
+      +790  0000009c 00000005 ffff0fff 00008000
+      +7a0  0000009d 00000005 fffffff0 00000002
+      +7b0  0000009e 00000005 ffffff0f 00000020
+      +7c0  0000009f 00000002 0fffffff 20000000
+      +7d0  000000a0 00000001 0fffffff 40000000
+      +7e0  000000a1 00000003 ffffff0f 00000020
+      +7f0  000000a2 00000002 fff0ffff 00010000
+      +800  000000a3 00000002 ffff0fff 00001000
+      +810  ffffffff 00000000 00000000 00000000
+
+-- strings --
+   .rodata.str1.1 0000  'bulk-in'
+   .rodata.str1.1 0008  'bulk-out'
+   .rodata.str1.1 0011  '%s set halt\n'
+   .rodata.str1.1 001e  'disable %s --> %d\n'
+   .rodata.str1.1 0031  '%s disabled\n'
+   .rodata.str1.1 003e  'setup complete --> %d, %d/%d\n'
+   .rodata.str1.1 005c  "adding config #%u '%s'/%p\n"
+   .rodata.str1.1 0078  ' high'
+   .rodata.str1.1 007e  ' full'
+   .rodata.str1.1 0084  'cfg %d/%p speeds:%s%s\n'
+   .rodata.str1.1 009b  '  interface %d = %s/%p\n'
+   .rodata.str1.1 00b3  "added config '%s'/%u --> %d\n"
+   .rodata.str1.1 00d0  "adding '%s'/%p to config '%s'/%p\n"
+   .rodata.str1.1 00f2  "adding '%s'/%p --> %d\n"
+   .rodata.str1.1 0109  'reset config\n'
+   .rodata.str1.1 0117  '%s\n'
+   .rodata.str1.1 011b  'suspend, wakeup in %d seconds\n'
+   .rodata.str1.1 013a  '<4>%s %s: error in submission: %s --> %d\n'
+   .rodata.str1.1 0164  "<3>%s %s: can't enable %s, result %d\n"
+   .rodata.str1.1 018a  "<3>%s %s: can't allocate request for %s\n"
+   .rodata.str1.1 01b3  '<6>%s %s: %s --> %d\n'
+   .rodata.str1.1 01c8  'reset interface\n'
+   .rodata.str1.1 01d9  'set interface %d\n'
+   .rodata.str1.1 01eb  '<3>%s %s: common->fsg is NULL in %s at %u\n'
+   .rodata.str1.1 0216  '%d\n'
+   .rodata.str1.1 021a  ', H%c=%u'
+   .rodata.str1.1 0223  'SCSI command: %s;  Dc=%d, D%c=%u;  Hc=%d%s\n'
+   .rodata.str1.1 024f  '%s is buggy! Expected length %d but we got %d\n'
+   .rodata.str1.1 027e  'using LUN %d from CBW, not LUN %d from CDB\n'
+   .rodata.str1.1 02aa  'unsupported LUN %d\n'
+   .rodata.str1.1 02be  'resume\n'
+   .rodata.str1.1 02c6  'suspend\n'
+   .rodata.str1.1 02cf  'close backing file\n'
+   .rodata.str1.1 02e6  'read-only status change prevented\n'
+   .rodata.str1.1 0309  'read-only status set to %d\n'
+   .rodata.str1.1 0325  '<6>%s %s: unable to open backing file: %s\n'
+   .rodata.str1.1 0350  '<6>%s %s: invalid file type: %s\n'
+   .rodata.str1.1 0371  '<6>%s %s: file not readable: %s\n'
+   .rodata.str1.1 0392  '<6>%s %s: unable to find file size: %s\n'
+   .rodata.str1.1 03ba  '<6>%s %s: file too big: %s\n'
+   .rodata.str1.1 03d6  '<6>%s %s: using only first %d blocks\n'
+   .rodata.str1.1 03fc  '<6>%s %s: file too small: %s\n'
+   .rodata.str1.1 041a  'open backing file: %s\n'
+   .rodata.str1.1 0431  'eject attempt prevented\n'
+   .rodata.str1.1 044a  '%s --> %d, %u/%u\n'
+   .rodata.str1.1 045c  'OUT'
+   .rodata.str1.1 0463  '<3>%s %s: start %s %s --> %d\n'
+   .rodata.str1.1 0481  '%s enabled\n'
+   .rodata.str1.1 048d  'fsg_disable filp=%p\n'
+   .rodata.str1.1 04a2  'bulk reset request\n'
+   .rodata.str1.1 04b6  'get max LUN\n'
+   .rodata.str1.1 04c3  'unknown class-specific control req %02x.%02x v%04x i%04x l%u\n'
+   .rodata.str1.1 0501  'Uwrite off=%d cnt=%d\n'
+   .rodata.str1.1 0517  '<3>%s %s: write %u @ %llu beyond end %llu\n'
+   .rodata.str1.1 0542  'error in file write: %d\n'
+   .rodata.str1.1 055b  'partial file write: %d/%u\n'
+   .rodata.str1.1 0576  'sending phase-error status\n'
+   .rodata.str1.1 0592  'sending command-failure status\n'
+   .rodata.str1.1 05b2  '  sense data: SK x%02x, ASC x%02x, ASCQ x%02x;  info x%x\n'
+   .rodata.str1.1 05ec  'Main thread exiting on signal\n'
+   .rodata.str1.1 060b  'shutdown_server filp=%p\n'
+   .rodata.str1.1 0624  'ep0 set halt\n'
+   .rodata.str1.1 0632  'unknown control req%02x.%02x v%04x i%04x l%d\n'
+   .rodata.str1.1 0660  'source/sink req%02x.%02x v%04x i%04x l%d\n'
+   .rodata.str1.1 068a  '<3>%s %s: source/sinkc response, err %d\n'
+   .rodata.str1.1 06b3  'delayed bulk-in endpoint halt\n'
+   .rodata.str1.1 06d2  '<4>%s %s: usb_ep_set_halt -> %d\n'
+   .rodata.str1.1 06f3  'Uread off=%d cnt=%d\n'
+   .rodata.str1.1 0708  'error in file read: %d\n'
+   .rodata.str1.1 0720  'partial file read: %d/%u\n'
+   .rodata.str1.1 073a  'invalid CBW: len %u sig 0x%x\n'
+   .rodata.str1.1 0758  'bulk-in set wedge\n'
+   .rodata.str1.1 076b  'delayed bulk-in endpoint wedge\n'
+   .rodata.str1.1 078b  '<4>%s %s: usb_ep_set_wedge -> %d\n'
+   .rodata.str1.1 07ad  'non-meaningful CBW: lun = %u, flags = 0x%x, cmdlen %u\n'
+   .rodata.str1.1 07e4  'INQUIRY'
+   .rodata.str1.1 07ec  'MODE SELECT(6)'
+   .rodata.str1.1 07fb  'MODE SELECT(10)'
+   .rodata.str1.1 080b  'MODE SENSE(6)'
+   .rodata.str1.1 0819  'MODE SENSE(10)'
+   .rodata.str1.1 0828  'PREVENT-ALLOW MEDIUM REMOVAL'
+   .rodata.str1.1 0845  'READ(6)'
+   .rodata.str1.1 084d  'READ(10)'
+   .rodata.str1.1 0856  'READ(12)'
+   .rodata.str1.1 085f  'READ CAPACITY'
+   .rodata.str1.1 086d  'READ HEADER'
+   .rodata.str1.1 0879  'READ TOC'
+   .rodata.str1.1 0882  'READ FORMAT CAPACITIES'
+   .rodata.str1.1 0899  'REQUEST SENSE'
+   .rodata.str1.1 08a7  'START-STOP UNIT'
+   .rodata.str1.1 08b7  'SYNCHRONIZE CACHE'
+   .rodata.str1.1 08c9  'TEST UNIT READY'
+   .rodata.str1.1 08d9  'VERIFY'
+   .rodata.str1.1 08e0  'error in file verify: %d\n'
+   .rodata.str1.1 08fa  'partial file verify: %d/%u\n'
+   .rodata.str1.1 0916  'WRITE(6)'
+   .rodata.str1.1 091f  'WRITE(10)'
+   .rodata.str1.1 0929  'WRITE(12)'
+   .rodata.str1.1 0933  'Unknown x%02x'
+   .rodata.str1.1 0941  '<3>%s %s: invalid number of LUNs: %u\n'
+   .rodata.str1.1 0967  '&common->filesem'
+   .rodata.str1.1 0978  'lun%d'
+   .rodata.str1.1 097e  '<6>%s %s: failed to register LUN%d: %d\n'
+   .rodata.str1.1 09a6  '<3>%s %s: no file given for LUN%d\n'
+   .rodata.str1.1 09c9  'musb_hdrc'
+   .rodata.str1.1 09d3  'Linux   '
+   .rodata.str1.1 09dc  'File-CD Gadget  '
+   .rodata.str1.1 09ed  'File-Stor Gadget'
+   .rodata.str1.1 09fe  '%-8s%-16s%04x'
+   .rodata.str1.1 0a0c  'file-storage'
+   .rodata.str1.1 0a19  '<6>%s %s: Mass Storage Function, version: 2009/09/11\n'
+   .rodata.str1.1 0a4f  '<6>%s %s: Number of LUNs=%d\n'
+   .rodata.str1.1 0a6c  '(no medium)'
+   .rodata.str1.1 0a78  '(error)'
+   .rodata.str1.1 0a80  'removable '
+   .rodata.str1.1 0a8b  'read only '
+   .rodata.str1.1 0a96  'CD-ROM '
+   .rodata.str1.1 0a9e  '<6>%s %s: LUN: %s%s%sfile: %s\n'
+   .rodata.str1.1 0abd  'I/O thread pid: %d\n'
+   .rodata.str1.1 0ad1  "<4>%s %s: controller '%s' not recognized\n"
+   .rodata.str1.1 0afb  "<4>%s: controller '%s' not recognized\n"
+   .rodata.str1.1 0b22  'unbind\n'
+   .rodata.str1.1 0b2a  'rudolf xfer'
+   .rodata.str1.1 0b36  'Mass Storage Function'
+   .rodata.str1.1 0b4c  '<3>%s %s: unable to autoconfigure all endpoints\n'
+   .rodata.str1.1 0b7d  "<3>%s %s: %s: can't autoconfigure on %s\n"
+   .rodata.str1.1 0ba6  '%s speed %s: IN/%s, OUT/%s\n'
+   .rodata.str1.1 0bc2  'dual'
+   .rodata.str1.1 0bc7  'setup req %02x.%02x v%04x i%04x l%d\n'
+   .rodata.str1.1 0bec  'interface %d (%s/%p) alt 0 --> %d\n'
+   .rodata.str1.1 0c0f  'non-core control req%02x.%02x v%04x i%04x l%d\n'
+   .rodata.str1.1 0c3e  'ep_queue --> %d\n'
+   .rodata.str1.1 0c4f  '/home/vagrant/projects/lms2012/d_usbdev/Linuxmod_AM1808/computil.c'
+   .rodata.str1.1 0c92  "unbind function '%s'/%p\n"
+   .rodata.str1.1 0cab  "unbind config '%s'/%p\n"
+   .rodata.str1.1 0cc2  'composite'
+   .rodata.str1.1 0ccc  'lms_usbdev'
+   .rodata.str1.1 0cd7  'zero'
+   .rodata.str1.1 0cdf  'file'
+   .rodata.str1.1 0ce4  'active'
+   .rodata.str1.1 0ceb  'Xfer data to and from EV3 brick'
+   .rodata.str1.1 0d0b  'rudolf driver'
+   .rodata        0000  'zero_resume'
+   .rodata        000c  'zero_suspend'
+   .rodata        0019  'zero_autoresume'
+   .rodata        0029  'do_set_interface'
+   .rodata        003a  'uoinbulk_out_complete'
+   .rodata        0050  'bulk_in_complete'
+   .rodata        0061  'do_write'
+   .rodata        006a  'send_status'
+   .rodata        0076  'handle_exception'
+   .rodata        0087  'do_read'
+   .rodata        008f  'get_next_command'
+   .rodata        00a0  'finish_reply'
+   .rodata        00ad  'throw_away_data'
+   .rodata        00bd  'stall'
+   .rodata        00c3  'luns'
+   .rodata        00c8  'cdrom'
+   .rodata        00e8  'removable'
+   .rodata        0128  'file'
+   .rodata        0148  'SerialStr'
+   .rodata        0152  'HostStr'
+   .rodata        015a  'autoresume'
+   .rodata        0165  'loopdefault'
+   .rodata        0171  'buflen'
+   .rodata        0178  'iSerialNumber'
+   .rodata        0186  'iProduct'
+   .rodata        018f  'iManufacturer'
+   .rodata        019d  'bcdDevice'
+   .rodata        01a7  'idProduct'
+   .rodata        01b1  'idVendor'
+   .rodata        0224  'Mass Storage'

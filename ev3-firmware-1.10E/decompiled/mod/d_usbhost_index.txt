@@ -1,0 +1,9 @@
+# addr      size  refs  name
+00010000     20     3 Device1Write
+00010014     24     1 cleanup_module
+00010030     36     1 Device1Read
+0001005c     48     1 init_module
+00011000      1     1 misc_deregister (thunk)
+00011004      1     1 snprintf (thunk)
+00011008      1     1 printk (thunk)
+0001100c      1     1 misc_register (thunk)

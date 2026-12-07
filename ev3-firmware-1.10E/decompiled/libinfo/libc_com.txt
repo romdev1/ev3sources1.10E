@@ -1,0 +1,538 @@
+======================================================================
+MODULE: libc_com.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   BtSetupHciSocket               152 bytes
+   BtSetupPinEvent                424 bytes
+   hci_filter_clear                40 bytes
+   hci_filter_set_ptype            80 bytes
+   hci_set_bit                    100 bytes
+   hci_filter_set_event            56 bytes
+   SetupListeningSocket           460 bytes
+   BtClearChBuf                   848 bytes
+   BtInit                        1164 bytes
+   bacpy                           44 bytes
+   BtExit                         164 bytes
+   BtCloseBtSocket                 68 bytes
+   BtCloseCh                      660 bytes
+   BtDisconnectAll                276 bytes
+   BtSetup                        924 bytes
+   BtRequestName                  220 bytes
+   BtStartScan                    216 bytes
+   BtStopScan                     400 bytes
+   cBtReadCh0                     168 bytes
+   cBtReadCh1                     172 bytes
+   cBtReadCh2                     172 bytes
+   cBtReadCh3                     172 bytes
+   cBtReadCh4                     172 bytes
+   cBtReadCh5                     172 bytes
+   cBtReadCh6                     172 bytes
+   cBtReadCh7                     172 bytes
+   DecodeBtStream                  92 bytes
+   DecodeMode2                    320 bytes
+   DecodeMode1                   3220 bytes
+   BtTurnOnSeq                   3988 bytes
+   sdp_set_service_classes         52 bytes
+   sdp_set_browse_groups           52 bytes
+   BtClose                        392 bytes
+   BtTurnOffSeq                   104 bytes
+   BtUpdate                      2484 bytes
+   create_paired_device_reply     768 bytes
+   create_paired_device           532 bytes
+   BtConnectTo                    244 bytes
+   BtSetMode2                     420 bytes
+   BtGetMode2                      88 bytes
+   BtSetOnOff                     312 bytes
+   BtGetOnOff                      88 bytes
+   BtIssueHciVisible              192 bytes
+   BtSetVisibility                344 bytes
+   BtGetVisibility                 60 bytes
+   cBtFindDevName                 340 bytes
+   BtClearSearchListEntry         320 bytes
+   cBtFindSearchName              212 bytes
+   Connect                        712 bytes
+   cBtConnect                    1068 bytes
+   cBtDiscDevIndex                304 bytes
+   cBtDiscChNo                    272 bytes
+   cBtDisconnect                  324 bytes
+   BtTxMsgs                       756 bytes
+   cBtI2cBufReady                  92 bytes
+   cBtI2cToBtBuf                  152 bytes
+   cBtDevWriteBuf                 308 bytes
+   cBtDevWriteBuf1                168 bytes
+   cBtDevWriteBuf2                176 bytes
+   cBtDevWriteBuf3                176 bytes
+   cBtDevWriteBuf4                176 bytes
+   cBtDevWriteBuf5                176 bytes
+   cBtDevWriteBuf6                176 bytes
+   cBtDevWriteBuf7                176 bytes
+   cBtFindSearchAdr               212 bytes
+   bacmp                           52 bytes
+   cBtFindDevAdr                  288 bytes
+   cBtFindDevConnHandle           352 bytes
+   cBtFindDevChNo                 364 bytes
+   cBtInsertInDeviceList          708 bytes
+   cBtSetDevConnectedStatus       156 bytes
+   cBtCloseDevConnection          220 bytes
+   cBtSetSearchConnectedStatus    148 bytes
+   cBtClearSearchConnectedStatus   100 bytes
+   cBtInsertDevConnHandle         112 bytes
+   cBtHandleHCI                  7276 bytes
+   cBtGetHciBusyFlag              148 bytes
+   cBtGetBtType                   152 bytes
+   cBtGetNoOfConnListEntries       60 bytes
+   cBtGetConnListEntry            408 bytes
+   cBtGetNoOfDevListEntries        60 bytes
+   cBtGetDevListEntry             292 bytes
+   cBtGetNoOfSearchListEntries     60 bytes
+   cBtGetSearchListEntry          320 bytes
+   cBtDeleteFavourItem           1384 bytes
+   cBtGetStatus                   196 bytes
+   cBtGetId                        84 bytes
+   cBtSetName                     400 bytes
+   cBtGetChNo                     360 bytes
+   get_adapter_path               724 bytes
+   request_confirmation_message   468 bytes
+   agent_message                  476 bytes
+   register_agent                 384 bytes
+   agent_filter                   424 bytes
+   request_pincode_message        456 bytes
+   get_default_adapter_path       668 bytes
+   RemoveDevice                   768 bytes
+   sig_term                        60 bytes
+   unregister_agent               384 bytes
+   cBtGetEvent                     92 bytes
+   cBtGetIncoming                 140 bytes
+   cBtSetPin                      444 bytes
+   cBtSetPasskey                  408 bytes
+   cBtSetTrustedDev               152 bytes
+   cBtStrNoColonToBa              228 bytes
+   cBtSetBundleId                 152 bytes
+   cBtSetBundleSeedId             152 bytes
+   cComInit                      2056 bytes
+   cComOpen                        48 bytes
+   cComClose                      424 bytes
+   cComExit                        96 bytes
+   cComSetDeviceInfo               56 bytes
+   cComGetDeviceInfo               56 bytes
+   cComSetDeviceType              100 bytes
+   cComGetDeviceData              100 bytes
+   cComSetMusbHdrcMode             76 bytes
+   cComCheckUsbCable              208 bytes
+   cComReadBuffer                 376 bytes
+   cComWriteBuffer                192 bytes
+   cComDirectCommand              684 bytes
+   cComCloseFileHandle             68 bytes
+   cComFreeHandle                 220 bytes
+   cComGetHandle                  288 bytes
+   cComGetNxtFile                 208 bytes
+   cComCreateBeginDl             1300 bytes
+   cComCreateContinueDl           744 bytes
+   cComSystemReply                672 bytes
+   cComSystemReplyError           216 bytes
+   cComGetNameFromScandirList     924 bytes
+   cComCheckForSpace              420 bytes
+   cComSystemCommand            12368 bytes
+   cComUpdate                    2536 bytes
+   cComGetUsbStatus                60 bytes
+   cComTxUpdate                  2644 bytes
+   cComFindMailbox                220 bytes
+   cComReady                      396 bytes
+   cComTest                       392 bytes
+   cComRead                       228 bytes
+   cComWrite                      620 bytes
+   cComReadData                    76 bytes
+   cComWriteData                   76 bytes
+   cComOpenMailBox                632 bytes
+   cComWriteMailBox              1504 bytes
+   cComReadMailBox               1500 bytes
+   cComTestMailBox                228 bytes
+   cComReadyMailBox               232 bytes
+   cComCloseMailBox               128 bytes
+   cComWriteFile                  596 bytes
+   cComGet                       4468 bytes
+   cComSet                       2080 bytes
+   cComRemove                     176 bytes
+   cComGetBtStatus                 24 bytes
+   cComGetWifiStatus              132 bytes
+   cComGetBrickName               104 bytes
+   cComGetEvent                    32 bytes
+   SetUnlocked                     60 bytes
+   GetUnlocked                     52 bytes
+   SetSlaveUnlocked                60 bytes
+   GetSlaveUnlocked                52 bytes
+   cDaisyGetLastWriteState         52 bytes
+   cDaisyGetLastWriteResult        52 bytes
+   cDaisyFlagFail                  88 bytes
+   cDaisyFlagBusy                  88 bytes
+   cDaisyFlagDisconnected         144 bytes
+   cDaisySetOwnLayer               64 bytes
+   cDaisyGetOwnLayer               52 bytes
+   cDaisyResetBusyTiming           96 bytes
+   cDaisyTxDownStream             344 bytes
+   cDaisySetMasterCookie           72 bytes
+   cDaisyClearMasterCookie         64 bytes
+   cDaisyIncrementMasterCookie    160 bytes
+   cDaisyGetPosFromLayerAndPort    64 bytes
+   cDaisySetupMagicCookies        360 bytes
+   cDaisyCheckBusyIndex           132 bytes
+   cDaisyCheckBusyBit             240 bytes
+   cDaisyUpdateLocalBusyFlags      32 bytes
+   cDaisySetBusyFlags             104 bytes
+   cDaisyMotorDownStream          668 bytes
+   cDaisyStuffRefill               52 bytes
+   cDaisyData                      84 bytes
+   GetDaisyPushCounter             52 bytes
+   SetDaisyPushCounter             60 bytes
+   ResetDaisyPushCounter           20 bytes
+   DecrementDaisyPushCounter      112 bytes
+   cDaisyReady                    156 bytes
+   DaisyAsyncReadCallBack         248 bytes
+   cDaisyStartReadUnlockAnswer    396 bytes
+   libusb_fill_interrupt_transfer   140 bytes
+   cDaisyDownStreamCmd            592 bytes
+   cDaisyCmd                     1196 bytes
+   cDaisyGetMaxPacketSize         128 bytes
+   cDaisyGetUsbUpStreamSpeed      160 bytes
+   GetLayerPointer                 60 bytes
+   GetSensorPointer                60 bytes
+   cDaisyChained                   52 bytes
+   cDaisySetTimeout                60 bytes
+   cDaisyGetInterruptPacketSize    52 bytes
+   cDaisyCreateSpeedInfo          220 bytes
+   cDaisyWriteTypeDownstream      692 bytes
+   cDaisySetDeviceType            336 bytes
+   DaisyResetTheBuffers           216 bytes
+   DaisyZeroTheBuffers             20 bytes
+   DaisyZeroAllExceptMySelf        20 bytes
+   cDaisyInit                     864 bytes
+   cDaisyWriteUnlockToSlave       136 bytes
+   GetLayerStorePointer            52 bytes
+   GetSensorStorePointer           52 bytes
+   cDaisyReplyNumber              172 bytes
+   cDaisyGetDeviceInfo            208 bytes
+   cDaisySetDeviceInfo            224 bytes
+   cDaisyPushUpStream             960 bytes
+   cDaisyPrepareNext              248 bytes
+   cDaisyGetDownstreamData        384 bytes
+   DaisyAsyncWriteCallBack        384 bytes
+   cDaisyWriteDone                436 bytes
+   cDaisyPollFromDownStream      1472 bytes
+   cDaisyWrite                    484 bytes
+   cDaisyUnlockOk                 184 bytes
+   cDaisyCheckForAttachedSlave    400 bytes
+   cDaisyControl                 1152 bytes
+   cDaisyOpen                     128 bytes
+   cDaisyClose                     24 bytes
+   cDaisyExit                     248 bytes
+   I2cInit                        256 bytes
+   I2cExit                        100 bytes
+   I2cStart                       180 bytes
+   I2cStop                         52 bytes
+   I2cCtrl                       2880 bytes
+   I2cReadCts                     144 bytes
+   I2cSetPIC_RST                  124 bytes
+   I2cClearPIC_RST                124 bytes
+   I2cSetPIC_EN                   124 bytes
+   I2cClearPIC_EN                 124 bytes
+   I2cHiImpPIC_EN                 124 bytes
+   I2cReadStatus                   84 bytes
+   I2cRead                        352 bytes
+   I2cWrite                       308 bytes
+   DataToMode2Decoding            392 bytes
+   I2cGetBootStatus                52 bytes
+   md5_process_block             6504 bytes
+   md5_process_bytes              432 bytes
+   md5_init_ctx                   132 bytes
+   md5_read_ctx                   116 bytes
+   md5_finish_ctx                 392 bytes
+   md5_stream                     372 bytes
+   md5_file                       416 bytes
+   cWiFiStartTimer                 48 bytes
+   cWiFiKillUdHcPc                112 bytes
+   cWiFiStartDongleCheckTimer      48 bytes
+   cWiFiTimeFromLastDongleCheck    84 bytes
+   cWiFiCheckTimer                 84 bytes
+   wpa_control_message_callback    32 bytes
+   do_wpa_command                 212 bytes
+   cWiFiStartWpaSupplicant        208 bytes
+   cWiFiOpenCtrlInterFace          80 bytes
+   cWiFiPopulateKnownApList       420 bytes
+   cWiFiStoreKnownApList          504 bytes
+   cWiFiRestoreActualApRecord     108 bytes
+   cWiFiPreserveActualApRecord    108 bytes
+   cWiFiMoveUpInStoreList         172 bytes
+   cWiFiMoveDownInStoreList       168 bytes
+   cWiFiMoveUpInActualList        172 bytes
+   cWiFiMoveDownInActualList      168 bytes
+   cWiFiMoveUpInList              196 bytes
+   cWiFiRemoveNetwork             284 bytes
+   cWiFiTcpClose                  332 bytes
+   cWiFiUdpClientClose            176 bytes
+   cWiFiMoveDownInList            192 bytes
+   cWiFiDeleteInList              360 bytes
+   cWiFiDeleteInStoreList         280 bytes
+   cWifiMoveAllActualDown          72 bytes
+   cWiFiMoveAllStoreDown           72 bytes
+   cWiFiCopyStoreToActual         140 bytes
+   cWiFiCopyActualToStore         140 bytes
+   cWiFiCheckAndDelete            304 bytes
+   cWiFiAddToKnownApList          224 bytes
+   cWiFiPreserveStorageApRecord   108 bytes
+   cWiFiRestoreStorageApRecord    108 bytes
+   cWiFiMergeActualAndKnownTable  1004 bytes
+   cWiFiTerminate                 276 bytes
+   cWiFiAddNetwork                264 bytes
+   cWiFiSetScanSsidToOne          376 bytes
+   cWiFiSetSsid                   428 bytes
+   cWiFiSetKeyManagToWpa2         276 bytes
+   cWiFiSetKeyManagToNone         276 bytes
+   cWiFiSetPsk                    328 bytes
+   cWiFiGetApMacAddr              168 bytes
+   cWiFiSetEncryptToWpa2          260 bytes
+   cWiFiSetEncryptToNone          260 bytes
+   cWiFiSetKnown                  156 bytes
+   cWiFiDeleteAsKnown             176 bytes
+   cWiFiAddHidden                 744 bytes
+   cWiFiGetHiddenMacAddr          504 bytes
+   cWiFiGetIpAddr                 152 bytes
+   cWiFiGetMyMacAddr              152 bytes
+   cWiFiFindMacAddr               532 bytes
+   cWiFiDeepDongleSearch           40 bytes
+   cWiFiKnownDongleAttached        40 bytes
+   cWiFiFindIpAddr                776 bytes
+   cWiFiRequestIpAdr              164 bytes
+   cWiFiSetPairWiseCcmp           276 bytes
+   cWiFiSetGroupCcmp              276 bytes
+   cWiFiSetProtoRsn               276 bytes
+   cWiFiSetEnableNetwork          276 bytes
+   cWiFiWpaStatus                 280 bytes
+   cWiFiDisconnect                284 bytes
+   cWiFiReconnect                 276 bytes
+   cWiFiGetName                   220 bytes
+   cWiFiSetName                   136 bytes
+   cWiFiGetFlags                  100 bytes
+   cWiFiClearAll                  252 bytes
+   cWiFiTcpShutDown                96 bytes
+   cWiFiCleanUpOldStuff            40 bytes
+   cWiFiMakeConnectionToAp        840 bytes
+   cWiFiClearConnectFlags         252 bytes
+   cWiFiConnectToAp               340 bytes
+   cWiFiMakePsk                   616 bytes
+   cWiFiGetIndexFromName          236 bytes
+   cWiFiIsItAFriend               200 bytes
+   cWiFiSortBySignalLevel         552 bytes
+   cWiFiStoreActualApList        1976 bytes
+   cWiFiScanForAPs                428 bytes
+   cWiFiIncApListSize             112 bytes
+   cWiFiGetApListSize              52 bytes
+   cWiFiWpaPing                   276 bytes
+   cWiFiGetLogicalName            288 bytes
+   cWiFiGetStatus                  52 bytes
+   cWiFiTxingBeacons               84 bytes
+   cWiFiTcpConnected               84 bytes
+   cWiFiInitTcpServer             600 bytes
+   cWiFiWaitForTcpConnection      264 bytes
+   cWiFiWriteTcp                  480 bytes
+   cWiFiResetTcp                   48 bytes
+   cWiFiReadTcp                  1816 bytes
+   cWiFiBeaconAnswer              588 bytes
+   cWiFiTransmitBeacon            352 bytes
+   cWiFiInitUdpConnection         432 bytes
+   cWiFiSetBtSerialNo             148 bytes
+   cWiFiSetBrickName              148 bytes
+   cWiFiCheckForLoadedModule      240 bytes
+   cWiFiLoadAthHwModules          584 bytes
+   cWiFiUnLoadAthHwModules        584 bytes
+   cWiFiControl                  1572 bytes
+   cWiFiGetOnStatus                52 bytes
+   cWiFiTurnOn                    308 bytes
+   cWiFiTurnOff                   384 bytes
+   cWiFiExit                       48 bytes
+   cWiFiInit                      264 bytes
+   os_sleep                        76 bytes
+   os_get_time                     80 bytes
+   os_mktime                      460 bytes
+   os_daemonize                   232 bytes
+   os_daemonize_terminate          44 bytes
+   os_get_random                  240 bytes
+   os_random                       24 bytes
+   os_rel2abs_path                452 bytes
+   os_program_init                 28 bytes
+   os_program_deinit               20 bytes
+   os_setenv                       56 bytes
+   os_unsetenv                     40 bytes
+   os_readfile                    308 bytes
+   os_zalloc                       44 bytes
+   os_strlcpy                     264 bytes
+   wpa_ctrl_open                  656 bytes
+   wpa_ctrl_close                  64 bytes
+   wpa_ctrl_request               636 bytes
+   wpa_ctrl_attach_helper         276 bytes
+   wpa_ctrl_attach                 44 bytes
+   wpa_ctrl_detach                 44 bytes
+   wpa_ctrl_recv                  128 bytes
+   wpa_ctrl_pending               288 bytes
+   wpa_ctrl_get_fd                 40 bytes
+   __stat                          16 bytes
+   stat                            16 bytes
+   _fini                            0 bytes
+
+-- globals --
+   C.11.8934                    .rodata        +0x2e831  6 bytes
+   C.9.8929                     .rodata        +0x2e838  16 bytes
+   C.16.8980                    .rodata        +0x2e848  6 bytes
+   C.35.9669                    .rodata        +0x2e8b3  6 bytes
+   C.34.9668                    .rodata        +0x2e8b9  6 bytes
+   C.24.9658                    .rodata        +0x2e8c0  16 bytes
+   C.100.10768                  .rodata        +0x2ea3c  6 bytes
+   fillbuf                      .rodata        +0x2ee54  64 bytes
+   __FRAME_END__                .eh_frame      +0x3105c  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0x39060  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0x39064  0 bytes
+   __JCR_LIST__                 .jcr           +0x39068  0 bytes
+   __JCR_END__                  .jcr           +0x39068  0 bytes
+   agent_table.9604             .data.rel.ro   +0x3906c  24 bytes
+   __dso_handle                 .data          +0x39998  0 bytes
+   SimplePairingDisable         .data          +0x3999c  3 bytes
+   SimplePairingEnable          .data          +0x3999f  3 bytes
+   ExtendedFeaturesDisable      .data          +0x399a2  3 bytes
+   ExtendedFeaturesEnable       .data          +0x399a5  3 bytes
+   agent_path                   .data          +0x399a8  4 bytes
+   TimeOutMs                    .data          +0x399ac  4 bytes
+   PlugAndPlay                  .data          +0x399b0  4 bytes
+   IsDaisyChained               .data          +0x399b4  4 bytes
+   DaisyPushCounter             .data          +0x399b8  4 bytes
+   DaisyStuffRefill             .data          +0x399bc  4 bytes
+   DaisyUpstreamDataReady       .data          +0x399c0  4 bytes
+   RtnMsg                       .data          +0x399c4  4 bytes
+   BufLen                       .data          +0x399c8  4 bytes
+   ServerAddrLen                .data          +0x399cc  4 bytes
+   BroadCast                    .data          +0x399d0  4 bytes
+   WiFiOnStatus                 .data          +0x399d4  4 bytes
+   BufPtr                       .data          +0x399d8  4 bytes
+   completed.5904               .bss           +0x399dc  1 bytes
+   NameReqDueToPin              .bss           +0x399e0  1 bytes
+   session                      .bss           +0x399e4  4 bytes
+   adapter_path                 .bss           +0x399e8  4 bytes
+   __io_canceled                .bss           +0x399ec  4 bytes
+   __io_terminated              .bss           +0x399f0  4 bytes
+   PairedDevInfo                .bss           +0x399f4  7 bytes
+   conn                         .bss           +0x399fc  4 bytes
+   reply                        .bss           +0x39a00  4 bytes
+   RejectReply                  .bss           +0x39a04  4 bytes
+   UsbConUpdate                 .bss           +0x39a08  2 bytes
+   cComUsbDeviceConnected       .bss           +0x39a0a  1 bytes
+   DownConnectionState          .bss           +0x39a0c  4 bytes
+   PushState                    .bss           +0x39a10  4 bytes
+   ReplyNumber                  .bss           +0x39a14  2 bytes
+   Unlocked                     .bss           +0x39a18  4 bytes
+   SlaveUnlocked                .bss           +0x39a1c  4 bytes
+   BusyTimer                    .bss           +0x39a20  4 bytes
+   PushPriorityCounter          .bss           +0x39a24  4 bytes
+   DaisyReadyState              .bss           +0x39a28  4 bytes
+   OldDaisyCounter              .bss           +0x39a2c  4 bytes
+   cDaisyOwnLayer               .bss           +0x39a30  1 bytes
+   TV                           .bss           +0x39a34  8 bytes
+   TimeOld.6778                 .bss           +0x39a3c  4 bytes
+   I2cFile                      .bss           +0x39a40  4 bytes
+   BtFile                       .bss           +0x39a44  4 bytes
+   ThreadRunState               .bss           +0x39a48  4 bytes
+   Mode2InBuf                   .bss           +0x39a4c  1028 bytes
+   msg_rdwr                     .bss           +0x39e50  8 bytes
+   i2cmsg                       .bss           +0x39e58  12 bytes
+   Status                       .bss           +0x39e64  1 bytes
+   pReadBuf                     .bss           +0x39e68  4 bytes
+   pMode2WriteBuf               .bss           +0x39e6c  4 bytes
+   pBundleIdString              .bss           +0x39e70  4 bytes
+   pBundleSeedIdString          .bss           +0x39e74  4 bytes
+   TmpBuf                       .bss           +0x39e78  151 bytes
+   TimeOut                      .bss           +0x39f10  4 bytes
+   KnownWiFiDongle              .bss           +0x39f14  4 bytes
+   TcpReadBufPointer            .bss           +0x39f18  4 bytes
+   WiFiConnectionState          .bss           +0x39f1c  4 bytes
+   InitState                    .bss           +0x39f20  4 bytes
+   UdpSocketDescriptor          .bss           +0x39f24  4 bytes
+   BeaconTx                     .bss           +0x39f28  4 bytes
+   TcpState                     .bss           +0x39f2c  4 bytes
+   WiFiStatus                   .bss           +0x39f30  4 bytes
+   TcpConnectionSocket          .bss           +0x39f34  4 bytes
+   TCPListenServer              .bss           +0x39f38  4 bytes
+   TcpTotalLength               .bss           +0x39f3c  2 bytes
+   TcpRestLen                   .bss           +0x39f3e  2 bytes
+   TcpReadState                 .bss           +0x39f40  1 bytes
+   ApTableSize                  .bss           +0x39f44  4 bytes
+   ApTable                      .bss           +0x39f48  6192 bytes
+   ApStoreTable                 .bss           +0x3b778  6192 bytes
+   ApStoreTableSize             .bss           +0x3cfa8  4 bytes
+   TempApStorage                .bss           +0x3cfac  387 bytes
+   BtSerialNo                   .bss           +0x3d12f  13 bytes
+   BrickName                    .bss           +0x3d13c  13 bytes
+   MyIp4Address                 .bss           +0x3d149  16 bytes
+   MyBroadCastAdr               .bss           +0x3d159  16 bytes
+   MyHwMacAddress               .bss           +0x3d169  18 bytes
+   LogicalIfName                .bss           +0x3d17b  6 bytes
+   ctrl_conn                    .bss           +0x3d184  4 bytes
+   counter.3962                 .bss           +0x3d188  4 bytes
+   BtInstance                   .bss           +0x3d18c  44388 bytes
+   DAISY_PUSH_CONNECTION_STATES .bss           +0x47ef0  4 bytes
+   REPLY_INDEXES                .bss           +0x47ef4  4 bytes
+   INFO_INDEXES                 .bss           +0x47ef8  4 bytes
+   DAISY_READ_ERROR_CODES       .bss           +0x47efc  4 bytes
+   INFO_STATES                  .bss           +0x47f00  4 bytes
+   PAYLOAD_POSITIONS            .bss           +0x47f04  4 bytes
+   DAISY_WR_ERROR_CODES         .bss           +0x47f08  4 bytes
+   DAISY_READ_STATES            .bss           +0x47f0c  4 bytes
+   ComInstance                  .bss           +0x47f10  45292 bytes
+   DAISY_DOWN_CONNECTION_STATES .bss           +0x52ffc  4 bytes
+   DAISY_WRITE_STATES           .bss           +0x53000  4 bytes
+   DaisyUpstreamDataBuffer      .bss           +0x53004  64 bytes
+   ReadTransfer                 .bss           +0x53044  4 bytes
+   BytesWritten                 .bss           +0x53048  4 bytes
+   ReadLayerPointer             .bss           +0x5304c  1 bytes
+   DaisyTempTypeLayer           .bss           +0x5304d  1 bytes
+   DataIn                       .bss           +0x5304e  64 bytes
+   MaxInterruptPacketSize       .bss           +0x53090  4 bytes
+   DaisyBusyFlags               .bss           +0x53094  16 bytes
+   MaxLowerLayer                .bss           +0x530a4  4 bytes
+   DaisyInfo                    .bss           +0x530a8  1 bytes
+   DaisyTempDownLayer           .bss           +0x530a9  1 bytes
+   DaisyMsgCounter              .bss           +0x530ac  4 bytes
+   DaisyTempTypeSensor          .bss           +0x530b0  1 bytes
+   DataOut                      .bss           +0x530b1  64 bytes
+   DaisyControlState            .bss           +0x530f4  4 bytes
+   cDaisyMasterCookieArray      .bss           +0x530f8  16 bytes
+   DeviceHandle                 .bss           +0x53108  4 bytes
+   ReadLength                   .bss           +0x5310c  4 bytes
+   LastWriteResult              .bss           +0x53110  4 bytes
+   ReadSensorPointer            .bss           +0x53114  1 bytes
+   ReadState                    .bss           +0x53118  4 bytes
+   DaisyInfoBuffer              .bss           +0x5311c  64 bytes
+   UpStreamConnection           .bss           +0x5315c  1 bytes
+   pUsbSpeed                    .bss           +0x53160  4 bytes
+   DaisyBuffers                 .bss           +0x53164  2048 bytes
+   WriteTransfer                .bss           +0x53964  4 bytes
+   WriteState                   .bss           +0x53968  4 bytes
+   UdpReadFlags                 .bss           +0x5396c  128 bytes
+   DongleCheckCurrentVal        .bss           +0x539ec  8 bytes
+   servaddr                     .bss           +0x539f4  16 bytes
+   UdpWriteFlags                .bss           +0x53a04  128 bytes
+   UdpRxCount                   .bss           +0x53a84  4 bytes
+   client_addr                  .bss           +0x53a88  16 bytes
+   ServerAddr                   .bss           +0x53a98  16 bytes
+   TimerCurrentVal              .bss           +0x53aa8  8 bytes
+   TcpReadBuffer                .bss           +0x53ab0  1024 bytes
+   Server                       .bss           +0x53eb0  32 bytes
+   UdpWait                      .bss           +0x53ed0  8 bytes
+   DongleCheckStartVal          .bss           +0x53ed8  8 bytes
+   UdpTxCount                   .bss           +0x53ee0  4 bytes
+   Buffer                       .bss           +0x53ee4  1024 bytes
+   TimerStartVal                .bss           +0x542e4  8 bytes

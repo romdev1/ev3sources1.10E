@@ -1,0 +1,157 @@
+======================================================================
+MODULE: libc_input.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   Memcpy                         320 bytes
+   ClrLayer                       164 bytes
+   StopLayer                       52 bytes
+   cInputExpandDevice             280 bytes
+   cInputCompressDevice           236 bytes
+   cInputInsertNewIicString      1264 bytes
+   cInputGetIicString             964 bytes
+   cInputChangeTypeData           500 bytes
+   cInputGetNewTypeDataPointer    940 bytes
+   cInputInsertTypeData          1752 bytes
+   cInputInsertTypeDataFile       212 bytes
+   cInputTypeDataInit            1128 bytes
+   cInputSetupDevice              840 bytes
+   cInputFindDumbInputDevice      660 bytes
+   cInputFindDumbOutputDevice     504 bytes
+   cInputFindDevice               332 bytes
+   cInputResetDevice              592 bytes
+   cInputSetDeviceType           2936 bytes
+   cInputCalDataInit              424 bytes
+   cInputCalDataExit              236 bytes
+   cInputCalcFullScale            268 bytes
+   cInputCalibrateColor           560 bytes
+   cInputCalculateColor          1272 bytes
+   cInputGetColor                 792 bytes
+   cInputSetChainedDeviceType     320 bytes
+   cInputComSetDeviceInfo         100 bytes
+   cInputComGetDeviceInfo          72 bytes
+   cInputComSetDeviceType         116 bytes
+   cInputComGetDeviceData         116 bytes
+   cInputComGetDeviceType         116 bytes
+   cInputGetDeviceData            120 bytes
+   cInputGetData                 4344 bytes
+   cInputReadDeviceRaw           1300 bytes
+   cInputWriteDeviceRaw          2240 bytes
+   cInputReadDevicePct           1292 bytes
+   cInputReadDeviceSi            1544 bytes
+   cInputCheckUartInfo           1304 bytes
+   cInputCheckIicInfo            1212 bytes
+   cInputDcmUpdate               3032 bytes
+   cInputStartTypeDataUpload       96 bytes
+   cInputUpdate                   876 bytes
+   cInputInit                    2024 bytes
+   cInputOpen                      48 bytes
+   cInputClose                     48 bytes
+   cInputExit                     588 bytes
+   cInputGetDevice                 88 bytes
+   cInputSetType                  364 bytes
+   cInputDeviceList               320 bytes
+   cInputDevice                 10404 bytes
+   cInputRead                     164 bytes
+   cInputReadSi                   160 bytes
+   cInputTest                     160 bytes
+   cInputReady                    160 bytes
+   cInputWrite                    720 bytes
+   cInputReadExt                  704 bytes
+   cInputSample                   612 bytes
+   __divsi3                       544 bytes
+   __aeabi_idiv                     0 bytes
+   __aeabi_idivmod                 32 bytes
+   __aeabi_drsub                    0 bytes
+   __subdf3                       688 bytes
+   __aeabi_dsub                   688 bytes
+   __adddf3                       684 bytes
+   __aeabi_dadd                   684 bytes
+   __aeabi_ui2d                    36 bytes
+   __floatunsidf                   36 bytes
+   __floatsidf                     40 bytes
+   __aeabi_i2d                     40 bytes
+   __aeabi_f2d                     64 bytes
+   __extendsfdf2                   64 bytes
+   __floatundidf                  116 bytes
+   __aeabi_ul2d                   116 bytes
+   __floatdidf                     96 bytes
+   __aeabi_l2d                     96 bytes
+   __aeabi_dcmpun                  56 bytes
+   __unorddf2                      56 bytes
+   __aeabi_frsub                  412 bytes
+   __subsf3                       404 bytes
+   __aeabi_fsub                   404 bytes
+   __aeabi_fadd                   400 bytes
+   __addsf3                       400 bytes
+   __aeabi_ui2f                    40 bytes
+   __floatunsisf                   40 bytes
+   __floatsisf                     32 bytes
+   __aeabi_i2f                     32 bytes
+   __aeabi_ul2f                   140 bytes
+   __floatundisf                  140 bytes
+   __aeabi_l2f                    124 bytes
+   __floatdisf                    124 bytes
+   __aeabi_fmul                   408 bytes
+   __mulsf3                       408 bytes
+   __aeabi_fdiv                   352 bytes
+   __divsf3                       352 bytes
+   __gesf2                        116 bytes
+   __gtsf2                        116 bytes
+   __lesf2                        108 bytes
+   __ltsf2                        108 bytes
+   __cmpsf2                       100 bytes
+   __eqsf2                        100 bytes
+   __nesf2                        100 bytes
+   __aeabi_cfrcmple                36 bytes
+   __aeabi_cfcmple                 20 bytes
+   __aeabi_cfcmpeq                 20 bytes
+   __aeabi_fcmpeq                  20 bytes
+   __aeabi_fcmplt                  20 bytes
+   __aeabi_fcmple                  20 bytes
+   __aeabi_fcmpge                  20 bytes
+   __aeabi_fcmpgt                  20 bytes
+   __fixsfsi                       92 bytes
+   __aeabi_f2iz                    92 bytes
+   __aeabi_f2uiz                   84 bytes
+   __fixunssfsi                    84 bytes
+   __aeabi_idiv0                   16 bytes
+   __aeabi_ldiv0                   16 bytes
+   _fini                            0 bytes
+
+-- globals --
+   __FRAME_END__                .eh_frame      +0xfb0c  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0x10000  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0x10004  0 bytes
+   __JCR_LIST__                 .jcr           +0x10008  0 bytes
+   __JCR_END__                  .jcr           +0x10008  0 bytes
+   __dso_handle                 .data          +0x1026c  0 bytes
+   TypeDefault                  .data          +0x10270  224 bytes
+   CLR_LAYER_CLR_CHANGES        .data          +0x10350  17 bytes
+   CLR_LAYER_CLR_BUMBED         .data          +0x10361  3 bytes
+   CLR_LAYER_OUTPUT_RESET       .data          +0x10364  4 bytes
+   CLR_LAYER_OUTPUT_CLR_COUNT   .data          +0x10368  4 bytes
+   CLR_LAYER_INPUT_WRITE        .data          +0x1036c  21 bytes
+   STOP_LAYER                   .data          +0x10381  2 bytes
+   completed.5904               .bss           +0x10384  1 bytes
+   ActLayer                     .bss           +0x10385  1 bytes
+   MoreLayers                   .bss           +0x10386  1 bytes
+   DaisyBuf                     .bss           +0x10387  64 bytes
+   DAISY_PUSH_CONNECTION_STATES .bss           +0x103c8  4 bytes
+   REPLY_INDEXES                .bss           +0x103cc  4 bytes
+   INFO_INDEXES                 .bss           +0x103d0  4 bytes
+   DAISY_READ_ERROR_CODES       .bss           +0x103d4  4 bytes
+   INFO_STATES                  .bss           +0x103d8  4 bytes
+   PAYLOAD_POSITIONS            .bss           +0x103dc  4 bytes
+   DAISY_WR_ERROR_CODES         .bss           +0x103e0  4 bytes
+   DAISY_READ_STATES            .bss           +0x103e4  4 bytes
+   InputInstance                .bss           +0x103e8  105448 bytes
+   DAISY_DOWN_CONNECTION_STATES .bss           +0x29fd0  4 bytes
+   DAISY_WRITE_STATES           .bss           +0x29fd4  4 bytes

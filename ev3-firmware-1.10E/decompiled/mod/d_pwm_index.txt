@@ -1,0 +1,75 @@
+# addr      size  refs  name
+00010000     48     9 CheckSpeedPowerLimits
+00010030     36    31 CheckLessThanSpecial
+00010054     80     3 IncSpeed
+000100a4     80     4 DecSpeed
+000100f4    120     5 SetDirRwd
+00010174    120     5 SetDirFwd
+000101f4    144     3 SetBrake
+0001028c    144     7 SetCoast
+00010324     72     1 GetTachoDir
+00010374     72     1 GetTachoInt
+000103c4    248     8 SetPower
+000104d0    244     3 SetRegulationPower
+000105d8     28     4 SetDutyMA
+000105f8     28     4 SetDutyMB
+00010618     28     5 SetDutyMC
+00010638     28     5 SetDutyMD
+00010658     48     7 ClearPIDParameters
+0001068c    236     5 StepPowerStopMotor
+0001077c    268     3 StepSpeedCheckTachoCntUp
+0001088c    168     4 StepSpeedCheckTachoCntConst
+00010938    136     4 StepSpeedCheckTachoCntDown
+000109c4    184     3 StepPowerCheckTachoCntUp
+00010a80    180     4 StepPowerCheckTachoCntConst
+00010b38    136     4 StepPowerCheckTachoCntDown
+00010bc4    388     6 dRegulateSpeed
+00010d54     84     2 BrakeMotor
+00010db4    144     7 RampDownToBrake
+00010e48     64     1 CalcRampDownFactor
+00010e8c    148     5 GetCompareCounts
+00010f24    104     3 GetSyncDurationCnt
+00010f94    160     2 CheckforEndOfSync
+0001103c    404     1 IntA
+000111d8    436     1 IntB
+00011394    384     1 IntC
+0001151c    384     1 IntD
+000116a4    564     2 dCalculateSpeed
+000118e0     20     0 Device2Read
+000118f4    140     4 StopAndFloatMotor
+00011984    116     2 FloatSyncedMotors
+000119fc    100    12 TestAndFloatSyncedMotors
+00011a64    140     2 StopAndBrakeMotor
+00011af4   4968     0 Device1Write
+00012e84    128     0 Device2Write
+00012f08     80     0 Device1Read
+00012f60    352     1 cleanup_module
+000130d0     80     0 Device2Mmap
+00013128    164     2 SetGpio
+000131d8    224     2 InitGpio
+000132cc    100    10 GetPeriphealBasePtr
+0001333c   3784     1 Device1TimerInterrupt1
+0001427c     84     5 SetGpioRisingIrq
+000142d4   1644     1 init_module
+00017000      1     4 free_irq (thunk)
+00017004      1     2 misc_deregister (thunk)
+00017008      1     2 snprintf (thunk)
+0001700c      1     1 hrtimer_init (thunk)
+00017010      1     1 remap_pfn_range (thunk)
+00017014      1     1 kfree (thunk)
+00017020      1     1 hrtimer_start (thunk)
+00017024      1     1 __get_free_pages (thunk)
+00017028      1     6 __gpio_to_irq (thunk)
+0001702c      1    25 __aeabi_idiv (thunk)
+00017030      1     1 request_threaded_irq (thunk)
+00017038      1     4 printk (thunk)
+0001703c      1     2 davinci_ioremap (thunk)
+00017040      1     1 set_irq_type (thunk)
+00017044      1     8 __memzero (thunk)
+00017048      1     2 misc_register (thunk)
+0001704c      1     3 __aeabi_uidiv (thunk)
+00017050      1    10 davinci_iounmap (thunk)
+00017058      1     1 hrtimer_cancel (thunk)
+0001705c      1     1 hrtimer_forward (thunk)
+00017068      1     2 __copy_from_user (thunk)
+0001706c      1     2 __request_region (thunk)

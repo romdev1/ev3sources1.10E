@@ -1,0 +1,39 @@
+# addr      size  refs  name
+00010000     32     4 cBranchJr
+00010020     60     1 cBranchJrFalse
+0001005c     60     1 cBranchJrTrue
+00010098    112     1 cBranchJrNan
+00010108     96     1 cBranchJrLt8
+00010168     96     1 cBranchJrLt16
+000101c8     88     1 cBranchJrLt32
+00010220    100     1 cBranchJrLtF
+00010284     96     1 cBranchJrGt8
+000102e4     96     1 cBranchJrGt16
+00010344     88     1 cBranchJrGt32
+0001039c    100     1 cBranchJrGtF
+00010400     96     1 cBranchJrEq8
+00010460     96     1 cBranchJrEq16
+000104c0     88     1 cBranchJrEq32
+00010518    100     1 cBranchJrEqF
+0001057c     96     1 cBranchJrNEq8
+000105dc     96     1 cBranchJrNEq16
+0001063c     88     1 cBranchJrNEq32
+00010694    100     1 cBranchJrNEqF
+000106f8     96     1 cBranchJrLtEq8
+00010758     96     1 cBranchJrLtEq16
+000107b8     88     1 cBranchJrLtEq32
+00010810    100     1 cBranchJrLtEqF
+00010874     96     1 cBranchJrGtEq8
+000108d4     96     1 cBranchJrGtEq16
+00010934     88     1 cBranchJrGtEq32
+0001098c    100     1 cBranchJrGtEqF
+00011000      1    79 PrimParPointer (thunk)
+00011004      1    28 AdjustObjectIp (thunk)
+0001100c      1    27 PrimParAdvance (thunk)
+00011010      1     1 __aeabi_f2d (thunk)
+00011014      1     1 __aeabi_dcmpun (thunk)
+00011018      1     1 __aeabi_fcmpgt (thunk)
+0001101c      1     1 __aeabi_fcmplt (thunk)
+00011020      1     2 __aeabi_fcmpeq (thunk)
+00011024      1     1 __aeabi_fcmpge (thunk)
+00011028      1     1 __aeabi_fcmple (thunk)

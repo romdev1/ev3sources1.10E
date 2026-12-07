@@ -1,0 +1,159 @@
+# addr      size  refs  name
+00010000    128     3 Uart1Interrupt
+00010084     92     2 Uart1Read
+000100e8     52     2 Uart1Flush
+00010120    136     2 Uart2Interrupt
+000101ac     96     2 Uart2Read
+00010214     56     2 Uart2Flush
+00010254     20     0 Device2Write
+00010268     20     0 Device2Read
+0001027c    240     0 Device1Write
+00010374    100     7 UartPortDisable
+000103dc    784     0 Device2Ioctl
+00010724    612     0 Device1Ioctl
+000109a8     80     0 Device1Mmap
+00010a00    140     0 Device1Read
+00010a9c    200     4 SetGpio
+00010b78    120     4 UartPortEnable
+00010c04    144     2 Uart1ReceiveInterruptFake
+00010c9c    248     5 UartPortSetup
+00010db0     40     3 Uart3Read
+00010dd8     40     3 Uart4Read
+00010e00    104     3 UartPortFlush
+00010e7c     80     3 UartPortReceive
+00010edc    132     3 UartPortSend
+00010f74   7040     1 Device1TimerInterrupt1
+00012bd8     24     2 Uart4Exit
+00012bf0     24     2 Uart3Exit
+00012c08     84     2 Uart2Exit
+00012c68     80     2 Uart1Exit
+00012cc0    304     1 cleanup_module
+00012e10    348     2 InitGpio
+00012f88    888     1 init_module
+00013374     20     1 pru_suart_get_mctrl
+0001338c     16     1 pru_suart_set_mctrl
+0001339c    152     1 pru_suart_verify_port
+00013434     48     1 lego_pru_uart_get_break_state
+00013468    240     3 lego_pru_read_bytes
+0001355c     52     1 lego_pru_size_data_rx_buffer
+00013594     36     2 omapl_pru_suart_exit
+000135c0     20     2 lego_pru_suart_exit
+000135d4     24     2 pru_suart_init
+000135f0     20     2 lego_pru_suart_init
+00013604     24     1 pru_suart_enable_ms
+00013620    432     2 pru_suart_request_port
+000137f0     44     2 pru_suart_config_port
+0001381c     88     1 pru_suart_release_port
+00013878    112     3 pru_suart_shutdown
+000138ec    404     3 pru_suart_startup
+00013a90     80     3 lego_pru_uart_init
+00013ae4    168     3 lego_pru_uart_activate
+00013b90    180     1 pru_suart_break_ctl
+00013c44     60     4 pru_suart_tx_empty
+00013c80    128     4 pru_suart_stop_tx
+00013d04    292     2 omapl_pru_tx_chars
+00013e30     72     2 pru_suart_start_tx
+00013e78    188     2 lego_pru_write_bytes
+00013f38    108     6 pru_suart_stop_rx
+00013fa8    132     3 lego_pru_uart_exit
+00014030    140     2 lego_pru_uart_deactivate
+000140c0    724     1 omapl_pru_suart_interrupt
+00014398    548     2 pru_suart_set_termios
+000145c8    112     3 lego_pru_set_baudrate
+0001463c    892     2 pru_set_ram_data
+000149dc    492     2 pru_softuart_open
+00014bec     64     2 pru_softuart_close
+00014c30     20     1 pru_softuart_pending_tx_request
+00014c44    196     1 suart_intr_getmask
+00014d0c    128     2 pru_softuart_getRxStatus
+00014d90    120     3 pru_softuart_getTxStatus
+00014e0c    316     1 pru_softuart_getconfig
+00014f4c    128     1 pru_softuart_getRxDataLen
+00014fd0    120     1 pru_softuart_getTxDataLen
+0001504c    596     8 suart_intr_clrmask
+000152a4    580    11 suart_intr_setmask
+000154ec    104     3 pru_intr_clr_isrstatus
+0001555c    168     3 pru_softuart_clrRxStatus
+00015608    160     3 pru_softuart_clrTxStatus
+000156ac    564     2 pru_softuart_setconfig
+000158e4    304     2 pru_softuart_setdatabits
+00015a18    316     2 pru_softuart_setbaud
+00015b58     48     2 pru_set_fifo_timeout
+00015b8c    120     3 suart_pru_to_host_intr_enable
+00015c08    948     2 arm_to_pru_intr_init
+00015fe4    128     4 suart_arm_to_pru_intr
+0001606c    228     4 pru_softuart_clrRxFifo
+00016154    424     2 pru_softuart_read_data
+00016304    272     2 pru_softuart_read
+00016418    248     2 pru_softuart_write
+00016514    220     2 pru_softuart_get_isrstatus
+000165f4    212     2 pru_softuart_stopReceive
+000166cc    148     2 pru_softuart_deinit
+00016768     24     2 pru_mcasp_deinit
+00016784    412     2 pru_softuart_init
+00016928     48     2 suart_mcasp_reset
+0001695c     36     1 suart_mcasp_tx_serialzier_set
+00016980    112     2 suart_mcasp_tx_baud_set
+000169f4    308     2 suart_mcasp_rx_baud_set
+00016b2c    320     2 suart_mcasp_config
+00016c84     60     1 suart_asp_baud_set
+00016cc0     44     2 suart_asp_serializer_deactivate
+00016cec    100     2 suart_mcasp_psc_enable
+00016d50    100     1 suart_mcasp_psc_disable
+00016db4     80     2 pru_run
+00016e04     96     1 pru_waitForHalt
+00016e64    144     2 pru_disable
+00016ef4    148     3 pru_enable
+00016f88    108     2 pru_load
+00016ff4     60    39 pru_ram_write_data
+00017030     60    50 pru_ram_read_data
+0001706c     80    26 pru_ram_write_data_4byte
+000170bc     80     3 pru_ram_read_data_4byte
+0001710c    368     3 omapl_pru_suart_remove
+00017288   2148     3 omapl_pru_suart_probe
+00026000      1     4 free_irq (thunk)
+00026004      1     2 release_firmware (thunk)
+00026008      1     2 misc_deregister (thunk)
+0002600c      1     1 dev_get_drvdata (thunk)
+00026010      1     1 platform_driver_unregister (thunk)
+00026014      1     1 platform_get_irq (thunk)
+00026018      1     6 snprintf (thunk)
+0002601c      1     1 request_firmware (thunk)
+00026020      1     2 up (thunk)
+00026024      1     2 hrtimer_init (thunk)
+00026028      1    12 memcpy (thunk)
+0002602c      1     1 remap_pfn_range (thunk)
+00026030      1     5 kfree (thunk)
+00026038      1     2 clk_get (thunk)
+00026040      1     8 __release_region (thunk)
+00026044      1    20 dev_driver_string (thunk)
+00026048      1     2 hrtimer_start (thunk)
+0002604c      1     1 __get_free_pages (thunk)
+00026050      1     1 kmem_cache_alloc (thunk)
+00026054      1     1 __aeabi_idiv (thunk)
+00026058      1     4 preempt_schedule (thunk)
+0002605c      1     1 platform_driver_register (thunk)
+00026060      1     3 request_threaded_irq (thunk)
+00026064      1     2 platform_get_resource (thunk)
+0002606c      1     2 memcmp (thunk)
+00026070      1    35 printk (thunk)
+00026074      1     1 down_trylock (thunk)
+00026078      1     8 davinci_ioremap (thunk)
+0002607c      1     1 memset (thunk)
+00026080      1     4 __memzero (thunk)
+00026084      1     2 misc_register (thunk)
+00026088      1     5 __aeabi_uidiv (thunk)
+0002608c      1    16 davinci_iounmap (thunk)
+00026094      1     2 clk_get_rate (thunk)
+00026098      1     1 uart_update_timeout (thunk)
+000260a0      1     4 clk_put (thunk)
+000260a4      1     2 clk_disable (thunk)
+000260a8      1     2 hrtimer_cancel (thunk)
+000260ac      1     2 hrtimer_forward (thunk)
+000260b0      1     2 dev_set_drvdata (thunk)
+000260b4      1     1 strlen (thunk)
+000260bc      1     2 __copy_to_user (thunk)
+000260c8      1     2 clk_enable (thunk)
+000260cc      1     3 __copy_from_user (thunk)
+000260d0      1     1 __kmalloc (thunk)
+000260d8      1     7 __request_region (thunk)

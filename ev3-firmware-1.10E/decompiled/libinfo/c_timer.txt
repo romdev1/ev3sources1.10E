@@ -1,0 +1,20 @@
+======================================================================
+MODULE: c_timer.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   cTimerGetmS                    116 bytes   -> gettimeofday
+   cTimerGetuS                    128 bytes   -> gettimeofday
+   cTimerWait                      68 bytes   -> PrimParPointer
+   cTimerReady                    112 bytes   -> GetObjectIp, PrimParPointer, SetDispatchStatus, SetObjectIp
+   cTimerRead                     100 bytes   -> CurrentProgramId, PrimParPointer
+   cTimerReaduS                    36 bytes   -> PrimParPointer
+
+-- globals --
+
+-- .data as C --
+
+-- .rodata objects as hex --

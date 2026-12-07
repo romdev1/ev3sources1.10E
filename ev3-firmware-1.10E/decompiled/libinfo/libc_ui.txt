@@ -1,0 +1,243 @@
+======================================================================
+MODULE: libc_ui.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   new_bat_temp                  3516 bytes
+   cUiDownloadSuccesSound          72 bytes
+   cUiButtonClr                   176 bytes
+   cUiButtonFlush                 176 bytes
+   cUiSetLed                      348 bytes
+   cUiAlive                        68 bytes
+   cUiInit                       3384 bytes
+   cUiOpen                        188 bytes
+   cUiClose                       248 bytes
+   cUiExit                        348 bytes
+   cUiUpdateButtons              2148 bytes
+   cUiUpdateInput                 644 bytes
+   cUiEscape                      108 bytes
+   cUiTestpin                     144 bytes
+   AtoN                           144 bytes
+   cUiFlushBuffer                 196 bytes
+   cUiWriteString                 260 bytes
+   cUiButtonRemap                 144 bytes
+   cUiSetPress                    540 bytes
+   cUiGetPress                    292 bytes
+   cUiTestShortPress              408 bytes
+   cUiGetShortPress               676 bytes
+   cUiGetBumbed                   636 bytes
+   cUiTestLongPress               408 bytes
+   cUiGetLongPress                676 bytes
+   cUiTestHorz                    116 bytes
+   cUiGetHorz                     116 bytes
+   cUiGetVert                     116 bytes
+   cUiWaitForPress                 72 bytes
+   cUiAlignX                      104 bytes
+   cUiUpdateCnt                  1036 bytes
+   cUiUpdatePower                1232 bytes
+   cUiUpdateTopline              2132 bytes
+   cUiUpdateLcd                    88 bytes
+   cUiRunScreen                  1752 bytes
+   cUiCheckVoltage                696 bytes
+   cUiCheckTemp                   524 bytes
+   cUiCheckMemory                 204 bytes
+   cUiCheckAlive                  344 bytes
+   cUiUpdate                     3748 bytes
+   cUiNotification               4248 bytes
+   cUiQuestion                   2544 bytes
+   cUiIconQuestion               2304 bytes
+   cUiKeyboard                   4504 bytes
+   cUiDrawBar                    2692 bytes
+   cUiBrowser                   15184 bytes
+   cUiTextboxGetLines             488 bytes
+   cUiTextboxAppendLine           464 bytes
+   cUiTextboxFindLine             680 bytes
+   cUiTextboxReadLine             692 bytes
+   cUiTextbox                    3096 bytes
+   cUiGraphSetup                  872 bytes
+   cUiGraphSample                1340 bytes
+   cUiGraphDraw                  4736 bytes
+   cUiDraw                      11604 bytes
+   cUiFlush                        24 bytes
+   cUiRead                       5108 bytes
+   cUiWrite                      2416 bytes
+   cUiButton                     1236 bytes
+   cUiKeepAlive                    52 bytes
+   dLcdExec                      1120 bytes
+   dLcdAutoUpdate                 220 bytes
+   dLcdUpdate                     104 bytes
+   dLcdInit                       572 bytes
+   dLcdRead                        36 bytes
+   dLcdExit                       116 bytes
+   dLcdScroll                     196 bytes
+   dLcdDrawPixel                  544 bytes
+   dLcdInversePixel               304 bytes
+   dLcdReadPixel                  260 bytes
+   dLcdDrawLine                   424 bytes
+   dLcdDrawDotLine                728 bytes
+   dLcdPlotPoints                 724 bytes
+   dLcdDrawCircle                 372 bytes
+   dLcdGetFontWidth               104 bytes
+   dLcdGetFontHeight              104 bytes
+   dLcdDrawChar                  2460 bytes
+   dLcdDrawText                   300 bytes
+   dLcdGetIconBits                104 bytes
+   dLcdGetIconWidth               112 bytes
+   dLcdGetIconHeight              104 bytes
+   dLcdGetNoOfIcons               172 bytes
+   dLcdDrawPicture                652 bytes
+   dLcdDrawIcon                   300 bytes
+   dLcdGetBitmapSize              124 bytes
+   dLcdDrawBitmap                1692 bytes
+   dLcdRect                       484 bytes
+   dLcdFillRect                   208 bytes
+   dLcdInverseRect                192 bytes
+   dLcdPlotLines                  692 bytes
+   dLcdDrawFilledCircle           372 bytes
+   dLcdCheckPixel                 180 bytes
+   dLcdFlodfill                   768 bytes
+   dTerminalInit                  512 bytes
+   dTerminalRead                  136 bytes
+   dTerminalWrite                 156 bytes
+   dTerminalExit                  140 bytes
+   __divsi3                       544 bytes
+   __aeabi_idiv                     0 bytes
+   __aeabi_idivmod                 32 bytes
+   __aeabi_drsub                    0 bytes
+   __subdf3                       688 bytes
+   __aeabi_dsub                   688 bytes
+   __adddf3                       684 bytes
+   __aeabi_dadd                   684 bytes
+   __aeabi_ui2d                    36 bytes
+   __floatunsidf                   36 bytes
+   __floatsidf                     40 bytes
+   __aeabi_i2d                     40 bytes
+   __aeabi_f2d                     64 bytes
+   __extendsfdf2                   64 bytes
+   __floatundidf                  116 bytes
+   __aeabi_ul2d                   116 bytes
+   __floatdidf                     96 bytes
+   __aeabi_l2d                     96 bytes
+   __muldf3                       620 bytes
+   __aeabi_dmul                   620 bytes
+   __divdf3                       516 bytes
+   __aeabi_ddiv                   516 bytes
+   __aeabi_dcmpun                  56 bytes
+   __unorddf2                      56 bytes
+   __fixdfsi                       92 bytes
+   __aeabi_d2iz                    92 bytes
+   __aeabi_d2f                    160 bytes
+   __truncdfsf2                   160 bytes
+   __aeabi_frsub                  412 bytes
+   __subsf3                       404 bytes
+   __aeabi_fsub                   404 bytes
+   __aeabi_fadd                   400 bytes
+   __addsf3                       400 bytes
+   __aeabi_ui2f                    40 bytes
+   __floatunsisf                   40 bytes
+   __floatsisf                     32 bytes
+   __aeabi_i2f                     32 bytes
+   __aeabi_ul2f                   140 bytes
+   __floatundisf                  140 bytes
+   __aeabi_l2f                    124 bytes
+   __floatdisf                    124 bytes
+   __aeabi_fmul                   408 bytes
+   __mulsf3                       408 bytes
+   __aeabi_fdiv                   352 bytes
+   __divsf3                       352 bytes
+   __gesf2                        116 bytes
+   __gtsf2                        116 bytes
+   __lesf2                        108 bytes
+   __ltsf2                        108 bytes
+   __cmpsf2                       100 bytes
+   __eqsf2                        100 bytes
+   __nesf2                        100 bytes
+   __aeabi_cfrcmple                36 bytes
+   __aeabi_cfcmple                 20 bytes
+   __aeabi_cfcmpeq                 20 bytes
+   __aeabi_fcmpeq                  20 bytes
+   __aeabi_fcmplt                  20 bytes
+   __aeabi_fcmple                  20 bytes
+   __aeabi_fcmpge                  20 bytes
+   __aeabi_fcmpgt                  20 bytes
+   __fixsfsi                       92 bytes
+   __aeabi_f2iz                    92 bytes
+   __aeabi_idiv0                   16 bytes
+   __aeabi_ldiv0                   16 bytes
+   _fini                            0 bytes
+
+-- globals --
+   FiletypeToNormalIcon         .rodata        +0x1e8d7  33 bytes
+   C.117.8931                   .rodata        +0x1e8f8  144 bytes
+   __FRAME_END__                .eh_frame      +0x1f128  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0x2712c  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0x27130  0 bytes
+   __JCR_LIST__                 .jcr           +0x27134  0 bytes
+   __JCR_END__                  .jcr           +0x27134  0 bytes
+   __dso_handle                 .data          +0x27500  0 bytes
+   R_bat_init                   .data          +0x27504  4 bytes
+   heat_cap_bat                 .data          +0x27508  4 bytes
+   K_bat_loss_to_elec           .data          +0x2750c  4 bytes
+   K_bat_gain_from_elec         .data          +0x27510  4 bytes
+   K_bat_to_room                .data          +0x27514  4 bytes
+   battery_power_boost          .data          +0x27518  4 bytes
+   R_bat_neg_gain               .data          +0x2751c  4 bytes
+   K_elec_heat_slope            .data          +0x27520  4 bytes
+   K_elec_loss_to_bat           .data          +0x27524  4 bytes
+   K_elec_gain_from_bat         .data          +0x27528  4 bytes
+   K_elec_to_room               .data          +0x2752c  4 bytes
+   has_passed_7v5_flag.6566     .data          +0x27530  1 bytes
+   DownloadSuccesSound          .data          +0x27531  27 bytes
+   MappedToReal                 .data          +0x2754c  8 bytes
+   TopLineBattIconMap           .data          +0x27554  5 bytes
+   TopLineBtIconMap             .data          +0x27559  4 bytes
+   TopLineWifiIconMap           .data          +0x2755d  4 bytes
+   mindstorms_bits              .data          +0x27561  300 bytes
+   Ani1x_bits                   .data          +0x2768d  40 bytes
+   Ani2x_bits                   .data          +0x276b5  40 bytes
+   Ani3x_bits                   .data          +0x276dd  40 bytes
+   Ani4x_bits                   .data          +0x27705  40 bytes
+   Ani5x_bits                   .data          +0x2772d  40 bytes
+   Ani6x_bits                   .data          +0x27755  40 bytes
+   POP2_bits                    .data          +0x2777d  864 bytes
+   POP3_bits                    .data          +0x27add  1170 bytes
+   PCApp_bits                   .data          +0x27f6f  36 bytes
+   keyboardc_bits               .data          +0x27f93  1782 bytes
+   keyboards_bits               .data          +0x28689  1782 bytes
+   keyboardn_bits               .data          +0x28d7f  1782 bytes
+   Delimiter                    .data          +0x29475  24 bytes
+   PixelTab                     .data          +0x29490  8 bytes
+   normal_font_bits             .data          +0x29498  864 bytes
+   small_font_bits              .data          +0x297f8  768 bytes
+   large_font_bits              .data          +0x29af8  3072 bytes
+   tiny_font_bits               .data          +0x2a6f8  672 bytes
+   normal_icons_bits            .data          +0x2a998  1260 bytes
+   small_icons_bits             .data          +0x2ae84  352 bytes
+   large_icons_bits             .data          +0x2afe4  1848 bytes
+   menu_icons_bits              .data          +0x2b71c  264 bytes
+   arrow_icons_bits             .data          +0x2b824  36 bytes
+   FontInfo                     .data          +0x2b848  48 bytes
+   IconInfo                     .data          +0x2b878  60 bytes
+   TerminalResult               .data          +0x2b8b4  4 bytes
+   completed.5904               .bss           +0x2b8b8  1 bytes
+   R_bat.6559                   .bss           +0x2b8bc  4 bytes
+   R_bat_model_old.6557         .bss           +0x2b8c0  4 bytes
+   T_elec.6556                  .bss           +0x2b8c4  4 bytes
+   T_bat.6555                   .bss           +0x2b8c8  4 bytes
+   I_bat_mean.6553              .bss           +0x2b8cc  4 bytes
+   index.6552                   .bss           +0x2b8d0  4 bytes
+   dbuf                         .bss           +0x2b8d4  4 bytes
+   UiInstance                   .bss           +0x2b8d8  32320 bytes
+   dll                          .bss           +0x33718  4 bytes
+   fll                          .bss           +0x3371c  4 bytes
+   var                          .bss           +0x33720  160 bytes
+   fix                          .bss           +0x337c0  68 bytes
+   TerminalSavedAttr            .bss           +0x33804  60 bytes
+   TerminalAttr                 .bss           +0x33840  60 bytes

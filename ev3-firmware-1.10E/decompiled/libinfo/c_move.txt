@@ -1,0 +1,39 @@
+======================================================================
+MODULE: c_move.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   cMoveInitBytes                 108 bytes   -> PrimParPointer
+   cMove8to8                       56 bytes   -> PrimParPointer
+   cMove8to16                     100 bytes   -> PrimParPointer
+   cMove8to32                      92 bytes   -> PrimParPointer
+   cMove8toF                      128 bytes   -> PrimParPointer, __aeabi_fdiv, __aeabi_i2f
+   cMove16to8                     136 bytes   -> PrimParPointer
+   cMove16to16                     56 bytes   -> PrimParPointer
+   cMove16to32                     92 bytes   -> PrimParPointer
+   cMove16toF                     128 bytes   -> PrimParPointer, __aeabi_fdiv, __aeabi_i2f
+   cMove32to8                     136 bytes   -> PrimParPointer
+   cMove32to16                    156 bytes   -> PrimParPointer
+   cMove32to32                     56 bytes   -> PrimParPointer
+   cMove32toF                     124 bytes   -> PrimParPointer, __aeabi_fdiv, __aeabi_i2f
+   cMoveFto8                      252 bytes   -> PrimParPointer, __aeabi_dcmpun, __aeabi_f2d, __aeabi_f2iz, __aeabi_fcmpgt, __aeabi_fcmplt
+   cMoveFto16                     256 bytes   -> PrimParPointer, __aeabi_dcmpun, __aeabi_f2d, __aeabi_f2iz, __aeabi_fcmpgt, __aeabi_fcmplt
+   cMoveFto32                     248 bytes   -> PrimParPointer, __aeabi_dcmpun, __aeabi_f2d, __aeabi_f2iz, __aeabi_fcmpgt, __aeabi_fcmplt
+   cMoveFtoF                       56 bytes   -> PrimParPointer
+   cMoveRead8                      80 bytes   -> PrimParPointer
+   cMoveRead16                     84 bytes   -> PrimParPointer
+   cMoveRead32                     84 bytes   -> PrimParPointer
+   cMoveReadF                      84 bytes   -> PrimParPointer
+   cMoveWrite8                     84 bytes   -> PrimParPointer
+   cMoveWrite16                    88 bytes   -> PrimParPointer
+   cMoveWrite32                    88 bytes   -> PrimParPointer
+   cMoveWriteF                     88 bytes   -> PrimParPointer
+
+-- globals --
+
+-- .data as C --
+
+-- .rodata objects as hex --

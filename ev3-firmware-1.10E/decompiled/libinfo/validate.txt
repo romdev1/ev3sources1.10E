@@ -1,0 +1,25 @@
+======================================================================
+MODULE: validate.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   ShowOpcode                    1384 bytes   -> snprintf
+   cValidateInit                   48 bytes
+   cValidateExit                   48 bytes
+   cValidateSetErrorIndex          84 bytes
+   cValidateGetErrorIndex          36 bytes
+   cValidateDisassemble          5704 bytes   -> printf, puts
+   cValidateDisassembleProgram   2136 bytes   -> __aeabi_f2d, __aeabi_fdiv, __aeabi_ui2f, printf, puts
+   cValidateCheckAlignment        208 bytes
+   cValidateBytecode             3652 bytes   -> __aeabi_fcmpge, __aeabi_fcmple
+   cValidateProgram               932 bytes
+
+-- globals --
+   ParTypeNames                 .data          +0x000  32 bytes
+   OpCodes                      .data          +0x020  2048 bytes
+   SubCodes                     .data          +0x820  4488 bytes
+   ParMin                       .rodata        +0x030  12 bytes
+   ParMax                       .rodata        +0x03c  12 bytes

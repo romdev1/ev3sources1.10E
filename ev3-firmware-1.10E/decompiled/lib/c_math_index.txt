@@ -1,0 +1,58 @@
+# addr      size  refs  name
+00010000     88     4 cMathAdd8
+00010058     96     1 cMathAdd16
+000100b8     80     1 cMathAdd32
+00010108     92     1 cMathAddF
+00010164     88     1 cMathSub8
+000101bc     96     1 cMathSub16
+0001021c     80     1 cMathSub32
+0001026c     92     1 cMathSubF
+000102c8     84     1 cMathMul8
+0001031c     84     1 cMathMul16
+00010370     80     1 cMathMul32
+000103c0     92     1 cMathMulF
+0001041c    156     1 cMathDiv8
+000104b8    156     1 cMathDiv16
+00010558    156     1 cMathDiv32
+000105f4    100     1 cMathDivF
+00010658     84     1 cMathOr8
+000106ac     84     1 cMathOr16
+00010700     80     1 cMathOr32
+00010750     84     1 cMathAnd8
+000107a4     84     1 cMathAnd16
+000107f8     80     1 cMathAnd32
+00010848     84     1 cMathXor8
+0001089c     84     1 cMathXor16
+000108f0     80     1 cMathXor32
+00010940     88     1 cMathRl8
+00010998     88     1 cMathRl16
+000109f0     80     1 cMathRl32
+00010a40   2488     1 cMath
+00012000      1   137 PrimParPointer (thunk)
+00012008      1     2 __aeabi_fadd (thunk)
+0001200c      1     3 __aeabi_fsub (thunk)
+00012010      1     1 __aeabi_fmul (thunk)
+00012014      1     3 __aeabi_idiv (thunk)
+00012018      1     1 __aeabi_fdiv (thunk)
+0001201c      1     3 __aeabi_idivmod (thunk)
+00012020      1    16 __aeabi_f2d (thunk)
+00012024      1    14 __aeabi_d2f (thunk)
+00012028      1     1 __aeabi_fcmplt (thunk)
+0001202c      1     6 __aeabi_dmul (thunk)
+00012030      1     1 expf (thunk)
+00012034      1     1 powf (thunk)
+00012038      1     1 fmod (thunk)
+0001203c      1     2 floor (thunk)
+00012040      1     2 ceil (thunk)
+00012044      1     1 snprintf (thunk)
+00012048      1     1 strchr (thunk)
+0001204c      1     1 sscanf (thunk)
+00012050      1     1 sqrt (thunk)
+00012054      1     1 log10 (thunk)
+00012058      1     1 log (thunk)
+0001205c      1     1 sinf (thunk)
+00012060      1     1 cosf (thunk)
+00012064      1     1 tanf (thunk)
+00012068      1     1 asinf (thunk)
+0001206c      1     1 acosf (thunk)
+00012070      1     1 atanf (thunk)

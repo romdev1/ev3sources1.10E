@@ -1,0 +1,24 @@
+U-Boot 2009.11 (Nov 27 2017 - 11:06:15) — окружение из первого ступеня образа
+(смещение 0x0, загружается на 0xC1080000). Вытащено строками, дубликаты убраны.
+
+bootdelay=0
+memsize=64M
+console=ttyS1,115200n8
+ipaddr=dhcp
+hostname=EV3
+
+loadaddr=0xC0700000
+filesysaddr=0xC1180000
+filesyssize=10M
+bootscraddr=0xC0600000
+
+bootcmd=if mmc rescan 0; then if run loadbootscr; then run bootscript; else if run loadimage; then run mmcargs; run mmcboot; else run flashargs; run flashboot; fi; fi; else run flashargs; run flashboot; fi
+loadbootscr=fatload mmc 0 ${bootscraddr} boot.scr
+bootscript=source ${bootscraddr}
+loadimage=fatload mmc 0 ${loadaddr} uImage
+
+mmcargs=setenv bootargs mem=${memsize} console=${console} root=/dev/mmcblk0p2 rw rootwait ip=${ipaddr} lpj=747520
+mmcboot=bootm ${loadaddr}
+
+flashargs=setenv bootargs mem=${memsize} initrd=${filesysaddr},${filesyssize} root=/dev/ram0 rw rootfstype=cramfs console=${console} ip=${ipaddr} lpj=747520
+flashboot=sf probe 0; sf read ${loadaddr} 0x50000 0x200000; sf read ${filesysaddr} 0x250000 0xA60000; bootm ${loadaddr}

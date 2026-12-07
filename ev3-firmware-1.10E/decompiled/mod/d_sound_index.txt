@@ -1,0 +1,30 @@
+# addr      size  refs  name
+00010000    132     4 SetGpio
+0001008c    156     2 InitGpio
+0001013c     32     3 Device1TimerSetTiming
+00010160     80     0 Device1Mmap
+000101b8     48     2 Device1TimerStart
+000101ec     36     3 Device1TimerCancel
+00010218   1064     0 Device1Write
+00010698    160     1 cleanup_module
+00010744     36     0 Device1Read
+00010770     84     4 GetPeriphealBasePtr
+000107cc    464     1 init_module
+000109e8    392     2 Device1TimerInterrupt1
+00013000      1     1 misc_deregister (thunk)
+00013004      1     1 snprintf (thunk)
+00013008      1     1 hrtimer_init (thunk)
+0001300c      1     1 remap_pfn_range (thunk)
+00013010      1     1 kfree (thunk)
+0001301c      1     1 hrtimer_start (thunk)
+00013020      1     1 __get_free_pages (thunk)
+00013024      1     1 __aeabi_idiv (thunk)
+0001302c      1     2 davinci_ioremap (thunk)
+00013030      1     1 __memzero (thunk)
+00013034      1     1 misc_register (thunk)
+00013038      1     2 __aeabi_uidiv (thunk)
+0001303c      1     4 davinci_iounmap (thunk)
+00013044      1     1 hrtimer_cancel (thunk)
+00013048      1     1 hrtimer_forward (thunk)
+00013054      1     1 __copy_from_user (thunk)
+00013058      1     2 __request_region (thunk)

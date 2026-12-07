@@ -1,0 +1,29 @@
+======================================================================
+MODULE: d_ppboard.ko
+======================================================================
+
+-- modinfo --
+   description=ppboard_module
+   author=Tommy Christian Pedersen
+   license=GPL
+   depends=
+   vermagic=2.6.33-rc4 preempt mod_unload modversions ARMv5 
+
+-- functions --
+   ModuleInit                      20 bytes
+   init_module                     20 bytes
+   ModuleExit                      16 bytes
+   cleanup_module                  16 bytes
+
+-- globals --
+   __mod_description23          .modinfo       +0x000  27 bytes
+   __mod_author22               .modinfo       +0x01b  32 bytes
+   __mod_license21              .modinfo       +0x03b  12 bytes
+   __module_depends             .modinfo       +0x047  9 bytes
+   __mod_vermagic5              .modinfo       +0x050  58 bytes
+   ____versions                 __versions     +0x000  64 bytes
+   __this_module                .gnu.linkonce.this_module +0x000  288 bytes
+
+-- .data as C --
+
+-- strings --

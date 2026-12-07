@@ -1,0 +1,19 @@
+# addr      size  refs  name
+00010000   1348     3 ShowOpcode
+00010568     48     1 cValidateInit
+00010598     48     1 cValidateExit
+000105c8     80     6 cValidateSetErrorIndex
+0001061c     32     8 cValidateGetErrorIndex
+00010640   5536     2 cValidateDisassemble
+00011c88   2004     2 cValidateDisassembleProgram
+000124e0    208     4 cValidateCheckAlignment
+000125b0   3588     2 cValidateBytecode
+000133f4    932     1 cValidateProgram
+00017000      1    11 snprintf (thunk)
+00017014      1    86 printf (thunk)
+00017018      1     5 puts (thunk)
+0001701c      1     1 __aeabi_ui2f (thunk)
+00017020      1     1 __aeabi_fdiv (thunk)
+00017024      1     1 __aeabi_f2d (thunk)
+00017028      1     1 __aeabi_fcmpge (thunk)
+0001702c      1     1 __aeabi_fcmple (thunk)

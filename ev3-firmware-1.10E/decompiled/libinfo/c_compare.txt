@@ -1,0 +1,42 @@
+======================================================================
+MODULE: c_compare.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   cCompareLt8                    112 bytes   -> PrimParPointer
+   cCompareLt16                   112 bytes   -> PrimParPointer
+   cCompareLt32                   104 bytes   -> PrimParPointer
+   cCompareLtF                    116 bytes   -> PrimParPointer, __aeabi_fcmpgt
+   cCompareGt8                    112 bytes   -> PrimParPointer
+   cCompareGt16                   112 bytes   -> PrimParPointer
+   cCompareGt32                   104 bytes   -> PrimParPointer
+   cCompareGtF                    116 bytes   -> PrimParPointer, __aeabi_fcmplt
+   cCompareEq8                    112 bytes   -> PrimParPointer
+   cCompareEq16                   112 bytes   -> PrimParPointer
+   cCompareEq32                   104 bytes   -> PrimParPointer
+   cCompareEqF                    116 bytes   -> PrimParPointer, __aeabi_fcmpeq
+   cCompareNEq8                   112 bytes   -> PrimParPointer
+   cCompareNEq16                  112 bytes   -> PrimParPointer
+   cCompareNEq32                  104 bytes   -> PrimParPointer
+   cCompareNEqF                   116 bytes   -> PrimParPointer, __aeabi_fcmpeq
+   cCompareLtEq8                  112 bytes   -> PrimParPointer
+   cCompareLtEq16                 112 bytes   -> PrimParPointer
+   cCompareLtEq32                 104 bytes   -> PrimParPointer
+   cCompareLtEqF                  116 bytes   -> PrimParPointer, __aeabi_fcmpge
+   cCompareGtEq8                  112 bytes   -> PrimParPointer
+   cCompareGtEq16                 112 bytes   -> PrimParPointer
+   cCompareGtEq32                 104 bytes   -> PrimParPointer
+   cCompareGtEqF                  116 bytes   -> PrimParPointer, __aeabi_fcmple
+   cCompareSelect8                124 bytes   -> PrimParPointer
+   cCompareSelect16               124 bytes   -> PrimParPointer
+   cCompareSelect32               124 bytes   -> PrimParPointer
+   cCompareSelectF                124 bytes   -> PrimParPointer
+
+-- globals --
+
+-- .data as C --
+
+-- .rodata objects as hex --

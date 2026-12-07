@@ -1,0 +1,130 @@
+# addr      size  refs  name
+0000899c     12     4 _DT_INIT
+000089bc     12    10 open (thunk)
+000089c8     12     1 daemon (thunk)
+000089d4     12     2 strerror (thunk)
+000089e0     12     1 __ctype_toupper_loc (thunk)
+000089ec     12     1 mkdir (thunk)
+000089f8     12     1 localtime_r (thunk)
+00008a04     12     1 abort (thunk)
+00008a10     12     1 opendir (thunk)
+00008a28     12     1 __libc_start_main (thunk)
+00008a34     12     1 vasprintf (thunk)
+00008a4c     12     1 socketpair (thunk)
+00008a58     12     3 strchr (thunk)
+00008a64     12     6 memset (thunk)
+00008a70     12     2 strrchr (thunk)
+00008a7c     12     3 __assert_fail (thunk)
+00008a88     12     3 free (thunk)
+00008a94     12     4 read (thunk)
+00008aa0     12     4 write (thunk)
+00008aac     12     3 ioctl (thunk)
+00008ab8     12    15 strlen (thunk)
+00008ac4     12     1 unlink (thunk)
+00008ad0     12     8 memcpy (thunk)
+00008adc     12     1 alarm (thunk)
+00008ae8     12     8 strcpy (thunk)
+00008af4     12     1 waitpid (thunk)
+00008b00     12     1 raise (thunk)
+00008b0c     12     1 asprintf (thunk)
+00008b18     12    10 close (thunk)
+00008b24     12     1 closedir (thunk)
+00008b30     12     2 time (thunk)
+00008b3c     12     2 malloc (thunk)
+00008b48     12     1 ftruncate (thunk)
+00008b54     12     2 sleep (thunk)
+00008b60     12     1 __sysv_signal (thunk)
+00008b6c     12     1 strcat (thunk)
+00008b78     12     2 fork (thunk)
+00008b84     12     3 lseek (thunk)
+00008b90     12     1 readdir (thunk)
+00008b9c     12     3 strcmp (thunk)
+00008ba8     12     6 exit (thunk)
+00008bb4     12     3 __errno_location (thunk)
+00008bc0     12     3 sprintf (thunk)
+00008bcc     44     3 entry
+00008c04     40     1 FUN_00008c04
+00008c28     24     3 _FINI_0
+00008c44     40     3 _INIT_0
+00008c74     72     1 FUN_00008c74
+00008cbc     60     2 FUN_00008cbc
+00008d04    144    11 FUN_00008d04
+00008da0     72     8 FUN_00008da0
+00008df0     72     1 FUN_00008df0
+00008e48     84     2 FUN_00008e48
+00008ea0    120     1 FUN_00008ea0
+00008f24     84     1 FUN_00008f24
+00008f7c    124     1 FUN_00008f7c
+00009004    728     1 FUN_00009004
+00009340    204     1 FUN_00009340
+00009444     36     1 FUN_00009444
+00009468     68     1 FUN_00009468
+0000959c     92     3 FUN_0000959c
+000095f8     48     1 FUN_000095f8
+00009628    136     5 FUN_00009628
+000096c0     76     2 FUN_000096c0
+00009710    212     2 FUN_00009710
+000097f0    168     0 FUN_000097f0
+000098cc     96     1 FUN_000098cc
+00009938     40     4 FUN_00009938
+00009960    148     2 FUN_00009960
+000099f8    172     4 FUN_000099f8
+00009aac    156     1 FUN_00009aac
+00009b4c    160     3 FUN_00009b4c
+00009bfc    172     5 FUN_00009bfc
+00009cb8    852     1 FUN_00009cb8
+0000a048    312     1 FUN_0000a048
+0000a194    520     1 FUN_0000a194
+0000a3a8    120     1 FUN_0000a3a8
+0000a448    128     2 FUN_0000a448
+0000a7dc   1172     1 FUN_0000a7dc
+0000a888    508     1 FUN_0000a888
+0000aaa8     96     1 FUN_0000aaa8
+0000ab14     28     2 FUN_0000ab14
+0000ab24      8     3 _DT_FINI
+00014000      1     2 open (thunk)
+00014004      1     2 daemon (thunk)
+00014008      1     2 strerror (thunk)
+0001400c      1     2 __ctype_toupper_loc (thunk)
+00014010      1     2 mkdir (thunk)
+00014014      1     2 localtime_r (thunk)
+00014018      1     2 abort (thunk)
+0001401c      1     2 opendir (thunk)
+00014020      1     2 __xstat (thunk)
+00014024      1     2 __libc_start_main (thunk)
+00014028      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0001402c      1     2 vasprintf (thunk)
+00014030      1     3 __gmon_start__ (thunk)
+00014038      1     2 socketpair (thunk)
+0001403c      1     2 strchr (thunk)
+00014040      1     2 memset (thunk)
+00014044      1     2 strrchr (thunk)
+00014048      1     2 __assert_fail (thunk)
+0001404c      1     2 free (thunk)
+00014050      1     2 read (thunk)
+00014054      1     2 write (thunk)
+00014058      1     2 ioctl (thunk)
+0001405c      1     2 strlen (thunk)
+00014060      1     2 unlink (thunk)
+00014064      1     2 memcpy (thunk)
+00014068      1     2 alarm (thunk)
+0001406c      1     2 strcpy (thunk)
+00014070      1     2 waitpid (thunk)
+00014074      1     2 raise (thunk)
+00014078      1     2 asprintf (thunk)
+0001407c      1     2 close (thunk)
+00014080      1     2 closedir (thunk)
+00014084      1     2 time (thunk)
+00014088      1     2 malloc (thunk)
+0001408c      1     2 ftruncate (thunk)
+00014090      1     2 sleep (thunk)
+00014094      1     2 __sysv_signal (thunk)
+00014098      1     2 strcat (thunk)
+0001409c      1     2 fork (thunk)
+000140a0      1     2 lseek (thunk)
+000140a4      1     2 readdir (thunk)
+000140a8      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+000140ac      1     2 strcmp (thunk)
+000140b0      1     2 exit (thunk)
+000140b4      1     2 __errno_location (thunk)
+000140b8      1     2 sprintf (thunk)

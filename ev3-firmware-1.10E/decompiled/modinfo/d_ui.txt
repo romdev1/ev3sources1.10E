@@ -1,0 +1,268 @@
+======================================================================
+MODULE: d_ui.ko
+======================================================================
+
+-- modinfo --
+   parmtype=HwId:charp
+   description=ui_module
+   author=The LEGO Group
+   license=GPL
+   depends=
+   vermagic=2.6.33-rc4 preempt mod_unload modversions ARMv5 
+
+-- functions --
+   ModuleExit                     184 bytes   -> davinci_iounmap, hrtimer_cancel, kfree, misc_deregister
+   cleanup_module                 184 bytes
+   Device1Mmap                     88 bytes   -> remap_pfn_range
+   Device1Write                   200 bytes   -> __copy_from_user, __memzero
+   Device1Read                     68 bytes   -> snprintf
+   SetGpio                        160 bytes   -> printk
+   Device1TimerInterrupt1         248 bytes   -> hrtimer_forward
+   Device2TimerInterrupt1         144 bytes   -> hrtimer_forward
+   InitGpio                       428 bytes   -> memcmp, memcpy, printk
+   ModuleInit                     556 bytes   -> __get_free_pages, __memzero, __request_region, davinci_ioremap, hrtimer_init, hrtimer_start, misc_register, printk
+   init_module                    556 bytes
+
+-- globals --
+   __param_HwId                 __param        +0x000  20 bytes
+   __param_str_HwId             .rodata        +0x000  5 bytes
+   Device1Entries               .rodata        +0x008  104 bytes
+   __mod_HwIdtype606            .modinfo       +0x000  20 bytes
+   __mod_description71          .modinfo       +0x014  22 bytes
+   __mod_author70               .modinfo       +0x02a  22 bytes
+   __mod_license69              .modinfo       +0x040  12 bytes
+   __module_depends             .modinfo       +0x04c  9 bytes
+   __mod_vermagic5              .modinfo       +0x055  58 bytes
+   ____versions                 __versions     +0x000  1600 bytes
+   pUi                          .data          +0x000  4 bytes
+   Device1                      .data          +0x004  36 bytes
+   PatternBits                  .data          +0x028  1 bytes
+   LEDPATTERNDATA               .data          +0x02c  200 bytes
+   HwId                         .data          +0x0f4  4 bytes
+   MuxRegMap                    .data          +0x0f8  2080 bytes
+   pUiLedPin                    .data          +0x918  20 bytes
+   pUiButPin                    .data          +0x92c  20 bytes
+   EP2_UiLedPin                 .data          +0x940  72 bytes
+   EP2_UiButPin                 .data          +0x988  72 bytes
+   FINALB_UiLedPin              .data          +0x9d0  72 bytes
+   FINALB_UiButPin              .data          +0xa18  72 bytes
+   FINAL_UiLedPin               .data          +0xa60  72 bytes
+   FINAL_UiButPin               .data          +0xaa8  72 bytes
+   __this_module                .gnu.linkonce.this_module +0x000  288 bytes
+   Device1Timer                 .bss           +0x000  48 bytes
+   Device2Timer                 .bss           +0x030  48 bytes
+   UiLedPin                     .bss           +0x060  72 bytes
+   UiDefault                    .bss           +0x0a8  6 bytes
+   kmalloc_ptr                  .bss           +0x0b0  4 bytes
+   GpioBase                     .bss           +0x0b4  4 bytes
+   PatternBit                   .bss           +0x0b8  1 bytes
+   ActPattern                   .bss           +0x0bc  16 bytes
+   PatternBlock                 .bss           +0x0cc  1 bytes
+   TmpPattern                   .bss           +0x0d0  16 bytes
+   UiButPin                     .bss           +0x0e0  72 bytes
+   Hw                           .bss           +0x128  4 bytes
+   Device2Time                  .bss           +0x130  8 bytes
+   Device1Time                  .bss           +0x138  8 bytes
+
+-- .data as C --
+   PatternBits  (1 bytes)
+      +000  
+   LEDPATTERNDATA  (200 bytes)
+      +000  00000000 00000000 ffffffff ffffffff
+      +010  00000000 00007c1f 00007c1f 00000000
+      +020  00000077 00000077 00000000 ffffffff
+      +030  00000000 ffffffff 00007c1f 00000000
+      +040  00007c1f 00000077 00000000 00000077
+      +050  00000000 00000000 ffffffff ffffffff
+      +060  00000000 00007c1f 00007c1f 00000000
+      +070  00000077 00000077 00000000 ffffffff
+      +080  00000000 ffffffff 00007c1f 00000000
+      +090  00007c1f 00000077 00000000 00000077
+      +0a0  00000000 00000000 00000000 00000000
+      +0b0  00000000 00000000 00000000 00000000
+      +0c0  00000000 00000000
+   HwId  (4 bytes)
+      +000  00000000  ; -> <anon>
+   MuxRegMap  (2080 bytes)
+      +000  00000001 00000001 f0ffffff 08000000
+      +010  00000002 00000001 ff0fffff 00800000
+      +020  00000003 00000001 fff0ffff 00080000
+      +030  00000004 00000001 ffff0fff 00008000
+      +040  00000005 00000001 fffff0ff 00000800
+      +050  00000006 00000001 ffffff0f 00000080
+      +060  00000007 00000001 fffffff0 00000008
+      +070  0000000b 00000000 fff0ffff 00080000
+      +080  0000000c 00000000 ffff0fff 00008000
+      +090  0000000d 00000000 fffff0ff 00000800
+      +0a0  0000000e 00000000 ffffff0f 00000080
+      +0b0  0000000f 00000000 fffffff0 00000008
+      +0c0  00000010 00000004 0fffffff 80000000
+      +0d0  00000018 00000003 fffffff0 00000004
+      +0e0  00000019 00000002 f0ffffff 04000000
+      +0f0  0000001a 00000002 ff0fffff 00400000
+      +100  0000001b 00000002 fff0ffff 00040000
+      +110  0000001c 00000002 ffff0fff 00004000
+      +120  0000001d 00000002 fffff0ff 00000400
+      +130  0000001e 00000002 ffffff0f 00000040
+      +140  0000001f 00000002 fffffff0 00000008
+      +150  00000020 00000006 0fffffff 80000000
+      +160  00000021 00000006 f0ffffff 08000000
+      +170  00000022 00000006 ff0fffff 00800000
+      +180  00000023 00000006 fff0ffff 00080000
+      +190  00000024 00000006 ffff0fff 00008000
+      +1a0  00000025 00000006 fffff0ff 00000800
+      +1b0  00000026 00000006 ffffff0f 00000080
+      +1c0  00000027 00000006 fffffff0 00000008
+      +1d0  00000028 00000005 0fffffff 80000000
+      +1e0  00000029 00000005 f0ffffff 08000000
+      +1f0  0000002a 00000005 ff0fffff 00800000
+      +200  0000002b 00000005 fff0ffff 00080000
+      +210  0000002c 00000005 ffff0fff 00008000
+      +220  0000002d 00000005 fffff0ff 00000800
+      +230  00000030 00000008 0fffffff 80000000
+      +240  00000031 00000008 f0ffffff 08000000
+      +250  00000032 00000008 ff0fffff 00800000
+      +260  00000033 00000008 fff0ffff 00080000
+      +270  00000034 00000008 ffff0fff 00008000
+      +280  00000035 00000008 fffff0ff 00000800
+      +290  00000036 00000008 ffffff0f 00000080
+      +2a0  00000037 00000008 fffffff0 00000008
+      +2b0  00000038 00000007 0fffffff 80000000
+      +2c0  00000039 00000007 f0ffffff 08000000
+      +2d0  0000003a 00000007 ff0fffff 00800000
+      +2e0  0000003b 00000007 fff0ffff 00080000
+      +2f0  0000003c 00000007 ffff0fff 00008000
+      +300  0000003d 00000007 fffff0ff 00000800
+      +310  0000003e 00000007 ffffff0f 00000080
+      +320  0000003f 00000007 fffffff0 00000008
+      +330  00000041 0000000a f0ffffff 08000000
+      +340  00000048 00000009 0fffffff 80000000
+      +350  00000049 00000009 f0ffffff 08000000
+      +360  0000004a 00000009 ff0fffff 00800000
+      +370  0000004c 00000009 ffff0fff 00008000
+      +380  0000004e 00000009 ffffff0f 00000080
+      +390  00000050 0000000c 0fffffff 80000000
+      +3a0  00000051 0000000c f0ffffff 08000000
+      +3b0  00000052 0000000c ff0fffff 00800000
+      +3c0  00000053 0000000c fff0ffff 00080000
+      +3d0  00000054 0000000c ffff0fff 00008000
+      +3e0  00000055 0000000c fffff0ff 00000800
+      +3f0  00000056 0000000c ffffff0f 00000080
+      +400  00000057 0000000c fffffff0 00000008
+      +410  00000058 0000000b 0fffffff 80000000
+      +420  00000059 0000000b f0ffffff 08000000
+      +430  0000005a 0000000b ff0fffff 00800000
+      +440  0000005b 0000000b fff0ffff 00080000
+      +450  0000005c 0000000b ffff0fff 00008000
+      +460  0000005d 0000000b fffff0ff 00000800
+      +470  0000005e 0000000b ffffff0f 00000080
+      +480  0000005f 0000000b fffffff0 00000008
+      +490  00000060 00000013 f0ffffff 08000000
+      +4a0  00000061 00000013 ff0fffff 00800000
+      +4b0  00000062 00000013 fff0ffff 00080000
+      +4c0  00000063 00000013 ffff0fff 00008000
+      +4d0  00000064 00000013 fffff0ff 00000800
+      +4e0  00000065 00000010 ffffff0f 00000080
+      +4f0  00000066 0000000e ffffff0f 00000080
+      +500  00000067 0000000e fffffff0 00000008
+      +510  00000068 0000000d 0fffffff 80000000
+      +520  00000069 0000000d f0ffffff 08000000
+      +530  0000006a 0000000d ff0fffff 00800000
+      +540  0000006b 0000000d fff0ffff 00080000
+      +550  0000006c 0000000d ffff0fff 00008000
+      +560  0000006d 0000000d fffff0ff 00000800
+      +570  0000006e 0000000d ffffff0f 00000080
+      +580  0000006f 0000000d fffffff0 00000008
+      +590  00000074 00000011 ff0fffff 00800000
+      +5a0  00000078 00000011 ffffff0f 00000080
+      +5b0  00000079 00000011 fffffff0 00000008
+      +5c0  0000007a 00000010 0fffffff 80000000
+      +5d0  0000007b 00000010 f0ffffff 08000000
+      +5e0  0000007c 00000010 ff0fffff 00800000
+      +5f0  0000007d 00000010 fff0ffff 00080000
+      +600  0000007e 00000010 ffff0fff 00008000
+      +610  0000007f 00000010 fffff0ff 00000800
+      +620  00000082 00000003 f0ffffff 04000000
+      +630  00000083 00000003 ff0fffff 00400000
+      +640  00000085 00000003 ffff0fff 00004000
+      +650  00000086 00000003 fffff0ff 00000400
+      +660  00000088 00000013 ffffff0f 00000080
+      +670  00000089 00000013 fffffff0 00000008
+      +680  0000008a 00000012 0fffffff 80000000
+      +690  0000008b 00000012 f0ffffff 08000000
+      +6a0  0000008c 00000012 ff0fffff 00800000
+      +6b0  0000008d 00000012 fff0ffff 00080000
+      +6c0  0000008e 00000012 ffff0fff 00008000
+      +6d0  0000008f 00000012 fffff0ff 00000800
+      +6e0  00000091 00000003 ff0fffff 00200000
+      +6f0  00000092 00000003 fff0ffff 00020000
+      +700  00000093 00000004 0fffffff 20000000
+      +710  00000094 00000004 f0ffffff 02000000
+      +720  00000095 00000003 ffff0fff 00001000
+      +730  00000096 00000003 fffff0ff 00000100
+      +740  00000097 00000003 fffffff0 00000001
+      +750  00000098 00000003 f0ffffff 01000000
+      +760  00000099 00000005 ff0fffff 00100000
+      +770  0000009a 00000005 fff0ffff 00010000
+      +780  0000009b 00000005 fffff0ff 00000100
+      +790  0000009c 00000005 ffff0fff 00008000
+      +7a0  0000009d 00000005 fffffff0 00000002
+      +7b0  0000009e 00000005 ffffff0f 00000020
+      +7c0  0000009f 00000002 0fffffff 20000000
+      +7d0  000000a0 00000001 0fffffff 40000000
+      +7e0  000000a1 00000003 ffffff0f 00000020
+      +7f0  000000a2 00000002 fff0ffff 00010000
+      +800  000000a3 00000002 ffff0fff 00001000
+      +810  ffffffff 00000000 00000000 00000000
+   pUiLedPin  (20 bytes)
+      +000  00000000 00000000 00000a60 000009d0
+      +010  00000940  ; -> EP2_UiLedPin
+   pUiButPin  (20 bytes)
+      +000  00000000 00000000 00000aa8 00000a18
+      +010  00000988  ; -> EP2_UiButPin
+   EP2_UiLedPin  (72 bytes)
+      +000  0000006c 00000000 00000000 0000006e
+      +010  00000000 00000000 0000006d 00000000
+      +020  00000000 00000067 00000000 00000000
+      +030  00000000 00000000 00000000 00000000
+      +040  00000000 00000000
+   EP2_UiButPin  (72 bytes)
+      +000  0000007f 00000000 00000000 0000001d
+      +010  00000000 00000000 0000007e 00000000
+      +020  00000000 0000007c 00000000 00000000
+      +030  00000066 00000000 00000000 0000006a
+      +040  00000000 00000000
+   FINALB_UiLedPin  (72 bytes)
+      +000  0000006c 00000000 00000000 00000021
+      +010  00000000 00000000 0000006d 00000000
+      +020  00000000 00000067 00000000 00000000
+      +030  00000000 00000000 00000000 00000000
+      +040  00000000 00000000
+   FINALB_UiButPin  (72 bytes)
+      +000  0000007f 00000000 00000000 00000001
+      +010  00000000 00000000 0000007e 00000000
+      +020  00000000 0000007c 00000000 00000000
+      +030  00000066 00000000 00000000 0000006a
+      +040  00000000 00000000
+   FINAL_UiLedPin  (72 bytes)
+      +000  00000067 00000000 00000000 0000006d
+      +010  00000000 00000000 00000021 00000000
+      +020  00000000 00000057 00000000 00000000
+      +030  00000000 00000000 00000000 00000000
+      +040  00000000 00000000
+   FINAL_UiButPin  (72 bytes)
+      +000  0000007f 00000000 00000000 00000001
+      +010  00000000 00000000 0000007e 00000000
+      +020  00000000 0000007c 00000000 00000000
+      +030  00000066 00000000 00000000 0000006a
+      +040  00000000 00000000
+
+-- strings --
+   .rodata.str1.1 0000  'V%c.%c0'
+   .rodata.str1.1 0008  '*   GP%d_%-2d  ********* ERROR not found *********\n'
+   .rodata.str1.1 003c  '%s UiLedPin tabel broken!\n'
+   .rodata.str1.1 0057  'ui_module'
+   .rodata.str1.1 0061  '%s UiButPin tabel broken!\n'
+   .rodata.str1.1 007c  '  %s device register failed\n'
+   .rodata.str1.1 0099  'lms_ui'
+   .rodata        0000  'HwId'

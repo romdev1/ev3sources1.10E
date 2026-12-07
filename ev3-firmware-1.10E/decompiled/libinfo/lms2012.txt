@@ -1,0 +1,102 @@
+======================================================================
+MODULE: lms2012.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   CallingObjectId                 44 bytes
+   CurrentProgramId                44 bytes
+   ProgramStatus                   88 bytes
+   ProgramStatusChange            160 bytes
+   GetImageStart                   36 bytes
+   SetDispatchStatus               72 bytes
+   SetInstructions                 56 bytes
+   AdjustObjectIp                  56 bytes
+   GetObjectIp                     36 bytes
+   SetObjectIp                     44 bytes
+   GetTime                         96 bytes   -> cTimerGetuS
+   GetTimeMS                       24 bytes   -> cTimerGetmS
+   GetTimeUS                       24 bytes   -> cTimerGetuS
+   CurrentObjectIp                 52 bytes
+   VmPrint                         60 bytes   -> printf
+   SetTerminalEnable               48 bytes
+   GetTerminalEnable               44 bytes
+   GetResourcePath                 68 bytes   -> cMemoryGetResourcePath
+   VmMemoryResize                  80 bytes   -> cMemoryResize
+   SetVolumePercent                48 bytes
+   GetVolumePercent                44 bytes
+   SetSleepMinutes                 48 bytes
+   GetSleepMinutes                 44 bytes
+   SetUiUpdate                     44 bytes
+   LogErrorNumber                 188 bytes   -> snprintf
+   LogErrorNumberExists           180 bytes
+   LogErrorGet                    148 bytes
+   CleanLogErrors                  48 bytes
+   ExecuteByteCode                708 bytes   -> cComUpdate, cInputUpdate, cSoundUpdate, cUiUpdate, usleep
+   PrimParPointer                1632 bytes   -> cMemoryArraryPointer
+   PrimParAdvance                 572 bytes
+   CopyParsToLocals               948 bytes
+   CopyLocalsToPars              1000 bytes
+   ObjectReset                    176 bytes
+   GetAmountOfRamForImage         428 bytes
+   ProgramReset                  3176 bytes   -> cComOpen, cInputOpen, cMemoryOpen, cOutputOpen, cSoundOpen, cTimerGetuS, cUiOpen, cValidateProgram
+   ProgramEnd                     708 bytes   -> cComClose, cInputClose, cMemoryClose, cOutputClose, cSoundClose, cTimerGetuS, cUiClose
+   ProgramInit                    316 bytes
+   ProgramExit                    332 bytes
+   ProgramExec                    320 bytes
+   ObjectInit                     312 bytes
+   ObjectExit                     240 bytes
+   ObjectExec                     376 bytes
+   ObjectEnQueue                  244 bytes
+   ObjectDeQueue                  144 bytes
+   CheckSdcard                    816 bytes   -> __aeabi_f2iz, __aeabi_fadd, __aeabi_fdiv, __aeabi_fmul, __aeabi_ui2f, cMemoryGetMediaName, snprintf, statvfs, sync, system
+   CheckUsbstick                  100 bytes
+   mSchedInit                    2100 bytes   -> __aeabi_f2iz, __aeabi_fcmpge, __aeabi_fcmple, cComInit, cInputInit, cMemoryInit, cOutputInit, cSoundInit, cUiInit, cValidateInit, chmod, close, memcpy, mkdir, open, openlog, read, settimeofday, snprintf, sprintf, sscanf, strcmp, strlen, syslog, write
+   mSchedCtrl                    1428 bytes   -> cComUpdate, cInputUpdate, cSoundUpdate, cUiUpdate, snprintf, usleep
+   mSchedExit                     288 bytes   -> cComExit, cInputExit, cMemoryExit, cOutputExit, cSoundExit, cUiExit, cValidateExit, closelog, snprintf, sync, system
+   main                           140 bytes
+   Error                          112 bytes
+   Nop                             20 bytes
+   ProgramStop                    132 bytes
+   ProgramStart                   320 bytes
+   ObjectStop                      32 bytes
+   ObjectStart                     32 bytes
+   ObjectTrig                     212 bytes
+   ObjectWait                     112 bytes
+   ObjectReturn                   436 bytes
+   ObjectCall                     448 bytes
+   ObjectEnd                      272 bytes
+   Sleep                           20 bytes
+   ProgramInfo                   1452 bytes   -> __aeabi_f2iz, __aeabi_fdiv, __aeabi_fmul, __aeabi_ui2f, cTimerGetuS
+   DefLabel                        16 bytes
+   Probe                          772 bytes   -> snprintf
+   Do                             196 bytes   -> cUiAlive
+   BreakPoint                     536 bytes   -> __aeabi_f2d, __aeabi_ui2f, cUiTestpin, snprintf
+   BreakSet                       900 bytes
+   Random                         192 bytes   -> rand
+   Info                           640 bytes   -> snprintf, strlen
+   Strings                       3076 bytes   -> __aeabi_dcmpun, __aeabi_f2d, snprintf, sprintf, sscanf, strcmp, strcpy, strlen, strstr
+   MemoryWrite                    612 bytes
+   MemoryRead                     632 bytes
+   PortCnvOutput                  444 bytes
+   PortCnvInput                   284 bytes
+   NoteToFreq                     200 bytes   -> strcmp
+   System                          84 bytes   -> sync, system
+   Monitor                       1668 bytes   -> cUiEscape, cValidateDisassemble, snprintf
+   TstOpen                        288 bytes   -> close, ioctl, open
+   TstClose                       196 bytes   -> close, ioctl, open
+   Tst                           2072 bytes   -> I2cGetBootStatus, I2cStart, I2cStop, close, ioctl, open, read
+   ValidateChar                   124 bytes
+   ValidateString                 112 bytes
+
+-- globals --
+   UiImage                      .data          +0x000  40 bytes
+   ErrString                    .data          +0x028  1088 bytes
+   PrimDispatchTabel            .data          +0x468  1024 bytes
+   NoteFreq                     .data          +0x868  216 bytes
+   ValidChars                   .data          +0x940  128 bytes
+   SavedPriority.11120          .bss           +0x000  4 bytes
+   StepSizeTable                .rodata        +0x000  178 bytes
+   IndexTable                   .rodata        +0x0b2  32 bytes

@@ -1,0 +1,215 @@
+# addr      size  refs  name
+000118e0     12     3 _init
+00011900     12     1 CurrentProgramId (thunk)
+0001190c     12     6 open (thunk)
+00011918     12     2 cMemoryFree (thunk)
+00011924     12     1 cInputCalibrateColor (thunk)
+00011930     12     3 mmap (thunk)
+0001193c     12     1 cComGetDeviceInfo (thunk)
+00011948     12     1 cInputComSetDeviceType (thunk)
+00011954     12     1 cInputWriteDeviceRaw (thunk)
+00011960     12     1 cInputChangeTypeData (thunk)
+0001196c     12     2 cInputSetupDevice (thunk)
+00011978     12     1 cInputCalculateColor (thunk)
+00011984     12     4 cInputResetDevice (thunk)
+00011990     12     1 cInputInsertNewIicString (thunk)
+0001199c     12     1 SetInstructions (thunk)
+000119b4     12     7 SetDispatchStatus (thunk)
+000119c0     12     2 ClrLayer (thunk)
+000119cc     12     1 cComSetDeviceType (thunk)
+000119d8     12     7 SetObjectIp (thunk)
+000119e4     12     1 fclose (thunk)
+000119f0     12     1 cInputFindDumbInputDevice (thunk)
+000119fc     12     1 fgets (thunk)
+00011a08     12     2 StopLayer (thunk)
+00011a14     12     1 cInputDcmUpdate (thunk)
+00011a20     12     4 cMemoryRealloc (thunk)
+00011a2c     12     1 fopen (thunk)
+00011a38     12     9 LogErrorNumber (thunk)
+00011a44     12     1 memset (thunk)
+00011a50     12     2 cInputCompressDevice (thunk)
+00011a5c     12     3 GetObjectIp (thunk)
+00011a68     12     1 cInputComGetDeviceInfo (thunk)
+00011a74     12     2 cInputInsertTypeData (thunk)
+00011a80     12     1 read (thunk)
+00011a8c     12     1 cInputGetIicString (thunk)
+00011a98     12     3 write (thunk)
+00011aa4     12     2 cInputInsertTypeDataFile (thunk)
+00011ab0     12     3 cInputGetNewTypeDataPointer (thunk)
+00011abc     12     1 cInputCalDataExit (thunk)
+00011ac8     12     8 ioctl (thunk)
+00011ad4     12     1 cInputComGetDeviceData (thunk)
+00011ae0     12     3 strlen (thunk)
+00011aec     12     3 sscanf (thunk)
+00011af8     12     7 cInputGetDevice (thunk)
+00011b04     12     1 memcpy (thunk)
+00011b10     12     1 cInputComGetDeviceType (thunk)
+00011b1c     12     6 VmMemoryResize (thunk)
+00011b28     12     2 printf (thunk)
+00011b34     12     1 raise (thunk)
+00011b40     12     1 cInputCalDataInit (thunk)
+00011b4c     12     7 close (thunk)
+00011b58     12     1 cInputCalcFullScale (thunk)
+00011b64     12     4 cInputReadDeviceSi (thunk)
+00011b70     12     1 cOutputSetTypes (thunk)
+00011b7c     12     1 cInputCheckUartInfo (thunk)
+00011b88     12     2 cInputComSetDeviceInfo (thunk)
+00011b94     12     1 cInputCheckIicInfo (thunk)
+00011ba0     12     1 cComSetDeviceInfo (thunk)
+00011bac     12    10 cInputSetDeviceType (thunk)
+00011bb8     12     5 cInputReadDeviceRaw (thunk)
+00011bc4     12     1 cInputFindDumbOutputDevice (thunk)
+00011bd0     12     1 CallingObjectId (thunk)
+00011bdc     12     3 cInputReadDevicePct (thunk)
+00011be8     12     2 cDaisyDownStreamCmd (thunk)
+00011bf4     12     4 munmap (thunk)
+00011c00     12     2 cComGetDeviceData (thunk)
+00011c0c     12   102 PrimParPointer (thunk)
+00011c18     12     4 cDaisyReady (thunk)
+00011c24     12     9 snprintf (thunk)
+00011c30     12     1 cInputTypeDataInit (thunk)
+00011c3c     12     2 cInputGetData (thunk)
+00011c48     12    20 Memcpy (thunk)
+00011c54     12     1 cInputGetColor (thunk)
+00011c60     12     5 cInputFindDevice (thunk)
+00011c6c     12     6 ExecuteByteCode (thunk)
+00011c78     12     2 strcmp (thunk)
+00011c84     12     4 cInputSetType (thunk)
+00011c90     12     1 __cxa_finalize (thunk)
+00011c9c     12     3 cInputExpandDevice (thunk)
+00011ca8     40     4 call_gmon_start
+00011ccc     68     2 __do_global_dtors_aux
+00011d20     56     2 frame_dummy
+00011d64    320     3 Memcpy
+00011ea4    140     3 ClrLayer
+00011f48     44     3 StopLayer
+00011f7c    280     3 cInputExpandDevice
+00012094    236     3 cInputCompressDevice
+00012180   1236     3 cInputInsertNewIicString
+00012670    944     3 cInputGetIicString
+00012a34    484     3 cInputChangeTypeData
+00012c28    912     3 cInputGetNewTypeDataPointer
+00012fd4   1724     3 cInputInsertTypeData
+000136ac    204     3 cInputInsertTypeDataFile
+00013780   1072     3 cInputTypeDataInit
+00013be8    792     3 cInputSetupDevice
+00013f30    636     3 cInputFindDumbInputDevice
+000141c4    484     3 cInputFindDumbOutputDevice
+000143bc    316     3 cInputFindDevice
+00014508    564     3 cInputResetDevice
+00014758   2840     3 cInputSetDeviceType
+000152d0    392     3 cInputCalDataInit
+00015478    200     3 cInputCalDataExit
+00015564    264     3 cInputCalcFullScale
+00015670    560     3 cInputCalibrateColor
+000158a0   1244     3 cInputCalculateColor
+00015d98    776     3 cInputGetColor
+000160b0    304     1 cInputSetChainedDeviceType
+000161f0    100     3 cInputComSetDeviceInfo
+00016254     72     3 cInputComGetDeviceInfo
+0001629c    116     3 cInputComSetDeviceType
+00016310    116     3 cInputComGetDeviceData
+00016384    116     3 cInputComGetDeviceType
+000163f8    120     1 cInputGetDeviceData
+00016470   4304     3 cInputGetData
+00017568   1280     3 cInputReadDeviceRaw
+00017a7c   2192     3 cInputWriteDeviceRaw
+0001833c   1268     3 cInputReadDevicePct
+00018848   1520     3 cInputReadDeviceSi
+00018e50   1240     3 cInputCheckUartInfo
+00019368   1152     3 cInputCheckIicInfo
+00019824   2960     3 cInputDcmUpdate
+0001a3fc     76     1 cInputStartTypeDataUpload
+0001a45c    836     1 cInputUpdate
+0001a7c8   1892     1 cInputInit
+0001afb0     48     1 cInputOpen
+0001afe0     48     1 cInputClose
+0001b010    532     1 cInputExit
+0001b25c     88     3 cInputGetDevice
+0001b2b4    344     3 cInputSetType
+0001b420    304     1 cInputDeviceList
+0001b560  10292     1 cInputDevice
+0001de04    160     1 cInputRead
+0001dea8    156     1 cInputReadSi
+0001df48    148     1 cInputTest
+0001dfe8    148     1 cInputReady
+0001e088    692     1 cInputWrite
+0001e358    696     1 cInputReadExt
+0001e618    592     1 cInputSample
+0001e87c     24     2 __aeabi_idiv
+0001e884    520     1 .divsi3_nodiv0
+0001ea9c     32     0 __aeabi_idivmod
+0001eabc      8     0 __aeabi_drsub
+0001eac4      4     0 __aeabi_dsub
+0001eac8    684     1 __aeabi_dadd
+0001ed74     36     0 __floatunsidf
+0001ed98     40     0 __aeabi_i2d
+0001edc0     64     5 __extendsfdf2
+0001ee00     20     0 __aeabi_ul2d
+0001ee14     96     0 __aeabi_l2d
+0001ee74     56     5 __unorddf2
+0001eeac      8     0 __aeabi_frsub
+0001eeb4      4    13 __aeabi_fsub
+0001eeb8    400     5 __addsf3
+0001f048      8     0 __floatunsisf
+0001f050     32    12 __aeabi_i2f
+0001f070     16     0 __floatundisf
+0001f080    124     0 __floatdisf
+0001f0fc    408     5 __mulsf3
+0001f294    352    13 __divsf3
+0001f3f4      8     0 __gtsf2
+0001f3fc      8     0 __ltsf2
+0001f404    100     1 __nesf2
+0001f468     16     2 __aeabi_cfrcmple
+0001f478     20     4 __aeabi_cfcmpeq
+0001f48c     20     0 __aeabi_fcmpeq
+0001f4a0     20     2 __aeabi_fcmplt
+0001f4b4     20     1 __aeabi_fcmple
+0001f4c8     20     1 __aeabi_fcmpge
+0001f4dc     20     2 __aeabi_fcmpgt
+0001f4f0     92    11 __aeabi_f2iz
+0001f54c     84     2 __fixunssfsi
+0001f5a0     16     1 __aeabi_ldiv0
+0001f5b0      8     3 _fini
+0003a000      1     2 CurrentProgramId (thunk)
+0003a004      1     2 open (thunk)
+0003a008      1     2 cMemoryFree (thunk)
+0003a00c      1     2 mmap (thunk)
+0003a010      1     2 cComGetDeviceInfo (thunk)
+0003a014      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0003a018      1     2 SetInstructions (thunk)
+0003a01c      1     3 __gmon_start__ (thunk)
+0003a020      1     2 _Jv_RegisterClasses (thunk)
+0003a024      1     2 SetDispatchStatus (thunk)
+0003a028      1     2 cComSetDeviceType (thunk)
+0003a02c      1     2 SetObjectIp (thunk)
+0003a030      1     2 fclose (thunk)
+0003a034      1     2 fgets (thunk)
+0003a038      1     2 cMemoryRealloc (thunk)
+0003a040      1     2 fopen (thunk)
+0003a044      1     2 LogErrorNumber (thunk)
+0003a048      1     2 memset (thunk)
+0003a04c      1     2 GetObjectIp (thunk)
+0003a050      1     2 read (thunk)
+0003a054      1     2 write (thunk)
+0003a058      1     2 ioctl (thunk)
+0003a05c      1     2 strlen (thunk)
+0003a060      1     2 sscanf (thunk)
+0003a064      1     2 memcpy (thunk)
+0003a068      1     2 VmMemoryResize (thunk)
+0003a06c      1     2 printf (thunk)
+0003a070      1     2 raise (thunk)
+0003a074      1     2 close (thunk)
+0003a078      1     2 cOutputSetTypes (thunk)
+0003a07c      1     2 cComSetDeviceInfo (thunk)
+0003a080      1     6 CallingObjectId (thunk)
+0003a088      1     2 cDaisyDownStreamCmd (thunk)
+0003a08c      1     2 munmap (thunk)
+0003a090      1     2 cComGetDeviceData (thunk)
+0003a094      1     2 PrimParPointer (thunk)
+0003a098      1     2 cDaisyReady (thunk)
+0003a09c      1     2 snprintf (thunk)
+0003a0a0      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+0003a0a4      1     2 ExecuteByteCode (thunk)
+0003a0a8      1     2 strcmp (thunk)
+0003a0ac      1     4 __cxa_finalize (thunk)

@@ -1,0 +1,38 @@
+======================================================================
+MODULE: libc_sound.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   cSoundInit                     292 bytes
+   cSoundOpen                      48 bytes
+   cSoundClose                    336 bytes
+   cSoundInitAdPcm                124 bytes
+   cSoundGetAdPcmValue            944 bytes
+   cSoundUpdate                  2384 bytes
+   cSoundExit                      48 bytes
+   cSoundEntry                   2436 bytes
+   cSoundTest                     104 bytes
+   cSoundReady                    120 bytes
+   __stat                          16 bytes
+   stat                            16 bytes
+   _fini                            0 bytes
+
+-- globals --
+   StepSizeTable                .rodata        +0x2594  178 bytes
+   IndexTable                   .rodata        +0x2646  32 bytes
+   __FRAME_END__                .eh_frame      +0x2764  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0xa768  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0xa76c  0 bytes
+   __JCR_LIST__                 .jcr           +0xa770  0 bytes
+   __JCR_END__                  .jcr           +0xa770  0 bytes
+   __dso_handle                 .data          +0xa8cc  0 bytes
+   completed.5904               .bss           +0xa8d0  1 bytes
+   SOUND_STATES                 .bss           +0xa8d8  4 bytes
+   SoundInstance                .bss           +0xa8e0  504 bytes

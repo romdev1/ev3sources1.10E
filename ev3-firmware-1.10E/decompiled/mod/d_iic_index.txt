@@ -1,0 +1,31 @@
+# addr      size  refs  name
+00010000    100     3 IicPortDisable
+0001006c     20     0 Device1Write
+00010080    132     1 cleanup_module
+0001011c     80     0 Device1Mmap
+00010174    768     0 Device1Ioctl
+0001049c    160     5 IicPortReceive
+00010544    140     0 Device1Read
+000105e0    200     3 SetGpio
+000106bc    196     5 IicPortSend
+00010788   3004     1 Device1TimerInterrupt1
+000113d0    276     2 InitGpio
+0001150c    492     1 init_module
+0001e000      1     1 misc_deregister (thunk)
+0001e004      1     1 snprintf (thunk)
+0001e008      1     1 hrtimer_init (thunk)
+0001e00c      1    15 memcpy (thunk)
+0001e010      1     1 remap_pfn_range (thunk)
+0001e014      1     1 kfree (thunk)
+0001e020      1     1 hrtimer_start (thunk)
+0001e024      1     1 __get_free_pages (thunk)
+0001e030      1     3 memcmp (thunk)
+0001e034      1     5 printk (thunk)
+0001e038      1     2 davinci_ioremap (thunk)
+0001e03c      1     6 __memzero (thunk)
+0001e040      1     1 misc_register (thunk)
+0001e044      1     2 davinci_iounmap (thunk)
+0001e04c      1     3 hrtimer_cancel (thunk)
+0001e050      1     3 hrtimer_forward (thunk)
+0001e058      1     2 iic_fiq_start_transfer (thunk)
+0001e068      1     3 __request_region (thunk)

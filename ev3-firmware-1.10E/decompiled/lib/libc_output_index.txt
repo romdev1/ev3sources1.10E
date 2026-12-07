@@ -1,0 +1,80 @@
+# addr      size  refs  name
+00010e58     12     3 _init
+00010e78     12     2 open (thunk)
+00010e84     12     1 mmap (thunk)
+00010e90     12     2 OutputReset (thunk)
+00010ea8     12    16 SetDispatchStatus (thunk)
+00010eb4     12    29 SetObjectIp (thunk)
+00010ec0     12     1 LogErrorNumber (thunk)
+00010ecc     12     6 cDaisyMotorDownStream (thunk)
+00010ed8     12     1 cOutputOpen (thunk)
+00010ee4     12    15 GetObjectIp (thunk)
+00010ef0     12     3 read (thunk)
+00010efc     12    18 write (thunk)
+00010f08     12     3 sscanf (thunk)
+00010f14     12     1 memcpy (thunk)
+00010f20     12     4 close (thunk)
+00010f2c     12     8 CallingObjectId (thunk)
+00010f38     12    61 cOutputPackParam (thunk)
+00010f44     12     8 cDaisyDownStreamCmd (thunk)
+00010f50     12     1 munmap (thunk)
+00010f5c     12    73 PrimParPointer (thunk)
+00010f68     12    14 cDaisyReady (thunk)
+00010f74     12     2 cDaisyCheckBusyBit (thunk)
+00010f80     12     1 __cxa_finalize (thunk)
+00010f8c     40     4 call_gmon_start
+00010fb0     68     2 __do_global_dtors_aux
+00011004     56     2 frame_dummy
+00011048    200     3 OutputReset
+00011118    384     1 cOutputInit
+000112ac    136     3 cOutputOpen
+0001133c     28     1 cOutputClose
+00011358    192     1 cOutputExit
+00011420    136     1 cOutputSetTypes
+000114b0    548     3 cOutputPackParam
+000116dc     72     1 ResetDelayCounter
+00011730    244     1 cMotorGetBusyFlags
+00011838    108     1 cMotorSetBusyFlags
+000118ac    124     1 cOutputPrgStop
+00011930    624     1 cOutputSetType
+00011bac    540     1 cOutputReset
+00011dd4    620     1 cOutputStop
+0001204c    620     1 cOutputSpeed
+000122c4    624     1 cOutputPower
+00012540    652     1 cOutputStart
+000127d8    620     1 cOutputPolarity
+00012a50   1048     1 cOutputStepPower
+00012e74   1048     1 cOutputTimePower
+00013298   1048     1 cOutputStepSpeed
+000136bc   1048     1 cOutputTimeSpeed
+00013ae0   1088     1 cOutputStepSync
+00013f2c   1088     1 cOutputTimeSync
+00014378    248     1 cOutputRead
+00014478    612     1 cOutputReady
+000146e8    296     1 cOutputTest
+0001481c    660     1 cOutputClrCount
+00014abc    164     1 cOutputGetCount
+00014b68      8     3 _fini
+0001e000      1     2 open (thunk)
+0001e004      1     2 mmap (thunk)
+0001e008      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0001e00c      1     3 __gmon_start__ (thunk)
+0001e010      1     2 _Jv_RegisterClasses (thunk)
+0001e014      1     2 SetDispatchStatus (thunk)
+0001e018      1     2 SetObjectIp (thunk)
+0001e01c      1     2 LogErrorNumber (thunk)
+0001e020      1     2 cDaisyMotorDownStream (thunk)
+0001e024      1     2 GetObjectIp (thunk)
+0001e028      1     2 read (thunk)
+0001e02c      1     2 write (thunk)
+0001e030      1     2 sscanf (thunk)
+0001e034      1     2 memcpy (thunk)
+0001e038      1     2 close (thunk)
+0001e03c      1     2 CallingObjectId (thunk)
+0001e040      1     2 cDaisyDownStreamCmd (thunk)
+0001e044      1     2 munmap (thunk)
+0001e048      1     2 PrimParPointer (thunk)
+0001e04c      1     2 cDaisyReady (thunk)
+0001e050      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+0001e054      1     2 cDaisyCheckBusyBit (thunk)
+0001e058      1     4 __cxa_finalize (thunk)

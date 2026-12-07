@@ -1,0 +1,963 @@
+# addr      size  refs  name
+00017660     12     3 _init
+00017680     12     1 cWiFiCopyActualToStore (thunk)
+0001768c     12     1 cDaisyIncrementMasterCookie (thunk)
+00017698     12     1 CurrentProgramId (thunk)
+000176a4     12     1 DataToMode2Decoding (thunk)
+000176b0     12    11 open (thunk)
+000176bc     12     4 cWiFiGetIndexFromName (thunk)
+000176c8     12     1 cWiFiConnectToAp (thunk)
+000176d4     12     1 I2cClearPIC_RST (thunk)
+000176e0     12     4 cBtGetChNo (thunk)
+000176ec     12     2 DaisyResetTheBuffers (thunk)
+000176f8     12     3 cDaisyFlagBusy (thunk)
+00017704     12    13 hci_send_cmd (thunk)
+00017710     12     2 cWiFiMakePsk (thunk)
+0001771c     12     1 daemon (thunk)
+00017728     12     1 sdp_record_alloc (thunk)
+00017734     12     3 strerror (thunk)
+00017740     12     4 DecodeBtStream (thunk)
+0001774c     12     4 cWiFiCheckTimer (thunk)
+00017758     12    23 BtSetup (thunk)
+00017764     12     1 hci_close_dev (thunk)
+00017770     12     2 GetDaisyPushCounter (thunk)
+0001777c     12     2 mkdir (thunk)
+00017788     12     1 unsetenv (thunk)
+00017794     12     1 cBtDeleteFavourItem (thunk)
+000177a0     12     1 mmap (thunk)
+000177ac     12     1 dbus_pending_call_set_notify (thunk)
+000177b8     12     1 cWiFiDisconnect (thunk)
+000177c4     12     1 dbus_connection_unref (thunk)
+000177d0     12     2 connect (thunk)
+000177dc     12     5 cDaisyTxDownStream (thunk)
+000177e8     12     1 cWiFiAddToKnownApList (thunk)
+000177f4     12     1 BtSetupPinEvent (thunk)
+00017800     12     1 random (thunk)
+0001780c     12     2 libusb_close (thunk)
+00017818     12     1 sdp_data_free (thunk)
+00017824     12     1 cDaisyGetDeviceInfo (thunk)
+00017830     12     1 DecodeMode2 (thunk)
+0001783c     12     1 cWiFiWaitForTcpConnection (thunk)
+00017848     12     1 localtime (thunk)
+00017854     12     1 opendir (thunk)
+00017860     12     2 memcmp (thunk)
+0001786c     12     1 cBtGetEvent (thunk)
+00017878     12     1 SetupListeningSocket (thunk)
+00017884     12     4 clock_gettime (thunk)
+00017890     12     3 cWiFiPreserveActualApRecord (thunk)
+0001789c     12     1 pthread_exit (thunk)
+000178a8     12     1 cWiFiStoreActualApList (thunk)
+000178c0     12     1 I2cSetPIC_EN (thunk)
+000178cc     12     1 libusb_claim_interface (thunk)
+000178d8     12     1 GetSensorStorePointer (thunk)
+000178e4     12     2 cMemoryCheckOpenWrite (thunk)
+000178f0     12     1 dbus_connection_add_filter (thunk)
+000178fc     12     7 sdp_list_free (thunk)
+00017908     12     3 cWiFiGetName (thunk)
+00017914     12     5 cBtFindSearchAdr (thunk)
+00017920     12     2 libusb_alloc_transfer (thunk)
+0001792c     12     1 SetSlaveUnlocked (thunk)
+00017938     12     3 cWiFiRestoreActualApRecord (thunk)
+00017944     12     1 I2cReadStatus (thunk)
+00017950     12     1 cWiFiControl (thunk)
+0001795c     12     5 getline (thunk)
+00017968     12     3 cWiFiKillUdHcPc (thunk)
+00017974     12     1 dbus_bus_add_match (thunk)
+00017980     12     4 cComCreateBeginDl (thunk)
+0001798c     12     2 cComSystemCommand (thunk)
+00017998     12     1 I2cStart (thunk)
+000179b0     12    12 cComCloseFileHandle (thunk)
+000179bc     12    11 SetDispatchStatus (thunk)
+000179c8     12     1 BtStopScan (thunk)
+000179d4     12     1 cDaisyChained (thunk)
+000179e0     12     2 cWiFiTransmitBeacon (thunk)
+000179ec     12     1 cBtConnect (thunk)
+000179f8     12     1 cComCheckForSpace (thunk)
+00017a04     12     1 cWiFiMoveDownInStoreList (thunk)
+00017a10     12     2 SetObjectIp (thunk)
+00017a1c     12     2 inet_addr (thunk)
+00017a28     12    20 wpa_ctrl_request (thunk)
+00017a34     12     1 cWiFiMoveDownInList (thunk)
+00017a40     12     3 cWiFiTurnOff (thunk)
+00017a4c     12     2 dbus_message_new_method_return (thunk)
+00017a58     12     4 strncpy (thunk)
+00017a64     12    18 fclose (thunk)
+00017a70     12     7 fgets (thunk)
+00017a7c     12     2 recv (thunk)
+00017a88     12     7 dbus_error_init (thunk)
+00017a94     12     3 cComDirectCommand (thunk)
+00017aa0     12     1 cWiFiAddNetwork (thunk)
+00017aac     12    26 system (thunk)
+00017ab8     12     3 cBtSetSearchConnectedStatus (thunk)
+00017ac4     12     2 strchr (thunk)
+00017ad0     12     1 cWiFiClearConnectFlags (thunk)
+00017adc     12     4 cWiFiGetFlags (thunk)
+00017ae8     12     1 cDaisyCreateSpeedInfo (thunk)
+00017af4     12     5 pclose (thunk)
+00017b00     12     1 cBtGetSearchListEntry (thunk)
+00017b0c     12     2 listen (thunk)
+00017b18     12     1 calloc (thunk)
+00017b24     12     1 cWiFiWriteTcp (thunk)
+00017b30     12     1 cWiFiWpaPing (thunk)
+00017b3c     12     1 cWiFiSetName (thunk)
+00017b48     12     1 scandir (thunk)
+00017b54     12     1 cComSystemReply (thunk)
+00017b60     12     1 sendto (thunk)
+00017b6c     12     9 dbus_error_is_set (thunk)
+00017b78     12     3 htons (thunk)
+00017b84     12     5 dbus_connection_send (thunk)
+00017b90     12     4 cDaisyResetBusyTiming (thunk)
+00017b9c     12    15 fopen (thunk)
+00017ba8     12     1 LogErrorNumber (thunk)
+00017bb4     12     3 mktime (thunk)
+00017bc0     12    12 dbus_connection_flush (thunk)
+00017bcc     12    33 memset (thunk)
+00017bd8     12     2 cBtDisconnect (thunk)
+00017be4     12     5 cComGetHandle (thunk)
+00017bf0     12     1 cBtSetBundleId (thunk)
+00017bfc     12     4 DaisyZeroTheBuffers (thunk)
+00017c08     12     1 cDaisySetDeviceType (thunk)
+00017c14     12     1 cWiFiFindMacAddr (thunk)
+00017c20     12     1 cBtFindDevConnHandle (thunk)
+00017c2c     12     5 cBtDiscChNo (thunk)
+00017c38     12     1 BtDisconnectAll (thunk)
+00017c44     12     1 md5_stream (thunk)
+00017c50     12     2 cBtGetId (thunk)
+00017c5c     12    18 dbus_message_unref (thunk)
+00017c68     12    25 cComFreeHandle (thunk)
+00017c74     12     3 perror (thunk)
+00017c80     12     1 BtGetOnOff (thunk)
+00017c8c     12     1 cBtI2cBufReady (thunk)
+00017c98     12     2 SetDaisyPushCounter (thunk)
+00017ca4     12     5 chmod (thunk)
+00017cb0     12     1 cWiFiMoveAllStoreDown (thunk)
+00017cbc     12     1 cInputSetChainedDeviceType (thunk)
+00017cc8     12     2 BtTurnOffSeq (thunk)
+00017cd4     12     3 cWiFiTcpClose (thunk)
+00017ce0     12     1 cComCheckUsbCable (thunk)
+00017cec     12     1 dbus_message_is_signal (thunk)
+00017cf8     12     2 cWiFiKnownDongleAttached (thunk)
+00017d04     12     1 cWiFiSetSsid (thunk)
+00017d10     12     1 cBtClearSearchConnectedStatus (thunk)
+00017d1c     12     1 cBtGetIncoming (thunk)
+00017d28     12     2 cWiFiInit (thunk)
+00017d34     12    12 usleep (thunk)
+00017d40     12     1 cWiFiStartWpaSupplicant (thunk)
+00017d4c     12     1 cWiFiSetPsk (thunk)
+00017d58     12     3 DecodeMode1 (thunk)
+00017d64     12     2 BtClearSearchListEntry (thunk)
+00017d70     12     1 cWiFiSetScanSsidToOne (thunk)
+00017d7c     12     2 GetObjectIp (thunk)
+00017d88     12     1 cDaisyGetUsbUpStreamSpeed (thunk)
+00017d94     12     1 cBtFindDevChNo (thunk)
+00017da0     12     1 create_paired_device (thunk)
+00017dac     12     1 cWiFiTurnOn (thunk)
+00017db8     12     1 CheckSdcard (thunk)
+00017dc4     12    17 free (thunk)
+00017dd0     12     2 cDaisyPrepareNext (thunk)
+00017ddc     12    32 read (thunk)
+00017de8     12    13 write (thunk)
+00017df4     12     1 cWiFiGetStatus (thunk)
+00017e00     12     1 md5_init_ctx (thunk)
+00017e0c     12     2 cDaisyGetOwnLayer (thunk)
+00017e18     12     2 cWiFiCopyStoreToActual (thunk)
+00017e24     12     1 cWiFiMoveUpInList (thunk)
+00017e30     12     1 cComTxUpdate (thunk)
+00017e3c     12     1 cWiFiGetLogicalName (thunk)
+00017e48     12     1 hci_get_route (thunk)
+00017e54     12     1 SetUnlocked (thunk)
+00017e60     12     5 gettimeofday (thunk)
+00017e6c     12     2 fseek (thunk)
+00017e78     12     1 sdp_connect (thunk)
+00017e84     12     2 accept (thunk)
+00017e90     12     1 cWiFiDeleteInStoreList (thunk)
+00017e9c     12     2 cBtFindSearchName (thunk)
+00017ea8     12     2 cDaisyPushUpStream (thunk)
+00017eb4     12     3 libusb_submit_transfer (thunk)
+00017ec0     12     1 cDaisySetTimeout (thunk)
+00017ecc     12     2 cWiFiSetBrickName (thunk)
+00017ed8     12     3 cDaisyPollFromDownStream (thunk)
+00017ee4     12     2 BtClose (thunk)
+00017ef0     12     3 cDaisyWrite (thunk)
+00017efc     12     5 socket (thunk)
+00017f08     12     1 cComFindMailbox (thunk)
+00017f14     12     1 cDaisyReplyNumber (thunk)
+00017f20     12     1 wpa_ctrl_close (thunk)
+00017f2c     12     1 cWiFiScanForAPs (thunk)
+00017f38     12     8 ioctl (thunk)
+00017f44     12     1 cBtGetDevListEntry (thunk)
+00017f50     12     4 md5_process_block (thunk)
+00017f5c     12     3 libusb_handle_events_timeout (thunk)
+00017f68     12     2 wpa_ctrl_open (thunk)
+00017f74     12     1 cDaisyData (thunk)
+00017f80     12     1 libusb_exit (thunk)
+00017f8c     12     2 cWiFiStartDongleCheckTimer (thunk)
+00017f98     12     2 cDaisyInit (thunk)
+00017fa4     12     1 cDaisyWriteUnlockToSlave (thunk)
+00017fb0     12    27 strlen (thunk)
+00017fbc     12     3 sscanf (thunk)
+00017fc8     12     3 BtClearChBuf (thunk)
+00017fd4     12     1 sdp_set_profile_descs (thunk)
+00017fe0     12     1 cBtSetPasskey (thunk)
+00017fec     12     5 cWiFiResetTcp (thunk)
+00017ff8     12     1 cWiFiCheckAndDelete (thunk)
+00018004     12     4 unlink (thunk)
+00018010     12     1 libusb_init (thunk)
+0001801c     12     1 GetLayerStorePointer (thunk)
+00018028     12     1 cMotorSetBusyFlags (thunk)
+00018034     12     2 libusb_free_transfer (thunk)
+00018040     12     1 BtSetVisibility (thunk)
+0001804c     12     3 I2cRead (thunk)
+00018058     12   137 memcpy (thunk)
+00018064     12    19 cWiFiCheckForLoadedModule (thunk)
+00018070     12     1 pthread_create (thunk)
+0001807c     12     4 cDaisyFlagDisconnected (thunk)
+00018088     12     1 cBtSetName (thunk)
+00018094     12     1 cWiFiPopulateKnownApList (thunk)
+000180a0     12     1 cDaisyUnlockOk (thunk)
+000180ac     12     1 cMotorGetBusyFlags (thunk)
+000180b8     12     2 sdp_set_uuidseq_attr (thunk)
+000180c4     12     2 GetUnlocked (thunk)
+000180d0     12     1 cWiFiTimeFromLastDongleCheck (thunk)
+000180dc     12     1 cInputStartTypeDataUpload (thunk)
+000180e8     12     1 CheckUsbstick (thunk)
+000180f4     12     1 ftell (thunk)
+00018100     12     1 cDaisyCheckForAttachedSlave (thunk)
+0001810c     12     1 md5_read_ctx (thunk)
+00018118     12     6 dbus_connection_send_with_reply_and_block (thunk)
+00018124     12    11 VmMemoryResize (thunk)
+00018130     12    29 strcpy (thunk)
+0001813c     12     1 dbus_bus_get (thunk)
+00018148     12     9 sdp_list_append (thunk)
+00018154     12     3 cComGetNxtFile (thunk)
+00018160     12     3 printf (thunk)
+0001816c     12     1 BtTxMsgs (thunk)
+00018178     12     5 cComGetNameFromScandirList (thunk)
+00018184     12     1 cBtGetNoOfSearchListEntries (thunk)
+00018190     12     2 libusb_get_max_packet_size (thunk)
+0001819c     12     1 sethostname (thunk)
+000181a8     12     2 atoi (thunk)
+000181b4     12     1 dbus_pending_call_steal_reply (thunk)
+000181c0     12     1 dbus_connection_register_object_path (thunk)
+000181cc     12     4 cWiFiStartTimer (thunk)
+000181d8     12     1 BtInit (thunk)
+000181e4     12     1 cWiFiSetKeyManagToNone (thunk)
+000181f0     12     2 cDaisySetupMagicCookies (thunk)
+000181fc     12     1 cBtI2cToBtBuf (thunk)
+00018208     12     1 dbus_set_error_from_message (thunk)
+00018214     12     1 cInputGetDeviceData (thunk)
+00018220     12     2 shutdown (thunk)
+0001822c     12     1 sdp_data_alloc (thunk)
+00018238     12     3 bind (thunk)
+00018244     12     1 cBtSetBundleSeedId (thunk)
+00018250     12    31 strstr (thunk)
+0001825c     12    10 select (thunk)
+00018268     12     1 cWiFiMakeConnectionToAp (thunk)
+00018274     12     3 cBtGetHciBusyFlag (thunk)
+00018280     12    17 close (thunk)
+0001828c     12     1 cWifiMoveAllActualDown (thunk)
+00018298     12     2 dbus_connection_read_write_dispatch (thunk)
+000182a4     12    17 fwrite (thunk)
+000182b0     12     2 cWiFiClearAll (thunk)
+000182bc     12     1 closedir (thunk)
+000182c8     12     1 sdp_set_info_attr (thunk)
+000182d4     12     3 cWiFiUdpClientClose (thunk)
+000182e0     12     1 Connect (thunk)
+000182ec     12     1 cWiFiUnLoadAthHwModules (thunk)
+000182f8     12     1 dbus_connection_send_with_reply (thunk)
+00018304     12     1 cDaisyControl (thunk)
+00018310     12     1 remove (thunk)
+0001831c     12     1 cWiFiSetProtoRsn (thunk)
+00018328     12     1 BtExit (thunk)
+00018334     12     1 cWiFiMergeActualAndKnownTable (thunk)
+00018340     12     1 cWiFiFindIpAddr (thunk)
+0001834c     12     2 dbus_message_new_error (thunk)
+00018358     12     1 BtSetOnOff (thunk)
+00018364     12     1 libusb_detach_kernel_driver (thunk)
+00018370     12     8 fprintf (thunk)
+0001837c     12     2 cDaisyCmd (thunk)
+00018388     12     1 cMemoryCheckFilename (thunk)
+00018394     12     4 strdup (thunk)
+000183a0     12     1 cDaisyExit (thunk)
+000183ac     12     4 malloc (thunk)
+000183b8     12     1 cWiFiLoadAthHwModules (thunk)
+000183c4     12     2 BtRequestName (thunk)
+000183d0     12     1 cWiFiSetPairWiseCcmp (thunk)
+000183dc     12     2 cWiFiGetMyMacAddr (thunk)
+000183e8     12     2 sigaction (thunk)
+000183f4     12     1 cWiFiIsItAFriend (thunk)
+00018400     12     1 cWiFiIncApListSize (thunk)
+0001840c     12     2 cWiFiMoveDownInActualList (thunk)
+00018418     12     2 cWiFiGetIpAddr (thunk)
+00018424     12     3 libusb_open_device_with_vid_pid (thunk)
+00018430     12     1 I2cInit (thunk)
+0001843c     12     1 I2cSetPIC_RST (thunk)
+00018448     12     8 BtCloseBtSocket (thunk)
+00018454     12     2 cBtSetDevConnectedStatus (thunk)
+00018460     12     1 poll (thunk)
+0001846c     12     1 sdp_uuid128_create (thunk)
+00018478     12     1 cWiFiSetEncryptToNone (thunk)
+00018484     12     3 BtConnectTo (thunk)
+00018490     12     2 cBtDiscDevIndex (thunk)
+0001849c     12     1 cBtGetStatus (thunk)
+000184a8     12     1 cWiFiInitUdpConnection (thunk)
+000184b4     12     6 strtok (thunk)
+000184c0     12     1 cWiFiReconnect (thunk)
+000184cc     12     1 getcwd (thunk)
+000184d8     12     1 cDaisyGetPosFromLayerAndPort (thunk)
+000184e4     12     1 cWiFiStoreKnownApList (thunk)
+000184f0     12     1 BtUpdate (thunk)
+000184fc     12     1 cWiFiCleanUpOldStuff (thunk)
+00018508     12     1 cDaisyWriteTypeDownstream (thunk)
+00018514     12     1 cBtGetNoOfConnListEntries (thunk)
+00018520     12     2 BtTurnOnSeq (thunk)
+0001852c     12     1 ValidateString (thunk)
+00018538     12     6 dbus_message_get_args (thunk)
+00018544     12     8 sleep (thunk)
+00018550     12     1 cBtInsertDevConnHandle (thunk)
+0001855c     12     1 cDaisyGetDownstreamData (thunk)
+00018568     12     2 send (thunk)
+00018574     12    42 strcat (thunk)
+00018580     12     1 sdp_set_service_id (thunk)
+0001858c     12     2 I2cClearPIC_EN (thunk)
+00018598     12     4 cBtGetBtType (thunk)
+000185a4     12     1 BtStartScan (thunk)
+000185b0     12     1 BtGetMode2 (thunk)
+000185bc     12     4 I2cWrite (thunk)
+000185c8     12     1 cMemoryGetUsage (thunk)
+000185d4     12     6 popen (thunk)
+000185e0     12     1 puts (thunk)
+000185ec     12     2 cBtCloseDevConnection (thunk)
+000185f8     12     2 SetUiUpdate (thunk)
+00018604     12     1 BtGetVisibility (thunk)
+00018610     12     4 cWiFiGetApListSize (thunk)
+0001861c     12     3 getpid (thunk)
+00018628     12     1 cBtSetTrustedDev (thunk)
+00018634     12     1 cDaisySetDeviceInfo (thunk)
+00018640     12     1 cWiFiSetGroupCcmp (thunk)
+0001864c     12    10 dbus_error_free (thunk)
+00018658     12     8 fcntl (thunk)
+00018664     12     1 DecrementDaisyPushCounter (thunk)
+00018670     12     1 md5_finish_ctx (thunk)
+0001867c     12     2 cDaisyFlagFail (thunk)
+00018688     12     3 BtCloseCh (thunk)
+00018694     12     4 sdp_uuid16_create (thunk)
+000186a0     12     2 cComCreateContinueDl (thunk)
+000186ac     12     2 htonl (thunk)
+000186b8     12     3 ResetDaisyPushCounter (thunk)
+000186c4     12     3 cDaisyWriteDone (thunk)
+000186d0     12     1 cWiFiSetEncryptToWpa2 (thunk)
+000186dc     12    12 cBtHandleHCI (thunk)
+000186e8     12     9 lseek (thunk)
+000186f4     12     2 I2cReadCts (thunk)
+00018700     12     1 str2ba (thunk)
+0001870c     12     1 cWiFiSortBySignalLevel (thunk)
+00018718     12     1 cDaisyGetMaxPacketSize (thunk)
+00018724     12     5 cBtFindDevName (thunk)
+00018730     12     1 dbus_connection_unregister_object_path (thunk)
+0001873c     12   143 PrimParPointer (thunk)
+00018748     12     2 cDaisySetOwnLayer (thunk)
+00018754     12     1 sdp_close (thunk)
+00018760     12     1 cDaisyStartReadUnlockAnswer (thunk)
+0001876c     12     1 cComSetMusbHdrcMode (thunk)
+00018778     12     1 md5_process_bytes (thunk)
+00018784     12     1 BtSetMode2 (thunk)
+00018790     12     1 cWiFiRequestIpAdr (thunk)
+0001879c     12     1 ResetDelayCounter (thunk)
+000187a8     12    39 snprintf (thunk)
+000187b4     12     1 cDaisyOpen (thunk)
+000187c0     12     5 fread (thunk)
+000187cc     12     1 cWiFiInitTcpServer (thunk)
+000187d8     12     1 cBtInsertInDeviceList (thunk)
+000187e4     12     2 ba2str (thunk)
+000187f0     12     1 gmtime (thunk)
+000187fc     12     7 dbus_message_new_method_call (thunk)
+00018808     12     1 ferror (thunk)
+00018814     12     1 I2cExit (thunk)
+00018820     12    13 BtIssueHciVisible (thunk)
+0001882c     12     1 md5_file (thunk)
+00018838     12     1 recvfrom (thunk)
+00018844     12     2 cWiFiExit (thunk)
+00018850     12     1 cWiFiSetKeyManagToWpa2 (thunk)
+0001885c     12     2 cDaisySetBusyFlags (thunk)
+00018868     12     6 setsockopt (thunk)
+00018874     12     1 GetTimeUS (thunk)
+00018880     12     2 readdir (thunk)
+0001888c     12     1 cWiFiSetEnableNetwork (thunk)
+00018898     12     3 cBtFindDevAdr (thunk)
+000188a4     12     6 dbus_message_is_method_call (thunk)
+000188b0     12     3 I2cStop (thunk)
+000188bc     12     1 cBtGetNoOfDevListEntries (thunk)
+000188c8     12     2 cWiFiSetBtSerialNo (thunk)
+000188d4     12     1 sdp_record_register (thunk)
+000188e0     12     1 setenv (thunk)
+000188ec     12    13 strcmp (thunk)
+000188f8     12     1 libusb_release_interface (thunk)
+00018904     12     1 exit (thunk)
+00018910     12     1 cBtGetConnListEntry (thunk)
+0001891c     12     1 cWiFiTerminate (thunk)
+00018928     12     2 cWiFiRemoveNetwork (thunk)
+00018934     12     2 libusb_get_device (thunk)
+00018940     12     5 __errno_location (thunk)
+0001894c     12     1 cMemoryGetPointer (thunk)
+00018958     12     4 cWiFiGetOnStatus (thunk)
+00018964     12     2 hci_open_dev (thunk)
+00018970     12     1 cWiFiDeleteAsKnown (thunk)
+0001897c     12     1 sdp_set_access_protos (thunk)
+00018988     12     1 __cxa_finalize (thunk)
+00018994     12     4 sprintf (thunk)
+000189a0     12     1 cBtStrNoColonToBa (thunk)
+000189ac     12     1 cComSystemReplyError (thunk)
+000189b8     12     8 dbus_message_append_args (thunk)
+000189c4     12     1 cBtSetPin (thunk)
+000189d0     40     4 call_gmon_start
+000189f4     68     2 __do_global_dtors_aux
+00018a48     56     2 frame_dummy
+00018a8c    140     1 BtSetupHciSocket
+00018b24    412     3 BtSetupPinEvent
+00018ccc     40     1 hci_filter_clear
+00018cf4     80     1 hci_filter_set_ptype
+00018d44    100     2 hci_set_bit
+00018da8     56    13 hci_filter_set_event
+00018de0    440     3 SetupListeningSocket
+00018fac    820     3 BtClearChBuf
+000192fc   1048     3 BtInit
+00019788     44     9 bacpy
+000197b4    136     3 BtExit
+00019858     68     3 BtCloseBtSocket
+0001989c    644     3 BtCloseCh
+00019b30    264     3 BtDisconnectAll
+00019c44    876     3 BtSetup
+00019fe0    208     3 BtRequestName
+0001a0bc    200     3 BtStartScan
+0001a194    380     3 BtStopScan
+0001a324    156     4 cBtReadCh0
+0001a3cc    156     3 cBtReadCh1
+0001a478    156     3 cBtReadCh2
+0001a524    156     3 cBtReadCh3
+0001a5d0    156     3 cBtReadCh4
+0001a67c    156     3 cBtReadCh5
+0001a728    156     3 cBtReadCh6
+0001a7d4    156     3 cBtReadCh7
+0001a880     80     3 DecodeBtStream
+0001a8dc    296     3 DecodeMode2
+0001aa1c   3200     3 DecodeMode1
+0001b6b0   3800     3 BtTurnOnSeq
+0001c644     52     1 sdp_set_service_classes
+0001c678     52     1 sdp_set_browse_groups
+0001c6ac    356     3 BtClose
+0001c834     88     3 BtTurnOffSeq
+0001c89c   2448     3 BtUpdate
+0001d250    756     3 create_paired_device_reply
+0001d550    496     3 create_paired_device
+0001d764    224     3 BtConnectTo
+0001d858    404     3 BtSetMode2
+0001d9fc     76     3 BtGetMode2
+0001da54    300     3 BtSetOnOff
+0001db8c     76     3 BtGetOnOff
+0001dbe4    184     3 BtIssueHciVisible
+0001dca4    324     3 BtSetVisibility
+0001ddfc     48     3 BtGetVisibility
+0001de38    328     3 cBtFindDevName
+0001df8c    304     3 BtClearSearchListEntry
+0001e0cc    204     3 cBtFindSearchName
+0001e1a0    696     3 Connect
+0001e468   1036     3 cBtConnect
+0001e894    292     3 cBtDiscDevIndex
+0001e9c4    260     3 cBtDiscChNo
+0001ead4    312     3 cBtDisconnect
+0001ec18    744     3 BtTxMsgs
+0001ef0c     80     3 cBtI2cBufReady
+0001ef68    140     3 cBtI2cToBtBuf
+0001f000    284     3 cBtDevWriteBuf
+0001f134    156     3 cBtDevWriteBuf1
+0001f1dc    160     3 cBtDevWriteBuf2
+0001f28c    160     3 cBtDevWriteBuf3
+0001f33c    160     3 cBtDevWriteBuf4
+0001f3ec    160     3 cBtDevWriteBuf5
+0001f49c    160     3 cBtDevWriteBuf6
+0001f54c    160     3 cBtDevWriteBuf7
+0001f5fc    204     3 cBtFindSearchAdr
+0001f6d0     52     9 bacmp
+0001f704    276     3 cBtFindDevAdr
+0001f824    336     3 cBtFindDevConnHandle
+0001f984    352     3 cBtFindDevChNo
+0001faf0    688     3 cBtInsertInDeviceList
+0001fdb4    140     3 cBtSetDevConnectedStatus
+0001fe50    208     3 cBtCloseDevConnection
+0001ff2c    136     3 cBtSetSearchConnectedStatus
+0001ffc0     88     3 cBtClearSearchConnectedStatus
+00020024    100     3 cBtInsertDevConnHandle
+00020094   7112     3 cBtHandleHCI
+00021d00    140     3 cBtGetHciBusyFlag
+00021d94    152     3 cBtGetBtType
+00021e2c     48     3 cBtGetNoOfConnListEntries
+00021e68    392     3 cBtGetConnListEntry
+00022000     48     3 cBtGetNoOfDevListEntries
+0002203c    276     3 cBtGetDevListEntry
+00022160     48     3 cBtGetNoOfSearchListEntries
+0002219c    304     3 cBtGetSearchListEntry
+000222dc   1352     3 cBtDeleteFavourItem
+00022844    176     3 cBtGetStatus
+00022908     72     3 cBtGetId
+0002295c    380     3 cBtSetName
+00022aec    348     3 cBtGetChNo
+00022c54    684     1 get_adapter_path
+00022f28    420     1 request_confirmation_message
+000230fc    436     0 agent_message
+000232d8    360     1 register_agent
+00023458    392     1 agent_filter
+00023600    424     1 request_pincode_message
+000237c8    628     1 get_default_adapter_path
+00023a64    736     1 RemoveDevice
+00023d64     52     1 sig_term
+00023da0    360     1 unregister_agent
+00023f20     80     3 cBtGetEvent
+00023f7c    120     3 cBtGetIncoming
+00024008    420     3 cBtSetPin
+000241c4    384     3 cBtSetPasskey
+0002435c    128     3 cBtSetTrustedDev
+000243f4    220     3 cBtStrNoColonToBa
+000244d8    136     3 cBtSetBundleId
+00024570    136     3 cBtSetBundleSeedId
+00024608   1884     1 cComInit
+00024e10     48     1 cComOpen
+00024e40    404     1 cComClose
+00024fe8     84     1 cComExit
+00025048     56     1 cComSetDeviceInfo
+00025080     56     1 cComGetDeviceInfo
+000250b8    100     1 cComSetDeviceType
+0002511c    100     1 cComGetDeviceData
+00025180     68     3 cComSetMusbHdrcMode
+000251cc    192     3 cComCheckUsbCable
+0002529c    364     3 cComReadBuffer
+00025414    180     3 cComWriteBuffer
+000254d4    668     3 cComDirectCommand
+00025780     68     3 cComCloseFileHandle
+000257c4    208     3 cComFreeHandle
+000258a0    276     3 cComGetHandle
+000259c0    200     3 cComGetNxtFile
+00025a90   1284     3 cComCreateBeginDl
+00025fa4    740     3 cComCreateContinueDl
+0002628c    660     3 cComSystemReply
+0002652c    204     3 cComSystemReplyError
+00026604    904     3 cComGetNameFromScandirList
+000269a0    408     3 cComCheckForSpace
+00026b44  12276     3 cComSystemCommand
+00029b94   2496     1 cComUpdate
+0002a57c     52     1 cComGetUsbStatus
+0002a5b8   2632     3 cComTxUpdate
+0002b00c    212     3 cComFindMailbox
+0002b0e8    380     1 cComReady
+0002b274    376     1 cComTest
+0002b3fc    220     1 cComRead
+0002b4e0    592     1 cComWrite
+0002b74c     76     1 cComReadData
+0002b798     76     1 cComWriteData
+0002b7e4    612     1 cComOpenMailBox
+0002ba5c   1476     1 cComWriteMailBox
+0002c03c   1472     1 cComReadMailBox
+0002c618    216     1 cComTestMailBox
+0002c6fc    220     1 cComReadyMailBox
+0002c7e4    116     1 cComCloseMailBox
+0002c864    572     1 cComWriteFile
+0002cab8   4428     1 cComGet
+0002dc2c   2056     1 cComSet
+0002e44c    176     1 cComRemove
+0002e4fc     24     1 cComGetBtStatus
+0002e514    132     1 cComGetWifiStatus
+0002e598     88     1 cComGetBrickName
+0002e600     32     1 cComGetEvent
+0002e620     52     3 SetUnlocked
+0002e65c     44     3 GetUnlocked
+0002e690     52     3 SetSlaveUnlocked
+0002e6cc     44     1 GetSlaveUnlocked
+0002e700     44     1 cDaisyGetLastWriteState
+0002e734     44     1 cDaisyGetLastWriteResult
+0002e768     80     3 cDaisyFlagFail
+0002e7c0     80     3 cDaisyFlagBusy
+0002e818    144     3 cDaisyFlagDisconnected
+0002e8a8     56     3 cDaisySetOwnLayer
+0002e8e8     44     3 cDaisyGetOwnLayer
+0002e91c     76     3 cDaisyResetBusyTiming
+0002e97c    328     3 cDaisyTxDownStream
+0002ead4     64     1 cDaisySetMasterCookie
+0002eb1c     56     1 cDaisyClearMasterCookie
+0002eb5c    152     3 cDaisyIncrementMasterCookie
+0002ebfc     64     3 cDaisyGetPosFromLayerAndPort
+0002ec3c    344     3 cDaisySetupMagicCookies
+0002eda4    124     1 cDaisyCheckBusyIndex
+0002ee28    232     1 cDaisyCheckBusyBit
+0002ef18     32     1 cDaisyUpdateLocalBusyFlags
+0002ef38     96     3 cDaisySetBusyFlags
+0002efa0    652     1 cDaisyMotorDownStream
+0002f23c     44     1 cDaisyStuffRefill
+0002f270     76     3 cDaisyData
+0002f2c4     44     3 GetDaisyPushCounter
+0002f2f8     52     3 SetDaisyPushCounter
+0002f334     20     3 ResetDaisyPushCounter
+0002f348    104     3 DecrementDaisyPushCounter
+0002f3b8    140     1 cDaisyReady
+0002f454    232     4 DaisyAsyncReadCallBack
+0002f54c    360     3 cDaisyStartReadUnlockAnswer
+0002f6d8    140     3 libusb_fill_interrupt_transfer
+0002f764    576     1 cDaisyDownStreamCmd
+0002f9b4   1160     3 cDaisyCmd
+0002fe60    128     3 cDaisyGetMaxPacketSize
+0002fee0    148     3 cDaisyGetUsbUpStreamSpeed
+0002ff80     52     1 GetLayerPointer
+0002ffbc     52     1 GetSensorPointer
+0002fff8     44     3 cDaisyChained
+0003002c     52     3 cDaisySetTimeout
+00030068     44     1 cDaisyGetInterruptPacketSize
+0003009c    204     3 cDaisyCreateSpeedInfo
+00030178    668     3 cDaisyWriteTypeDownstream
+0003042c    324     3 cDaisySetDeviceType
+0003057c    208     3 DaisyResetTheBuffers
+00030654     20     3 DaisyZeroTheBuffers
+00030668     20     1 DaisyZeroAllExceptMySelf
+0003067c    780     3 cDaisyInit
+000309dc    128     3 cDaisyWriteUnlockToSlave
+00030a64     44     3 GetLayerStorePointer
+00030a98     44     3 GetSensorStorePointer
+00030acc    160     3 cDaisyReplyNumber
+00030b78    192     3 cDaisyGetDeviceInfo
+00030c48    208     3 cDaisySetDeviceInfo
+00030d28    920     3 cDaisyPushUpStream
+000310e8    236     3 cDaisyPrepareNext
+000311e0    376     3 cDaisyGetDownstreamData
+00031360    360     3 DaisyAsyncWriteCallBack
+000314e0    412     3 cDaisyWriteDone
+00031694   1412     3 cDaisyPollFromDownStream
+00031c54    448     3 cDaisyWrite
+00031e38    172     3 cDaisyUnlockOk
+00031ef0    376     3 cDaisyCheckForAttachedSlave
+00032080   1112     3 cDaisyControl
+00032500    120     3 cDaisyOpen
+00032580     24     1 cDaisyClose
+00032598    232     3 cDaisyExit
+00032690    228     3 I2cInit
+00032790     92     3 I2cExit
+000327f4    152     3 I2cStart
+000328a8     44     3 I2cStop
+000328dc   2816     3 I2cCtrl
+0003341c    136     3 I2cReadCts
+000334ac    116     3 I2cSetPIC_RST
+00033528    116     3 I2cClearPIC_RST
+000335a4    116     3 I2cSetPIC_EN
+00033620    116     3 I2cClearPIC_EN
+0003369c    116     1 I2cHiImpPIC_EN
+00033718     76     3 I2cReadStatus
+0003376c    332     3 I2cRead
+000338cc    288     3 I2cWrite
+00033a00    380     3 DataToMode2Decoding
+00033b88     44     1 I2cGetBootStatus
+00033bbc   6252     3 md5_process_block
+00035524    432     3 md5_process_bytes
+000356d4    116     3 md5_init_ctx
+00035758    116     3 md5_read_ctx
+000357cc    384     3 md5_finish_ctx
+00035954    360     3 md5_stream
+00035ac8    400     3 md5_file
+00035c68     40     3 cWiFiStartTimer
+00035c98    104     3 cWiFiKillUdHcPc
+00035d08     40     3 cWiFiStartDongleCheckTimer
+00035d38     72     3 cWiFiTimeFromLastDongleCheck
+00035d8c     72     3 cWiFiCheckTimer
+00035de0     32     3 wpa_control_message_callback
+00035e00    204     1 do_wpa_command
+00035ed4    188     3 cWiFiStartWpaSupplicant
+00035fa4     80     1 cWiFiOpenCtrlInterFace
+00035ff4    388     3 cWiFiPopulateKnownApList
+00036198    468     3 cWiFiStoreKnownApList
+00036390     92     3 cWiFiRestoreActualApRecord
+000363fc     92     3 cWiFiPreserveActualApRecord
+00036468    160     1 cWiFiMoveUpInStoreList
+00036514    156     3 cWiFiMoveDownInStoreList
+000365bc    160     1 cWiFiMoveUpInActualList
+00036668    156     3 cWiFiMoveDownInActualList
+00036710    184     3 cWiFiMoveUpInList
+000367d4    268     3 cWiFiRemoveNetwork
+000368f0    316     3 cWiFiTcpClose
+00036a3c    156     3 cWiFiUdpClientClose
+00036aec    180     3 cWiFiMoveDownInList
+00036bac    340     1 cWiFiDeleteInList
+00036d14    264     3 cWiFiDeleteInStoreList
+00036e2c     72     3 cWifiMoveAllActualDown
+00036e74     72     3 cWiFiMoveAllStoreDown
+00036ebc    124     3 cWiFiCopyStoreToActual
+00036f48    124     3 cWiFiCopyActualToStore
+00036fd4    288     3 cWiFiCheckAndDelete
+00037104    216     3 cWiFiAddToKnownApList
+000371e4     92     1 cWiFiPreserveStorageApRecord
+00037250     92     1 cWiFiRestoreStorageApRecord
+000372bc    980     3 cWiFiMergeActualAndKnownTable
+000376a8    260     3 cWiFiTerminate
+000377bc    252     3 cWiFiAddNetwork
+000378c4    356     3 cWiFiSetScanSsidToOne
+00037a3c    404     3 cWiFiSetSsid
+00037be8    260     3 cWiFiSetKeyManagToWpa2
+00037cfc    260     3 cWiFiSetKeyManagToNone
+00037e10    312     3 cWiFiSetPsk
+00037f58    156     1 cWiFiGetApMacAddr
+00038000    240     3 cWiFiSetEncryptToWpa2
+00038104    240     3 cWiFiSetEncryptToNone
+00038208    144     1 cWiFiSetKnown
+000382a4    160     3 cWiFiDeleteAsKnown
+00038354    724     1 cWiFiAddHidden
+0003863c    472     1 cWiFiGetHiddenMacAddr
+00038834    140     3 cWiFiGetIpAddr
+000388cc    140     3 cWiFiGetMyMacAddr
+00038964    504     3 cWiFiFindMacAddr
+00038b78     40     1 cWiFiDeepDongleSearch
+00038ba0     40     3 cWiFiKnownDongleAttached
+00038bc8    732     3 cWiFiFindIpAddr
+00038ed0    152     3 cWiFiRequestIpAdr
+00038f74    260     3 cWiFiSetPairWiseCcmp
+00039088    260     3 cWiFiSetGroupCcmp
+0003919c    260     3 cWiFiSetProtoRsn
+000392b0    260     3 cWiFiSetEnableNetwork
+000393c4    260     1 cWiFiWpaStatus
+000394dc    268     3 cWiFiDisconnect
+000395f8    260     3 cWiFiReconnect
+0003970c    212     3 cWiFiGetName
+000397e8    124     3 cWiFiSetName
+00039870     88     3 cWiFiGetFlags
+000398d4    236     3 cWiFiClearAll
+000399d0     96     1 cWiFiTcpShutDown
+00039a30     40     3 cWiFiCleanUpOldStuff
+00039a58    816     3 cWiFiMakeConnectionToAp
+00039da0    236     3 cWiFiClearConnectFlags
+00039e9c    324     3 cWiFiConnectToAp
+00039ff0    588     3 cWiFiMakePsk
+0003a258    228     3 cWiFiGetIndexFromName
+0003a344    188     3 cWiFiIsItAFriend
+0003a40c    536     3 cWiFiSortBySignalLevel
+0003a634   1916     3 cWiFiStoreActualApList
+0003adec    400     3 cWiFiScanForAPs
+0003af98    104     3 cWiFiIncApListSize
+0003b008     44     3 cWiFiGetApListSize
+0003b03c    260     3 cWiFiWpaPing
+0003b150    268     3 cWiFiGetLogicalName
+0003b270     44     3 cWiFiGetStatus
+0003b2a4     76     1 cWiFiTxingBeacons
+0003b2f8     76     1 cWiFiTcpConnected
+0003b34c    580     3 cWiFiInitTcpServer
+0003b5a4    240     3 cWiFiWaitForTcpConnection
+0003b6ac    468     5 cWiFiWriteTcp
+0003b88c     48     3 cWiFiResetTcp
+0003b8bc   1780     3 cWiFiReadTcp
+0003bfd4    560     1 cWiFiBeaconAnswer
+0003c220    308     3 cWiFiTransmitBeacon
+0003c380    404     3 cWiFiInitUdpConnection
+0003c530    132     3 cWiFiSetBtSerialNo
+0003c5c4    132     3 cWiFiSetBrickName
+0003c658    224     3 cWiFiCheckForLoadedModule
+0003c748    508     3 cWiFiLoadAthHwModules
+0003c990    508     3 cWiFiUnLoadAthHwModules
+0003cbd8   1508     3 cWiFiControl
+0003d1fc     44     3 cWiFiGetOnStatus
+0003d230    280     3 cWiFiTurnOn
+0003d364    348     3 cWiFiTurnOff
+0003d4e4     48     3 cWiFiExit
+0003d514    220     3 cWiFiInit
+0003d61c     76     1 os_sleep
+0003d668     80     1 os_get_time
+0003d6b8    456     1 os_mktime
+0003d884    216     1 os_daemonize
+0003d96c     44     1 os_daemonize_terminate
+0003d998    224     1 os_get_random
+0003da88     24     1 os_random
+0003daa0    452     1 os_rel2abs_path
+0003dc64     28     1 os_program_init
+0003dc80     20     1 os_program_deinit
+0003dc94     56     1 os_setenv
+0003dccc     40     1 os_unsetenv
+0003dcf4    300     1 os_readfile
+0003de28     44     1 os_zalloc
+0003de54    264     1 os_strlcpy
+0003df5c    644     3 wpa_ctrl_open
+0003e1ec     64     3 wpa_ctrl_close
+0003e22c    636     3 wpa_ctrl_request
+0003e4a8    260     2 wpa_ctrl_attach_helper
+0003e5bc     44     1 wpa_ctrl_attach
+0003e5e8     44     1 wpa_ctrl_detach
+0003e614    128     1 wpa_ctrl_recv
+0003e694    288     1 wpa_ctrl_pending
+0003e7b4     40     1 wpa_ctrl_get_fd
+0003e7dc     28     3 stat
+0003e7ec      8     3 _fini
+00065000      1     2 CurrentProgramId (thunk)
+00065004      1     2 open (thunk)
+00065008      1     2 hci_send_cmd (thunk)
+0006500c      1     2 daemon (thunk)
+00065010      1     2 sdp_record_alloc (thunk)
+00065014      1     2 strerror (thunk)
+00065018      1     2 hci_close_dev (thunk)
+0006501c      1     2 mkdir (thunk)
+00065020      1     2 unsetenv (thunk)
+00065024      1     2 mmap (thunk)
+00065028      1     2 dbus_pending_call_set_notify (thunk)
+0006502c      1     2 dbus_connection_unref (thunk)
+00065030      1     2 connect (thunk)
+00065034      1     2 random (thunk)
+00065038      1     2 libusb_close (thunk)
+0006503c      1     2 sdp_data_free (thunk)
+00065040      1     2 localtime (thunk)
+00065044      1     2 opendir (thunk)
+00065048      1     2 memcmp (thunk)
+0006504c      1     2 clock_gettime (thunk)
+00065050      1     2 pthread_exit (thunk)
+00065054      1     2 __xstat (thunk)
+00065058      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0006505c      1     2 libusb_claim_interface (thunk)
+00065060      1     2 cMemoryCheckOpenWrite (thunk)
+00065064      1     2 dbus_connection_add_filter (thunk)
+00065068      1     2 sdp_list_free (thunk)
+0006506c      1     2 libusb_alloc_transfer (thunk)
+00065070      1     2 getline (thunk)
+00065074      1     2 dbus_bus_add_match (thunk)
+00065078      1     3 __gmon_start__ (thunk)
+0006507c      1     2 _Jv_RegisterClasses (thunk)
+00065080      1     2 SetDispatchStatus (thunk)
+00065084      1     2 SetObjectIp (thunk)
+00065088      1     2 inet_addr (thunk)
+0006508c      1     2 dbus_message_new_method_return (thunk)
+00065090      1     2 strncpy (thunk)
+00065094      1     2 fclose (thunk)
+00065098      1     2 fgets (thunk)
+0006509c      1     2 recv (thunk)
+000650a0      1     2 dbus_error_init (thunk)
+000650a4      1     2 system (thunk)
+000650a8      1     2 strchr (thunk)
+000650ac      1     2 pclose (thunk)
+000650b0      1     2 listen (thunk)
+000650b4      1     2 calloc (thunk)
+000650b8      1     2 scandir (thunk)
+000650bc      1     2 sendto (thunk)
+000650c0      1     2 dbus_error_is_set (thunk)
+000650c4      1     2 htons (thunk)
+000650c8      1     2 dbus_connection_send (thunk)
+000650cc      1     2 fopen (thunk)
+000650d0      1     2 LogErrorNumber (thunk)
+000650d4      1     2 mktime (thunk)
+000650d8      1     2 dbus_connection_flush (thunk)
+000650dc      1     2 memset (thunk)
+000650e0      1     2 dbus_message_unref (thunk)
+000650e4      1     2 perror (thunk)
+000650e8      1     2 chmod (thunk)
+000650ec      1     2 cInputSetChainedDeviceType (thunk)
+000650f0      1     2 dbus_message_is_signal (thunk)
+000650f4      1     2 usleep (thunk)
+000650f8      1     2 GetObjectIp (thunk)
+000650fc      1     2 CheckSdcard (thunk)
+00065100      1     2 free (thunk)
+00065104      1     2 read (thunk)
+00065108      1     2 write (thunk)
+0006510c      1     2 hci_get_route (thunk)
+00065110      1     2 gettimeofday (thunk)
+00065114      1     2 fseek (thunk)
+00065118      1     2 sdp_connect (thunk)
+0006511c      1     2 accept (thunk)
+00065120      1     2 libusb_submit_transfer (thunk)
+00065124      1     2 socket (thunk)
+00065128      1     2 ioctl (thunk)
+0006512c      1     2 libusb_handle_events_timeout (thunk)
+00065130      1     2 libusb_exit (thunk)
+00065134      1     2 strlen (thunk)
+00065138      1     2 sscanf (thunk)
+0006513c      1     2 sdp_set_profile_descs (thunk)
+00065140      1     2 unlink (thunk)
+00065144      1     2 libusb_init (thunk)
+00065148      1     2 cMotorSetBusyFlags (thunk)
+0006514c      1     2 libusb_free_transfer (thunk)
+00065150      1     2 memcpy (thunk)
+00065154      1     2 pthread_create (thunk)
+00065158      1     2 cMotorGetBusyFlags (thunk)
+0006515c      1     2 sdp_set_uuidseq_attr (thunk)
+00065160      1     2 cInputStartTypeDataUpload (thunk)
+00065164      1     2 CheckUsbstick (thunk)
+00065168      1     2 ftell (thunk)
+0006516c      1     2 dbus_connection_send_with_reply_and_block (thunk)
+00065170      1     2 VmMemoryResize (thunk)
+00065174      1     2 strcpy (thunk)
+00065178      1     2 dbus_bus_get (thunk)
+0006517c      1     2 sdp_list_append (thunk)
+00065180      1     2 printf (thunk)
+00065184      1     2 libusb_get_max_packet_size (thunk)
+00065188      1     2 sethostname (thunk)
+0006518c      1     2 atoi (thunk)
+00065190      1     2 dbus_pending_call_steal_reply (thunk)
+00065194      1     2 dbus_connection_register_object_path (thunk)
+00065198      1     2 dbus_set_error_from_message (thunk)
+0006519c      1     2 cInputGetDeviceData (thunk)
+000651a0      1     2 shutdown (thunk)
+000651a4      1     2 sdp_data_alloc (thunk)
+000651a8      1     2 bind (thunk)
+000651ac      1     2 strstr (thunk)
+000651b0      1     2 select (thunk)
+000651b4      1     2 close (thunk)
+000651b8      1     2 dbus_connection_read_write_dispatch (thunk)
+000651bc      1     2 fwrite (thunk)
+000651c0      1     2 closedir (thunk)
+000651c4      1     2 sdp_set_info_attr (thunk)
+000651c8      1     2 dbus_connection_send_with_reply (thunk)
+000651cc      1     2 remove (thunk)
+000651d0      1     2 dbus_message_new_error (thunk)
+000651d4      1     2 libusb_detach_kernel_driver (thunk)
+000651d8      1     2 fprintf (thunk)
+000651dc      1     2 cMemoryCheckFilename (thunk)
+000651e0      1     2 strdup (thunk)
+000651e4      1     2 malloc (thunk)
+000651e8      1     2 sigaction (thunk)
+000651ec      1     2 libusb_open_device_with_vid_pid (thunk)
+000651f0      1     2 poll (thunk)
+000651f4      1     2 sdp_uuid128_create (thunk)
+000651fc      1     2 strtok (thunk)
+00065200      1     2 getcwd (thunk)
+00065204      1     2 ValidateString (thunk)
+00065208      1     2 dbus_message_get_args (thunk)
+0006520c      1     2 sleep (thunk)
+00065210      1     2 send (thunk)
+00065214      1     2 strcat (thunk)
+00065218      1     2 sdp_set_service_id (thunk)
+0006521c      1     2 cMemoryGetUsage (thunk)
+00065220      1     2 popen (thunk)
+00065224      1     2 puts (thunk)
+00065228      1     2 SetUiUpdate (thunk)
+0006522c      1     2 getpid (thunk)
+00065230      1     2 dbus_error_free (thunk)
+00065234      1     2 fcntl (thunk)
+00065238      1     2 sdp_uuid16_create (thunk)
+0006523c      1     2 htonl (thunk)
+00065248      1     2 lseek (thunk)
+0006524c      1     2 str2ba (thunk)
+00065250      1     2 dbus_connection_unregister_object_path (thunk)
+00065254      1     2 PrimParPointer (thunk)
+00065258      1     2 sdp_close (thunk)
+0006525c      1     2 ResetDelayCounter (thunk)
+00065260      1     2 snprintf (thunk)
+00065264      1     2 fread (thunk)
+00065268      1     2 ba2str (thunk)
+0006526c      1     2 gmtime (thunk)
+00065270      1     2 dbus_message_new_method_call (thunk)
+00065274      1     2 ferror (thunk)
+00065278      1     2 recvfrom (thunk)
+0006527c      1     2 setsockopt (thunk)
+00065280      1     2 GetTimeUS (thunk)
+00065284      1     2 readdir (thunk)
+00065288      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+0006528c      1     2 dbus_message_is_method_call (thunk)
+00065290      1     2 sdp_record_register (thunk)
+00065294      1     2 setenv (thunk)
+00065298      1     2 strcmp (thunk)
+0006529c      1     2 libusb_release_interface (thunk)
+000652a0      1     2 exit (thunk)
+000652a4      1     2 libusb_get_device (thunk)
+000652a8      1     2 __errno_location (thunk)
+000652ac      1     2 cMemoryGetPointer (thunk)
+000652b0      1     2 hci_open_dev (thunk)
+000652b4      1     2 sdp_set_access_protos (thunk)
+000652b8      1     4 __cxa_finalize (thunk)
+000652bc      1     2 sprintf (thunk)
+000652c0      1     2 dbus_message_append_args (thunk)

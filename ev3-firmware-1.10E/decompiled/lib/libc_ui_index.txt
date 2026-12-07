@@ -1,0 +1,357 @@
+# addr      size  refs  name
+00012708     12     3 _init
+00012728     12    57 dLcdDrawPixel (thunk)
+00012734     12     4 CurrentProgramId (thunk)
+00012740     12     4 open (thunk)
+0001274c     12     1 cUiQuestion (thunk)
+00012758     12     6 cUiSetLed (thunk)
+00012764     12     1 cUiKeyboard (thunk)
+00012770     12     1 cUiIconQuestion (thunk)
+0001277c     12     2 dLcdDrawChar (thunk)
+00012788     12     3 cMemoryGetFolderItems (thunk)
+00012794     12     3 mmap (thunk)
+000127a0     12     1 cMemoryGetCacheFiles (thunk)
+000127ac     12     1 memcmp (thunk)
+000127b8     12     2 AtoN (thunk)
+000127c4     12     7 dLcdGetFontHeight (thunk)
+000127d0     12     4 cMemoryOpenFolder (thunk)
+000127dc     12     1 inet_ntoa (thunk)
+000127e8     12     1 cUiTestHorz (thunk)
+00012800     12    20 SetDispatchStatus (thunk)
+0001280c     12     1 cUiCheckTemp (thunk)
+00012818     12     1 cUiWaitForPress (thunk)
+00012824     12     1 dLcdDrawFilledCircle (thunk)
+00012830     12    20 SetObjectIp (thunk)
+0001283c     12     1 cUiNotification (thunk)
+00012848     12     1 new_bat_temp (thunk)
+00012854     12     2 strptime (thunk)
+00012860     12     2 strncpy (thunk)
+0001286c     12     2 SetTerminalEnable (thunk)
+00012878     12     1 cUiUpdatePower (thunk)
+00012884     12     2 GetTerminalEnable (thunk)
+00012890     12     5 dLcdFillRect (thunk)
+0001289c     12     3 dLcdDrawBitmap (thunk)
+000128a8     12     8 LogErrorNumber (thunk)
+000128b4     12     5 dLcdUpdate (thunk)
+000128c0     12     7 memset (thunk)
+000128cc     12     2 cUiTextboxReadLine (thunk)
+000128d8     12     1 uname (thunk)
+000128e4     12    18 cUiGetShortPress (thunk)
+000128f0     12     1 cUiGraphSample (thunk)
+000128fc     12     2 cUiUpdateTopline (thunk)
+00012908     12     1 cUiCheckMemory (thunk)
+00012914     12     2 cUiFlushBuffer (thunk)
+00012920     12     1 cMemoryGetImage (thunk)
+0001292c     12     7 cUiButtonFlush (thunk)
+00012938     12     1 dLcdScroll (thunk)
+00012944     12     1 cUiGetPress (thunk)
+00012950     12     2 cUiFlush (thunk)
+0001295c     12     2 ProgramEnd (thunk)
+00012968     12     1 dLcdDrawCircle (thunk)
+00012974     12    10 cMemoryGetItem (thunk)
+00012980     12     1 cUiTextboxAppendLine (thunk)
+0001298c     12     4 cUiGetVert (thunk)
+00012998     12     4 dLcdPlotLines (thunk)
+000129a4     12     1 dLcdGetIconBits (thunk)
+000129b0     12     4 GetObjectIp (thunk)
+000129bc     12     2 CheckSdcard (thunk)
+000129c8     12     1 cComGetBtStatus (thunk)
+000129d4     12     3 read (thunk)
+000129e0     12     3 write (thunk)
+000129ec     12     1 cComGetBrickName (thunk)
+000129f8     12     1 cMemoryGetItemIcon (thunk)
+00012a04     12    16 cUiUpdateLcd (thunk)
+00012a10     12     1 CurrentObjectIp (thunk)
+00012a1c     12    16 dLcdDrawPicture (thunk)
+00012a28     12     1 tcgetattr (thunk)
+00012a34     12     1 dLcdExec (thunk)
+00012a40     12     1 ValidateChar (thunk)
+00012a4c     12     1 socket (thunk)
+00012a58     12     5 cUiTestShortPress (thunk)
+00012a64     12     1 cMemoryGetItemText (thunk)
+00012a70     12     9 cMemoryGetItemName (thunk)
+00012a7c     12     1 cUiGraphDraw (thunk)
+00012a88     12     5 ioctl (thunk)
+00012a94     12     1 cUiTextbox (thunk)
+00012aa0     12    15 strlen (thunk)
+00012aac     12     1 sscanf (thunk)
+00012ab8     12     4 cUiRunScreen (thunk)
+00012ac4     12     1 cComGetWifiStatus (thunk)
+00012ad0     12     1 dLcdInit (thunk)
+00012adc     12     1 cUiUpdateButtons (thunk)
+00012ae8     12     2 cUiTestLongPress (thunk)
+00012af4     12    12 memcpy (thunk)
+00012b00     12     1 cUiTextboxGetLines (thunk)
+00012b0c     12     2 CheckUsbstick (thunk)
+00012b18     12     9 VmMemoryResize (thunk)
+00012b24     12     8 dLcdCheckPixel (thunk)
+00012b30     12     3 cUiAlive (thunk)
+00012b3c     12     1 atol (thunk)
+00012b48     12     1 raise (thunk)
+00012b54     12     1 GetTime (thunk)
+00012b60     12     5 dLcdDrawDotLine (thunk)
+00012b6c     12     1 dTerminalExit (thunk)
+00012b78     12     1 strstr (thunk)
+00012b84     12     5 cUiGetHorz (thunk)
+00012b90     12     5 close (thunk)
+00012b9c     12     1 cUiGraphSetup (thunk)
+00012ba8     12     1 cUiGetLongPress (thunk)
+00012bb4     12     1 cComGetUsbStatus (thunk)
+00012bc0     12     1 cUiCheckAlive (thunk)
+00012bcc     12    10 cMemoryCloseFolder (thunk)
+00012bd8     12    12 cUiWriteString (thunk)
+00012be4     12     2 dLcdAutoUpdate (thunk)
+00012bf0     12     8 dLcdGetFontWidth (thunk)
+00012bfc     12     2 cUiSetPress (thunk)
+00012c08     12     1 cUiUpdateInput (thunk)
+00012c14     12     1 cUiCheckVoltage (thunk)
+00012c20     12     2 cMemoryGetCacheName (thunk)
+00012c2c     12     1 cComGetEvent (thunk)
+00012c38     12     5 dLcdGetIconHeight (thunk)
+00012c44     12     7 cUiButtonRemap (thunk)
+00012c50     12     1 memmove (thunk)
+00012c5c     12     1 dTerminalWrite (thunk)
+00012c68     12     1 cMemoryGetUsage (thunk)
+00012c74     12     1 dLcdRead (thunk)
+00012c80     12    16 dLcdDrawText (thunk)
+00012c8c     12     2 strftime (thunk)
+00012c98     12     1 cUiDownloadSuccesSound (thunk)
+00012ca4     12     2 dLcdPlotPoints (thunk)
+00012cb0     12     2 tcsetattr (thunk)
+00012cbc     12     1 ProgramStatusChange (thunk)
+00012cc8     12     5 CallingObjectId (thunk)
+00012cd4     12     1 cUiUpdateCnt (thunk)
+00012ce0     12    38 dLcdDrawLine (thunk)
+00012cec     12     1 dLcdGetNoOfIcons (thunk)
+00012cf8     12     1 cUiTestpin (thunk)
+00012d04     12     2 GetSleepMinutes (thunk)
+00012d10     12     1 cMemoryCloseFile (thunk)
+00012d1c     12     2 munmap (thunk)
+00012d28     12     1 cUiBrowser (thunk)
+00012d34     12   244 PrimParPointer (thunk)
+00012d40     12     2 dLcdRect (thunk)
+00012d4c     12    37 snprintf (thunk)
+00012d58     12     1 dLcdReadPixel (thunk)
+00012d64     12     9 dLcdGetIconWidth (thunk)
+00012d70     12     1 cUiTextboxFindLine (thunk)
+00012d7c     12     3 cUiButtonClr (thunk)
+00012d88     12     1 cUiGetBumbed (thunk)
+00012d94     12     1 ExecuteByteCode (thunk)
+00012da0     12     6 strcmp (thunk)
+00012dac     12     3 dLcdInversePixel (thunk)
+00012db8     12    10 cUiAlignX (thunk)
+00012dc4     12     3 cUiDrawBar (thunk)
+00012dd0     12     1 __cxa_finalize (thunk)
+00012ddc     12    44 dLcdDrawIcon (thunk)
+00012de8     12    97 __gnu_mcount_nc (thunk)
+00012df4     12     1 dTerminalInit (thunk)
+00012e00     12     1 dTerminalRead (thunk)
+00012e0c     12    12 dLcdInverseRect (thunk)
+00012e18     40     4 call_gmon_start
+00012e3c     68     2 __do_global_dtors_aux
+00012e90     56     2 frame_dummy
+00012ed8   3332     3 new_bat_temp
+00013c94     64     3 cUiDownloadSuccesSound
+00013cdc    164     3 cUiButtonClr
+00013d8c    164     3 cUiButtonFlush
+00013e3c    328     3 cUiSetLed
+00013f98     56     3 cUiAlive
+00013fdc   3036     1 cUiInit
+00014d14    168     1 cUiOpen
+00014dd0    216     1 cUiClose
+00014ec8    316     1 cUiExit
+00015024   2116     3 cUiUpdateButtons
+00015888    620     3 cUiUpdateInput
+00015b0c     96     1 cUiEscape
+00015b78    132     3 cUiTestpin
+00015c08    144     3 AtoN
+00015c98    180     3 cUiFlushBuffer
+00015d5c    244     3 cUiWriteString
+00015e60    136     3 cUiButtonRemap
+00015ef0    528     3 cUiSetPress
+0001610c    280     3 cUiGetPress
+00016230    396     3 cUiTestShortPress
+000163c8    660     3 cUiGetShortPress
+0001666c    624     3 cUiGetBumbed
+000168e8    396     3 cUiTestLongPress
+00016a80    660     3 cUiGetLongPress
+00016d24    116     3 cUiTestHorz
+00016d98    116     3 cUiGetHorz
+00016e0c    116     3 cUiGetVert
+00016e80     72     3 cUiWaitForPress
+00016ec8    100     3 cUiAlignX
+00016f30    992     3 cUiUpdateCnt
+0001733c   1144     3 cUiUpdatePower
+0001780c   2060     3 cUiUpdateTopline
+00018060     76     3 cUiUpdateLcd
+000180b8   1688     3 cUiRunScreen
+00018790    648     3 cUiCheckVoltage
+00018a48    472     3 cUiCheckTemp
+00018c54    192     3 cUiCheckMemory
+00018d20    324     3 cUiCheckAlive
+00018e78   3676     1 cUiUpdate
+00019d1c   4204     3 cUiNotification
+0001adb4   2524     3 cUiQuestion
+0001b7a4   2280     3 cUiIconQuestion
+0001c0a4   4472     3 cUiKeyboard
+0001d23c   2684     3 cUiDrawBar
+0001dcc0  15108     3 cUiBrowser
+00021810    480     3 cUiTextboxGetLines
+000219f8    456     3 cUiTextboxAppendLine
+00021bc8    672     3 cUiTextboxFindLine
+00021e70    680     3 cUiTextboxReadLine
+00022124   3076     3 cUiTextbox
+00022d3c    804     3 cUiGraphSetup
+000230a4   1308     3 cUiGraphSample
+000235e0   4684     3 cUiGraphDraw
+00024860  11520     1 cUiDraw
+000275b4     24     3 cUiFlush
+000275cc   4936     1 cUiRead
+000289c0   2328     1 cUiWrite
+00029330   1208     1 cUiButton
+00029804     52     1 cUiKeepAlive
+00029838   1096     3 dLcdExec
+00029c98    200     3 dLcdAutoUpdate
+00029d74     92     3 dLcdUpdate
+00029ddc    528     3 dLcdInit
+0002a018     36     3 dLcdRead
+0002a03c    104     1 dLcdExit
+0002a0b0    196     3 dLcdScroll
+0002a174    544     3 dLcdDrawPixel
+0002a394    304     3 dLcdInversePixel
+0002a4c4    260     3 dLcdReadPixel
+0002a5c8    424     3 dLcdDrawLine
+0002a770    728     3 dLcdDrawDotLine
+0002aa48    724     3 dLcdPlotPoints
+0002ad1c    372     3 dLcdDrawCircle
+0002ae90     96     3 dLcdGetFontWidth
+0002aef8     96     3 dLcdGetFontHeight
+0002af60   2448     3 dLcdDrawChar
+0002b8fc    292     3 dLcdDrawText
+0002ba28     96     3 dLcdGetIconBits
+0002ba90    104     3 dLcdGetIconWidth
+0002bb00     96     3 dLcdGetIconHeight
+0002bb68    164     3 dLcdGetNoOfIcons
+0002bc14    652     3 dLcdDrawPicture
+0002bea0    300     3 dLcdDrawIcon
+0002bfcc    124     1 dLcdGetBitmapSize
+0002c048   1688     3 dLcdDrawBitmap
+0002c6e4    484     3 dLcdRect
+0002c8c8    208     3 dLcdFillRect
+0002c998    192     3 dLcdInverseRect
+0002ca58    692     3 dLcdPlotLines
+0002cd0c    372     3 dLcdDrawFilledCircle
+0002ce80    180     3 dLcdCheckPixel
+0002cf34    768     1 dLcdFlodfill
+0002d234    496     3 dTerminalInit
+0002d434    128     3 dTerminalRead
+0002d4bc    148     3 dTerminalWrite
+0002d558    128     3 dTerminalExit
+0002d5e4     24    16 __aeabi_idiv
+0002d5ec    520     1 .divsi3_nodiv0
+0002d804     32     1 __aeabi_idivmod
+0002d824      8     0 __aeabi_drsub
+0002d82c      4     0 __aeabi_dsub
+0002d830    684    13 __aeabi_dadd
+0002dadc     36     0 __floatunsidf
+0002db00     40     0 __aeabi_i2d
+0002db28     64    28 __extendsfdf2
+0002db68     20     0 __aeabi_ul2d
+0002db7c     96     0 __aeabi_l2d
+0002dbdc    404    10 __aeabi_dmul
+0002ddbc    216     1 FUN_0002ddbc
+0002de48    396     5 __aeabi_ddiv
+0002dfdc    112     1 FUN_0002dfdc
+0002e04c     56     5 __unorddf2
+0002e084     92     2 __aeabi_d2iz
+0002e0e0    160     7 __truncdfsf2
+0002e180      8     0 __aeabi_frsub
+0002e188      4    15 __aeabi_fsub
+0002e18c    400    17 __addsf3
+0002e31c      8     0 __floatunsisf
+0002e324     32    11 __aeabi_i2f
+0002e344     16     0 __floatundisf
+0002e354    124     0 __floatdisf
+0002e3d0    408    45 __mulsf3
+0002e568    352    25 __divsf3
+0002e6c8      8     0 __gtsf2
+0002e6d0      8     0 __ltsf2
+0002e6d8    100     1 __nesf2
+0002e73c     16     2 __aeabi_cfrcmple
+0002e74c     20     4 __aeabi_cfcmpeq
+0002e760     20     0 __aeabi_fcmpeq
+0002e774     20     4 __aeabi_fcmplt
+0002e788     20     1 __aeabi_fcmple
+0002e79c     20     4 __aeabi_fcmpge
+0002e7b0     20     5 __aeabi_fcmpgt
+0002e7c4     92     3 __aeabi_f2iz
+0002e820     16     1 __aeabi_ldiv0
+0002e830      8     3 _fini
+00044000      1     2 CurrentProgramId (thunk)
+00044004      1     2 open (thunk)
+00044008      1     2 cMemoryGetFolderItems (thunk)
+0004400c      1     2 mmap (thunk)
+00044010      1     2 cMemoryGetCacheFiles (thunk)
+00044014      1     2 memcmp (thunk)
+00044018      1     0 __aeabi_unwind_cpp_pr0 (thunk)
+0004401c      1     2 cMemoryOpenFolder (thunk)
+00044020      1     2 inet_ntoa (thunk)
+00044024      1     3 __gmon_start__ (thunk)
+00044028      1     2 _Jv_RegisterClasses (thunk)
+0004402c      1     2 SetDispatchStatus (thunk)
+00044030      1     2 SetObjectIp (thunk)
+00044034      1     2 strptime (thunk)
+00044038      1     2 strncpy (thunk)
+0004403c      1     2 SetTerminalEnable (thunk)
+00044040      1     2 GetTerminalEnable (thunk)
+00044044      1     2 LogErrorNumber (thunk)
+00044048      1     2 memset (thunk)
+0004404c      1     2 uname (thunk)
+00044050      1     2 cMemoryGetImage (thunk)
+00044054      1     2 ProgramEnd (thunk)
+00044058      1     2 cMemoryGetItem (thunk)
+0004405c      1     2 GetObjectIp (thunk)
+00044060      1     2 CheckSdcard (thunk)
+00044064      1     2 cComGetBtStatus (thunk)
+00044068      1     2 read (thunk)
+0004406c      1     2 write (thunk)
+00044070      1     2 cComGetBrickName (thunk)
+00044074      1     2 cMemoryGetItemIcon (thunk)
+00044078      1     2 CurrentObjectIp (thunk)
+0004407c      1     2 tcgetattr (thunk)
+00044080      1     2 ValidateChar (thunk)
+00044084      1     2 socket (thunk)
+00044088      1     2 cMemoryGetItemText (thunk)
+0004408c      1     2 cMemoryGetItemName (thunk)
+00044090      1     2 ioctl (thunk)
+00044094      1     2 strlen (thunk)
+00044098      1     2 sscanf (thunk)
+0004409c      1     2 cComGetWifiStatus (thunk)
+000440a0      1     2 memcpy (thunk)
+000440a4      1     2 CheckUsbstick (thunk)
+000440a8      1     2 VmMemoryResize (thunk)
+000440ac      1     2 atol (thunk)
+000440b0      1     2 raise (thunk)
+000440b4      1     2 GetTime (thunk)
+000440b8      1     2 strstr (thunk)
+000440bc      1     2 close (thunk)
+000440c0      1     2 cComGetUsbStatus (thunk)
+000440c4      1     2 cMemoryCloseFolder (thunk)
+000440c8      1     2 cMemoryGetCacheName (thunk)
+000440cc      1     2 cComGetEvent (thunk)
+000440d0      1     2 memmove (thunk)
+000440d4      1     2 cMemoryGetUsage (thunk)
+000440d8      1     2 strftime (thunk)
+000440dc      1     2 tcsetattr (thunk)
+000440e0      1     2 ProgramStatusChange (thunk)
+000440e4      1     2 CallingObjectId (thunk)
+000440e8      1     2 GetSleepMinutes (thunk)
+000440ec      1     2 cMemoryCloseFile (thunk)
+000440f4      1     2 munmap (thunk)
+000440f8      1     2 PrimParPointer (thunk)
+000440fc      1     2 snprintf (thunk)
+00044100      1     0 __aeabi_unwind_cpp_pr1 (thunk)
+00044104      1     2 ExecuteByteCode (thunk)
+00044108      1     2 strcmp (thunk)
+0004410c      1     4 __cxa_finalize (thunk)
+00044110      1     2 __gnu_mcount_nc (thunk)

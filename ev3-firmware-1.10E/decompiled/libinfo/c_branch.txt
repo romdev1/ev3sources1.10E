@@ -1,0 +1,42 @@
+======================================================================
+MODULE: c_branch.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   cBranchJr                       32 bytes   -> AdjustObjectIp, PrimParPointer
+   cBranchJrFalse                  60 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrTrue                   60 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrNan                   112 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_dcmpun, __aeabi_f2d
+   cBranchJrLt8                    96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLt16                   96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLt32                   88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLtF                   100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmpgt
+   cBranchJrGt8                    96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGt16                   96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGt32                   88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGtF                   100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmplt
+   cBranchJrEq8                    96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrEq16                   96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrEq32                   88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrEqF                   100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmpeq
+   cBranchJrNEq8                   96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrNEq16                  96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrNEq32                  88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrNEqF                  100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmpeq
+   cBranchJrLtEq8                  96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLtEq16                 96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLtEq32                 88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrLtEqF                 100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmpge
+   cBranchJrGtEq8                  96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGtEq16                 96 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGtEq32                 88 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer
+   cBranchJrGtEqF                 100 bytes   -> AdjustObjectIp, PrimParAdvance, PrimParPointer, __aeabi_fcmple
+
+-- globals --
+
+-- .data as C --
+
+-- .rodata objects as hex --

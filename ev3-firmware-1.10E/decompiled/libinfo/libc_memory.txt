@@ -1,0 +1,121 @@
+======================================================================
+MODULE: libc_memory.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   cMemoryGetUsage                428 bytes
+   cMemoryRealloc                 100 bytes
+   cMemoryFree                     56 bytes
+   cMemoryAlloc                   708 bytes
+   cMemoryReallocate              464 bytes
+   cMemoryGetPointer              340 bytes
+   cMemoryArraryPointer           116 bytes
+   cMemoryFreeHandle              764 bytes
+   cMemoryFreePool                240 bytes
+   cMemoryFreeProgram             180 bytes
+   cMemoryFreeAll                  68 bytes
+   cMemoryInit                    648 bytes
+   cMemoryOpen                     92 bytes
+   cMemoryClose                    64 bytes
+   cMemoryExit                    260 bytes
+   cMemoryResize                  212 bytes
+   FindName                       584 bytes
+   cMemoryCheckFilename           324 bytes
+   ConstructFilename              332 bytes
+   FindDot                        124 bytes
+   cMemoryDeleteCacheFile         376 bytes
+   cMemorySort                    284 bytes
+   cMemoryFindSubFolders          344 bytes
+   cMemoryFindType                408 bytes
+   cMemoryGetSubFolderName        804 bytes
+   cMemoryDeleteSubFolders        284 bytes
+   cMemoryFindSize                380 bytes
+   cMemoryGetCacheName            656 bytes
+   cMemoryGetCacheFiles           184 bytes
+   cMemoryFindFiles               336 bytes
+   cMemoryGetResourcePath         132 bytes
+   cMemoryGetIcon                 416 bytes
+   cMemoryFilename                284 bytes
+   cMemoryGetFileHandle           476 bytes
+   cMemoryCheckOpenWrite          144 bytes
+   cMemoryOpenFile                504 bytes
+   cMemoryWriteFile               492 bytes
+   cMemoryReadFile                676 bytes
+   cMemoryCloseFile               100 bytes
+   cMemoryFindLogName             496 bytes
+   cMemoryGetImage                192 bytes
+   cMemoryGetMediaName            344 bytes
+   cMemorySortEntry              1288 bytes
+   cMemorySortList                 80 bytes
+   cMemoryOpenFolder              464 bytes
+   cMemoryGetFolderItems          536 bytes
+   cMemoryGetItemName             540 bytes
+   cMemoryGetItemIcon             500 bytes
+   cMemoryGetItemText             648 bytes
+   cMemorySetItemText             444 bytes
+   cMemoryGetItem                 400 bytes
+   cMemoryCloseFolder             156 bytes
+   cMemoryFile                   8664 bytes
+   cMemoryArray                  4220 bytes
+   cMemoryArrayWrite              672 bytes
+   cMemoryArrayRead               440 bytes
+   cMemoryArrayAppend             532 bytes
+   cMemoryUsage                    84 bytes
+   cMemoryFileName               2040 bytes
+   __divsi3                       544 bytes
+   __aeabi_idiv                     0 bytes
+   __aeabi_idivmod                 32 bytes
+   __aeabi_drsub                    0 bytes
+   __subdf3                       688 bytes
+   __aeabi_dsub                   688 bytes
+   __adddf3                       684 bytes
+   __aeabi_dadd                   684 bytes
+   __aeabi_ui2d                    36 bytes
+   __floatunsidf                   36 bytes
+   __floatsidf                     40 bytes
+   __aeabi_i2d                     40 bytes
+   __aeabi_f2d                     64 bytes
+   __extendsfdf2                   64 bytes
+   __floatundidf                  116 bytes
+   __aeabi_ul2d                   116 bytes
+   __floatdidf                     96 bytes
+   __aeabi_l2d                     96 bytes
+   __aeabi_frsub                  412 bytes
+   __subsf3                       404 bytes
+   __aeabi_fsub                   404 bytes
+   __aeabi_fadd                   400 bytes
+   __addsf3                       400 bytes
+   __aeabi_ui2f                    40 bytes
+   __floatunsisf                   40 bytes
+   __floatsisf                     32 bytes
+   __aeabi_i2f                     32 bytes
+   __aeabi_ul2f                   140 bytes
+   __floatundisf                  140 bytes
+   __aeabi_l2f                    124 bytes
+   __floatdisf                    124 bytes
+   __aeabi_idiv0                   16 bytes
+   __aeabi_ldiv0                   16 bytes
+   __stat                          16 bytes
+   stat                            16 bytes
+   _fini                            0 bytes
+
+-- globals --
+   __FRAME_END__                .eh_frame      +0xba94  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0x14000  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0x14004  0 bytes
+   __JCR_LIST__                 .jcr           +0x14008  0 bytes
+   __JCR_END__                  .jcr           +0x14008  0 bytes
+   __dso_handle                 .data          +0x1426c  0 bytes
+   Delimiter                    .data          +0x14270  24 bytes
+   NoOfFavourites               .data          +0x14288  4 bytes
+   FavouriteExts                .data          +0x1428c  33 bytes
+   pFavourites                  .data          +0x142b0  128 bytes
+   completed.5904               .bss           +0x14330  1 bytes
+   MemoryInstance               .bss           +0x14334  31748 bytes

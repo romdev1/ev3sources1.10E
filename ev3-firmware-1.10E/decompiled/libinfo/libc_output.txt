@@ -1,0 +1,65 @@
+======================================================================
+MODULE: libc_output.so
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   _init                            0 bytes
+   call_gmon_start                  0 bytes
+   __do_global_dtors_aux            0 bytes
+   frame_dummy                      0 bytes
+   OutputReset                    208 bytes
+   cOutputInit                    404 bytes
+   cOutputOpen                    144 bytes
+   cOutputClose                    28 bytes
+   cOutputExit                    200 bytes
+   cOutputSetTypes                144 bytes
+   cOutputPackParam               556 bytes
+   ResetDelayCounter               84 bytes
+   cMotorGetBusyFlags             264 bytes
+   cMotorSetBusyFlags             116 bytes
+   cOutputPrgStop                 132 bytes
+   cOutputSetType                 636 bytes
+   cOutputReset                   552 bytes
+   cOutputStop                    632 bytes
+   cOutputSpeed                   632 bytes
+   cOutputPower                   636 bytes
+   cOutputStart                   664 bytes
+   cOutputPolarity                632 bytes
+   cOutputStepPower              1060 bytes
+   cOutputTimePower              1060 bytes
+   cOutputStepSpeed              1060 bytes
+   cOutputTimeSpeed              1060 bytes
+   cOutputStepSync               1100 bytes
+   cOutputTimeSync               1100 bytes
+   cOutputRead                    256 bytes
+   cOutputReady                   624 bytes
+   cOutputTest                    308 bytes
+   cOutputClrCount                672 bytes
+   cOutputGetCount                172 bytes
+   _fini                            0 bytes
+
+-- globals --
+   __FRAME_END__                .eh_frame      +0x4df0  0 bytes
+   __frame_dummy_init_array_entry .init_array    +0xd000  0 bytes
+   __do_global_dtors_aux_fini_array_entry .fini_array    +0xd004  0 bytes
+   __JCR_LIST__                 .jcr           +0xd008  0 bytes
+   __JCR_END__                  .jcr           +0xd008  0 bytes
+   __dso_handle                 .data          +0xd174  0 bytes
+   completed.5904               .bss           +0xd178  1 bytes
+   DELAY_COUNTER                .bss           +0xd17c  4 bytes
+   BusyOnes                     .bss           +0xd180  1 bytes
+   DaisyBuf                     .bss           +0xd181  64 bytes
+   DAISY_PUSH_CONNECTION_STATES .bss           +0xd1c4  4 bytes
+   REPLY_INDEXES                .bss           +0xd1c8  4 bytes
+   OutputInstance               .bss           +0xd1cc  72 bytes
+   INFO_INDEXES                 .bss           +0xd214  4 bytes
+   DAISY_READ_ERROR_CODES       .bss           +0xd218  4 bytes
+   INFO_STATES                  .bss           +0xd21c  4 bytes
+   PAYLOAD_POSITIONS            .bss           +0xd220  4 bytes
+   DAISY_WR_ERROR_CODES         .bss           +0xd224  4 bytes
+   DAISY_READ_STATES            .bss           +0xd228  4 bytes
+   DAISY_DOWN_CONNECTION_STATES .bss           +0xd22c  4 bytes
+   DAISY_WRITE_STATES           .bss           +0xd230  4 bytes

@@ -1,0 +1,18 @@
+# Собранные образы — артефакты, пересобираются из firmware + rootfs
+ev3-firmware-1.10E/firmware/ev3-custom.bin
+
+# Распакованная ФС: восстанавливается из образа
+#   python tools/cramfs.py firmware/ev3-image-1.10e.bin 0x250000 rootfs
+#   python tools/apply_mods.py
+ev3-firmware-1.10E/rootfs/
+
+# Проект Ghidra — бинарное состояние анализа, не переносится
+ev3.rep/
+ev3.gpr
+*.lock
+*.lock~
+
+# Мусор
+__pycache__/
+*.pyc
+*.tmp

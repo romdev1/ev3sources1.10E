@@ -1,0 +1,45 @@
+======================================================================
+MODULE: c_math.o
+======================================================================
+
+-- modinfo --
+   (none)
+
+-- functions --
+   cMathAdd8                       88 bytes   -> PrimParPointer
+   cMathAdd16                      96 bytes   -> PrimParPointer
+   cMathAdd32                      80 bytes   -> PrimParPointer
+   cMathAddF                       92 bytes   -> PrimParPointer, __aeabi_fadd
+   cMathSub8                       88 bytes   -> PrimParPointer
+   cMathSub16                      96 bytes   -> PrimParPointer
+   cMathSub32                      80 bytes   -> PrimParPointer
+   cMathSubF                       92 bytes   -> PrimParPointer, __aeabi_fsub
+   cMathMul8                       84 bytes   -> PrimParPointer
+   cMathMul16                      84 bytes   -> PrimParPointer
+   cMathMul32                      80 bytes   -> PrimParPointer
+   cMathMulF                       92 bytes   -> PrimParPointer, __aeabi_fmul
+   cMathDiv8                      156 bytes   -> PrimParPointer, __aeabi_idiv
+   cMathDiv16                     160 bytes   -> PrimParPointer, __aeabi_idiv
+   cMathDiv32                     156 bytes   -> PrimParPointer, __aeabi_idiv
+   cMathDivF                      100 bytes   -> PrimParPointer, __aeabi_fdiv
+   cMathOr8                        84 bytes   -> PrimParPointer
+   cMathOr16                       84 bytes   -> PrimParPointer
+   cMathOr32                       80 bytes   -> PrimParPointer
+   cMathAnd8                       84 bytes   -> PrimParPointer
+   cMathAnd16                      84 bytes   -> PrimParPointer
+   cMathAnd32                      80 bytes   -> PrimParPointer
+   cMathXor8                       84 bytes   -> PrimParPointer
+   cMathXor16                      84 bytes   -> PrimParPointer
+   cMathXor32                      80 bytes   -> PrimParPointer
+   cMathRl8                        88 bytes   -> PrimParPointer
+   cMathRl16                       88 bytes   -> PrimParPointer
+   cMathRl32                       80 bytes   -> PrimParPointer
+   cMath                         2604 bytes   -> PrimParPointer, __aeabi_d2f, __aeabi_dmul, __aeabi_f2d, __aeabi_fadd, __aeabi_fcmplt, __aeabi_fsub, __aeabi_idivmod, acosf, asinf, atanf, ceil, cosf, expf, floor, fmod, log, log10, powf, sinf, snprintf, sqrt, sscanf, strchr, tanf
+
+-- globals --
+
+-- .data as C --
+
+-- .rodata objects as hex --
+
+-- strings --

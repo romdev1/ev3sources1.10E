@@ -1,0 +1,13 @@
+# addr      size  refs  name
+00010000    112     7 cTimerGetmS
+00010074    124     2 cTimerGetuS
+000100f4     68     1 cTimerWait
+00010138    112     1 cTimerReady
+000101a8     96     1 cTimerRead
+0001020c     36     1 cTimerReaduS
+00011000      1     2 gettimeofday (thunk)
+0001100c      1     5 PrimParPointer (thunk)
+00011010      1     1 GetObjectIp (thunk)
+00011014      1     1 SetObjectIp (thunk)
+00011018      1     1 SetDispatchStatus (thunk)
+0001101c      1     1 CurrentProgramId (thunk)
