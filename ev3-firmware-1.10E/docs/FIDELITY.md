@@ -465,7 +465,7 @@
 | lms2012 | `Tst` | 1952 | 5584 | 89% | ок |
 | lms2012 | `Monitor` | 1616 | 4121 | 108% | ок |
 | lms2012 | `PrimParPointer` | 1596 | 3773 | 112% | ок |
-| lms2012 | `mSchedCtrl` | 1376 | 3193 | 109% | ок |
+| lms2012 | `mSchedCtrl` | 1376 | 3193 | 110% | ок |
 | lms2012 | `ProgramInfo` | 1340 | 2644 | 75% | ок |
 | lms2012 | `CopyLocalsToPars` | 948 | 2700 | 57% | сокращено |
 | lms2012 | `CopyParsToLocals` | 900 | 2515 | 59% | сокращено |
@@ -473,7 +473,7 @@
 | lms2012 | `CheckSdcard` | 780 | 1929 | 81% | ок |
 | lms2012 | `Probe` | 740 | 1944 | 87% | ок |
 | lms2012 | `ProgramEnd` | 696 | 1190 | 71% | ок |
-| lms2012 | `ExecuteByteCode` | 692 | 1734 | 100% | ок |
+| lms2012 | `ExecuteByteCode` | 692 | 1734 | 125% | ок |
 | lms2012 | `MemoryRead` | 628 | 1387 | 80% | ок |
 | lms2012 | `MemoryWrite` | 608 | 1320 | 81% | ок |
 | lms2012 | `Info` | 592 | 1809 | 72% | ок |

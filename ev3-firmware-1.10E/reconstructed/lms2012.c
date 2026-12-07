@@ -228,9 +228,24 @@ typedef struct
 #define   PROG_VARS(i)   PROG_LABEL(i)
 
 
-/*  Two flags live next to the instance, not inside it.               */
-unsigned char  UiNeedsUpdate;                /* [sym: DAT_00023b8a]  */
-unsigned char  DebugFlags;                   /* [sym: DAT_00023b53]  */
+/*  UI state that the VM touches.  These are fields of UiInstance, which
+ *  lives in libc_ui; the VM only reads the back-button state and sets a
+ *  warning bit, but both are on the hot path of the scheduler.
+ *
+ *  Offsets are the ones libc_ui exports (see c_ui.h of the official
+ *  source); the VM accesses them through the same struct.
+ */
+extern unsigned char  UiInstance[];
+#define   UI_BUTTON_STATE      0x7410   /*  ButtonState[BUTTONS]       */
+#define   UI_BUTTON_BACK       0x7411   /*  ButtonState[IDX_BACK]      */
+#define   UI_WARNING           0x7483   /*  Warning flags byte         */
+#define   UI_UPDATE            0x7486   /*  UiUpdate flag              */
+
+#define   BUTTON_LONGPRESS     0x08
+#define   WARNING_DSPSTAT      0x10
+
+/*  Back-button index inside ButtonState[].  */
+#define   IDX_BACK_BUTTON      1
 
 
 /* ------------------------------------------------------------------ */
@@ -400,7 +415,7 @@ void SetInstructions(unsigned int Count)
 /*  Ask the UI to refresh.  */
 void SetUiUpdate(void)
 {
-  UiNeedsUpdate = 1;
+  UiInstance[UI_UPDATE] = 1;
 }
 
 
@@ -1668,15 +1683,20 @@ int ExecuteByteCode(int Ip, int Data, int Local)
   *(int *)VM(OFF_SAVE_DISP)   = *(int *)VM(OFF_DISPATCH);
   *(int *)VM(OFF_SAVE_BUDGET) = *(int *)VM(OFF_BUDGET);
 
-  DebugFlags &= ~0x08;
+  UiInstance[UI_BUTTON_BACK] &= ~BUTTON_LONGPRESS;
 
   *(int *)VM(OFF_GLOBAL_DATA) = Data;
   *(int *)VM(OFF_IP)          = Ip;
   *(int *)VM(OFF_LOCAL_DATA)  = Local;
 
-  Result = *(int *)VM(OFF_DISPATCH);
+  /*  The initial budget is 1: the outer loop only starts because of it,
+   *  then sets the real budget itself.  Without this the very first pass
+   *  would be skipped.
+   */
+  *(int *)VM(OFF_BUDGET) = 1;
 
-  while ((*(char *)VM(OFF_IP) != '\n') && ((DebugFlags & 0x08) == 0))
+  while ((*(char *)VM(OFF_IP) != '\n') &&
+         ((UiInstance[UI_BUTTON_BACK] & BUTTON_LONGPRESS) == 0))
   {
     *(int *)VM(OFF_DISPATCH) = 0x100;
     *(int *)VM(OFF_BUDGET)   = 200;
@@ -1716,7 +1736,12 @@ int ExecuteByteCode(int Ip, int Data, int Local)
     }
   }
 
-  DebugFlags &= ~0x08;
+  /*  The status is read after the loop, not before: it is the value the
+   *  last opcode left behind, which is what the caller acts on.
+   */
+  Result = *(int *)VM(OFF_DISPATCH);
+
+  UiInstance[UI_BUTTON_BACK] &= ~BUTTON_LONGPRESS;
 
   *(int *)VM(OFF_BUDGET)     = *(int *)VM(OFF_SAVE_BUDGET);
   *(int *)VM(OFF_DISPATCH)   = *(int *)VM(OFF_SAVE_DISP);
@@ -2548,7 +2573,7 @@ int mSchedCtrl(char *Restart)
     {
       if (CurrentProgramId() != 2)
       {
-        DebugFlags |= 0x10;
+        UiInstance[UI_WARNING] |= WARNING_DSPSTAT;
       }
 
       snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
