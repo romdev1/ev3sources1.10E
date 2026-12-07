@@ -71,6 +71,8 @@
 #include  <unistd.h>
 #include  <fcntl.h>
 #include  <sys/ioctl.h>
+#include  <sys/statvfs.h>
+#include  <sys/time.h>
 
 #include  "lms2012.h"
 
@@ -239,6 +241,21 @@ int   cOutputOpen(void);
 int   cInputOpen(void);
 int   cComOpen(void);
 int   cSoundOpen(void);
+int   cOutputInit(void);
+int   cInputInit(void);
+int   cUiInit(void);
+int   cMemoryInit(void);
+int   cComInit(void);
+int   cSoundInit(void);
+void  cValidateInit(void);
+void  Error(void);
+int   CheckSdcard(unsigned char *Changed, unsigned int *Total,
+                  unsigned int *Free, char Force);
+int   cMemoryGetMediaName(char *Media);
+void  openlog(const char *Ident, int Option, int Facility);
+void  syslog(int Priority, const char *Format, ...);
+struct timeval;
+int   settimeofday(const struct timeval *Tv, const void *Tz);
 int   ProgramReset(unsigned short Program, void *Image, int Length,
                    unsigned char Mode);
 void  ProgramEnd(unsigned short Program);
@@ -269,8 +286,13 @@ void  PortCnvOutput(void);
 void  PortCnvInput(void);
 void  Random(void);
 void  NoteToFreq(void);
+void  Strings(void);
 int   CheckUsbstick(unsigned char *Present, unsigned int *A, unsigned int *B);
 int   TstOpen(unsigned short Timeout);
+void  Tst(void);
+void  I2cStart(void);
+unsigned char I2cGetBootStatus(void);
+void  I2cStop(void);
 int   mSchedInit(int ArgC, char **ArgV);
 int   mSchedCtrl(char *Restart);
 int   mSchedExit(void);
@@ -2182,6 +2204,229 @@ void BreakPoint(void)
 /*  Scheduler                                                          */
 /* ------------------------------------------------------------------ */
 
+/*  The built-in brick program.  It is a normal .rbf image ("LEGO"
+ *  header, one object) that the UI runs in slot 4; mSchedInit patches
+ *  its local data size before starting it.
+ */
+static unsigned char  UiImage[40] =
+{
+  0x4C, 0x45, 0x47, 0x4F, 0x00, 0x00, 0x00, 0x00,
+  0x6E, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+  0x01, 0x00, 0x00, 0x00, 0xC0, 0x08, 0x00, 0x60,
+  0x44, 0x40, 0x03, 0x00, 0x00, 0x40, 0x00, 0x0A
+};
+
+/*  First start of the machine.
+ *
+ *  It puts the clock at zero (the brick has no battery-backed RTC, so
+ *  time only counts from power-on), fills every empty dispatch slot
+ *  with Error(), creates ../sys/settings, seeds the three text settings
+ *  that the UI reads, starts every subsystem, then loads the built-in
+ *  brick program into slot 4.
+ *
+ *  The settings files hold "<value><TAB>" and are read back with
+ *  cMemoryGetItemText(), which stops at the tab.
+ */
+int mSchedInit(int ArgC, char **ArgV)
+{
+  struct timeval  Zero;
+  int             Result = 0;
+  int             File;
+  char            Buffer[5];
+  char            Command[120];
+  char            Have;
+  int             i;
+  unsigned short  Program;
+  float           Value;
+
+  VMInstance[0x26E4] = 0;
+  VMInstance[0x26E5] = 0;
+
+  Zero.tv_sec  = 0;
+  Zero.tv_usec = 0;
+
+  settimeofday(&Zero, NULL);
+
+  /*  Every opcode without a handler stops the program with an error.  */
+  for (i = 0; i < 256; i++)
+  {
+    if (PrimDispatchTabel[i] == NULL)
+    {
+      PrimDispatchTabel[i] = Error;
+    }
+  }
+
+  if (mkdir("../sys/settings", 0777) == 0)
+  {
+    chmod("../sys/settings", 0777);
+  }
+
+  CheckUsbstick((unsigned char *)&Have, (unsigned int *)&i, (unsigned int *)&i);
+  CheckSdcard((unsigned char *)&Have, (unsigned int *)&i, (unsigned int *)&i, 0);
+
+  /*  WiFi: always rewritten, so a stale value cannot survive.        */
+  Have = 0;
+
+  snprintf(Command, 0x78, "%s/%s%s", "../sys/settings", "WiFi", ".rtf");
+
+  File = open(Command, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+  if (File > 2)
+  {
+    memcpy(Buffer, "0\t", 3);
+    write(File, Buffer, strlen(Buffer));
+    close(File);
+  }
+
+  /*  Bluetooth: only created when the file is missing.               */
+  Have = 0;
+
+  snprintf(Command, 0x78, "%s/%s%s", "../sys/settings", "Bluetooth", ".rtf");
+
+  File = open(Command, O_RDONLY);
+
+  if (File < 3)
+  {
+    File = open(Command, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+    if (File > 2)
+    {
+      memcpy(Buffer, "0\t", 3);
+      write(File, Buffer, strlen(Buffer));
+      close(File);
+    }
+  }
+  else
+  {
+    close(File);
+  }
+
+  /*  Sleep: minutes, or the word "never".                            */
+  Have = 0;
+
+  snprintf(Command, 0x78, "%s/%s%s", "../sys/settings", "Sleep", ".rtf");
+
+  File = open(Command, O_RDONLY);
+
+  if (File > 2)
+  {
+    Buffer[0] = 0;
+
+    read(File, Buffer, 0xFF);
+
+    if (sscanf(Buffer, "%f", &Value) < 1)
+    {
+      if (strcmp(Buffer, "never") == 0)
+      {
+        SetSleepMinutes(0);
+        Have = 1;
+      }
+    }
+    else if ((Value >= 0.0f) && (Value <= 127.0f))
+    {
+      SetSleepMinutes((unsigned char)(int)Value);
+      Have = 1;
+    }
+
+    close(File);
+  }
+
+  if (Have == 0)
+  {
+    File = open(Command, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+    if (File > 2)
+    {
+      SetSleepMinutes(30);
+
+      sprintf(Buffer, "%dmin\t", 30);
+      write(File, Buffer, strlen(Buffer));
+      close(File);
+    }
+  }
+
+  /*  Volume: 0..100.                                                 */
+  Have = 0;
+
+  snprintf(Command, 0x78, "%s/%s%s", "../sys/settings", "Volume", ".rtf");
+
+  File = open(Command, O_RDONLY);
+
+  if (File > 2)
+  {
+    Buffer[0] = 0;
+
+    read(File, Buffer, 0xFF);
+
+    if ((sscanf(Buffer, "%f", &Value) > 0) &&
+        (Value >= 0.0f) && (Value <= 100.0f))
+    {
+      SetVolumePercent((unsigned char)(int)Value);
+      Have = 1;
+    }
+
+    close(File);
+  }
+
+  if (Have == 0)
+  {
+    SetVolumePercent(100);
+
+    File = open(Command, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+    if (File > 2)
+    {
+      sprintf(Buffer, "%d%%\t", 100);
+      write(File, Buffer, strlen(Buffer));
+      close(File);
+    }
+  }
+
+  *(unsigned short *)VM(OFF_SCHED) = 0;
+
+  Result |= cOutputInit();
+  Result |= cInputInit();
+  Result |= cUiInit();
+  Result |= cMemoryInit();
+  Result |= cComInit();
+  Result |= cSoundInit();
+
+  cValidateInit();
+
+  for (Program = 0; Program < 5; Program++)
+  {
+    PROG_STATUS(Program) = PROGRAM_RUNNING;
+    PROG_CHANGE(Program) = 0;
+  }
+
+  SetTerminalEnable(0);
+
+  *(unsigned short *)VM(OFF_TEST_TIME) = 0;
+
+  VmPrint("\r\n\n\n\n\n\nLMS2012 VM STARTED\r\n\x7b\r\n");
+
+  *(unsigned short *)VM(OFF_PROG_ID) = 4;
+
+  *(int *)(UiImage + 4) = 0x28;
+
+  openlog("LMS2012", 8, 8);
+  syslog(6, "VM Started");
+
+  if (ArgC < 2)
+  {
+    snprintf((char *)VM(0x0002), 0x77, "ui");
+  }
+  else
+  {
+    snprintf((char *)VM(0x0002), 0x77, "%s", ArgV[1]);
+  }
+
+  ProgramReset(4, UiImage, (int)VM(0x0002), 0);
+
+  return Result;
+}
+
 /*  One slice of the virtual machine.
  *
  *  The order matters and is the original's:
@@ -2861,6 +3106,678 @@ void Monitor(void)
   }
 
   (void)Offset;
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  The STRINGS bytecode family                                        */
+/* ------------------------------------------------------------------ */
+
+/*  Every string operation that produces a string writes it into a
+ *  handle: when the destination operand was a handle, its number is in
+ *  VM_HANDLE and the buffer is resized to fit before being written.
+ *
+ *  The numeric conversions follow the C library's printf rules, which
+ *  is what makes the brick's text output match the PC's.
+ */
+void Strings(void)
+{
+  unsigned char  SubCode = *(unsigned char *)PrimParPointer();
+  char          *Left;
+  char          *Right;
+  char          *Destination;
+  char          *Found;
+  char           Buffer[1024];
+  float          Value;
+  short          Number;
+  short          Length;
+  int            Integer;
+  char           Width;
+  char           Precision;
+  char           i;
+  int            Size;
+
+  switch (SubCode)
+  {
+    /*  GET_SIZE: length of a string, as a 16 bit number.  */
+    case GET_SIZE:
+      Left = (char *)PrimParPointer();
+
+      *(short *)PrimParPointer() = (short)strlen(Left);
+      break;
+
+    /*  ADD: concatenation.  */
+    case ADD:
+      Left        = (char *)PrimParPointer();
+      Right       = (char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Left) + strlen(Right) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+      }
+
+      if (Destination != NULL)
+      {
+        sprintf(Destination, "%s%s", Left, Right);
+      }
+      break;
+
+    /*  COMPARE: 1 when equal, 0 otherwise.  */
+    case COMPARE:
+      Left  = (char *)PrimParPointer();
+      Right = (char *)PrimParPointer();
+
+      *(unsigned char *)PrimParPointer() = (strcmp(Left, Right) == 0) ? 1 : 0;
+      break;
+
+    /*  DUPLICATE: copy a string.  */
+    case DUPLICATE:
+      Left        = (char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Left) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+      }
+
+      if (Destination != NULL)
+      {
+        strcpy(Destination, Left);
+      }
+      break;
+
+    /*  VALUE_TO_STRING: format a float.
+     *
+     *  A negative width means "no padding"; a non-zero precision asks
+     *  for trailing zeros to be removed, so 1.500 becomes 1.5 and
+     *  2.000 becomes 2.  A NaN is drawn as a row of dashes, which is
+     *  what the brick shows when a sensor returns nothing.
+     */
+    case VALUE_TO_STRING:
+      Value       = *(float *)PrimParPointer();
+      Width       = *(char *)PrimParPointer();
+      Precision   = *(char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (Width < 0 ? -Width : Width) + 2;
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+      }
+
+      if (Destination == NULL)
+      {
+        break;
+      }
+
+      if (!(Value != Value))                    /*  NaN test  */
+      {
+        if (Width < 0)
+        {
+          Width = (char)-Width;
+
+          snprintf(Destination, (int)Width + 1, "%.*f", (int)Precision,
+                   (double)Value);
+        }
+        else
+        {
+          snprintf(Destination, (int)Width + 1, "%*.*f", (int)Width,
+                   (int)Precision, (double)Value);
+        }
+
+        if (Precision != 0)
+        {
+          i = (char)strlen(Destination);
+
+          while ((i != 0) && (Destination[i] == '0'))
+          {
+            Destination[i] = 0;
+            i--;
+          }
+
+          if (Destination[i] == '.')
+          {
+            Destination[i] = 0;
+          }
+        }
+      }
+      else
+      {
+        if (Width < 0)
+        {
+          for (i = 0; (i < 4) && (i < -Width); i++)
+          {
+            Destination[i] = '-';
+          }
+
+          for (; i < -Width; i++)
+          {
+            Destination[i] = ' ';
+          }
+        }
+        else
+        {
+          for (i = 0; i < (Width - 4); i++)
+          {
+            Destination[i] = ' ';
+          }
+
+          for (; i < Width; i++)
+          {
+            Destination[i] = '-';
+          }
+        }
+
+        Destination[i] = 0;
+      }
+      break;
+
+    /*  STRING_TO_VALUE: parse a float, accepting a comma as the decimal
+     *  separator because the UI writes numbers that way in some
+     *  locales.
+     */
+    case STRING_TO_VALUE:
+      Left = (char *)PrimParPointer();
+
+      for (Length = 0; Left[Length] != 0; Length++)
+      {
+        if (Left[Length] == ',')
+        {
+          Left[Length] = '.';
+        }
+      }
+
+      sscanf(Left, "%f", &Value);
+
+      *(float *)PrimParPointer() = Value;
+      break;
+
+    /*  STRIP: remove every space.  */
+    case STRIP:
+      Left        = (char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Left) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+      }
+
+      if (Destination != NULL)
+      {
+        for (; *Left != 0; Left++)
+        {
+          if (*Left != ' ')
+          {
+            *Destination++ = *Left;
+          }
+        }
+
+        *Destination = *Left;
+      }
+      break;
+
+    /*  NUMBER_TO_STRING: format an integer with leading zeros.  */
+    case NUMBER_TO_STRING:
+      Number      = *(short *)PrimParPointer();
+      Width       = *(char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      if ((VM_HANDLE >= 0) && ((Size = (int)Width + 2) > 0))
+      {
+        Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+      }
+
+      if (Destination != NULL)
+      {
+        snprintf(Destination, (int)Width + 1, "%0*d", (int)Width, (int)Number);
+      }
+      break;
+
+    /*  SUB: everything after the first occurrence of <Right>.  */
+    case SUB:
+      Left        = (char *)PrimParPointer();
+      Right       = (char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      Length = (short)strlen(Right);
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Left) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+      }
+
+      if (Destination != NULL)
+      {
+        Found = strstr(Left, Right);
+
+        snprintf(Buffer, 0x400, "%s", Found);
+        strcpy(Destination, Buffer + Length);
+      }
+      break;
+
+    /*  VALUE_FORMATTED: printf with one float argument.  */
+    case VALUE_FORMATTED:
+      Value       = *(float *)PrimParPointer();
+      Left        = (char *)PrimParPointer();    /* the format string */
+      Width       = *(char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      snprintf(Buffer, 0x400, Left, (double)Value);
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Buffer) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+
+        Width = (char)Size;
+      }
+
+      if (Destination != NULL)
+      {
+        snprintf(Destination, (int)Width, "%s", Buffer);
+      }
+      break;
+
+    /*  NUMBER_FORMATTED: printf with one integer argument.  */
+    case NUMBER_FORMATTED:
+      Integer     = *(int *)PrimParPointer();
+      Left        = (char *)PrimParPointer();    /* the format string */
+      Width       = *(char *)PrimParPointer();
+      Destination = (char *)PrimParPointer();
+
+      snprintf(Buffer, 0x400, Left, Integer);
+
+      if (VM_HANDLE >= 0)
+      {
+        Size = (int)(strlen(Buffer) + 1);
+
+        if (Size > 0)
+        {
+          Destination = (char *)VmMemoryResize(VM_HANDLE, Size);
+        }
+
+        Width = (char)Size;
+      }
+
+      if (Destination != NULL)
+      {
+        snprintf(Destination, (int)Width, "%s", Buffer);
+      }
+      break;
+
+    default:
+      break;
+  }
+}
+
+
+/*  Check for the SD card and keep its free space up to date.
+ *
+ *  Runs at most every 500 ms unless <Force> is set.  When the card
+ *  appears, ../prjs/SD_Card is symlinked to it so the browser can show
+ *  it as a folder; when it disappears the link is removed.  *Changed is
+ *  set when the link was created or removed.
+ *
+ *  Sizes are in bytes, computed the same way the file browser expects.
+ */
+int CheckSdcard(unsigned char *Changed, unsigned int *Total,
+                unsigned int *Free, char Force)
+{
+  struct statvfs  Info;
+  char            Command[250];
+  unsigned int    Elapsed;
+  int             Mounted;
+
+  *Changed = 0;
+  *Total   = 0;
+  *Free    = 0;
+
+  Elapsed = *(unsigned int *)VM(OFF_TIME_NOW) -
+            *(unsigned int *)VM(0x0720);
+
+  if ((Elapsed > 499) || (*(unsigned int *)VM(0x0720) == 0) || (Force != 0))
+  {
+    *(unsigned int *)VM(0x0720) += Elapsed;
+
+    Mounted = cMemoryGetMediaName("m");
+
+    if (Mounted == 0)
+    {
+      if (VMInstance[0x0724] == 0)
+      {
+        VMInstance[0x0724] = 1;
+
+        snprintf(Command, 0xFA, "ln -s /media/card %s &> /dev/null",
+                 "../prjs/SD_Card");
+        system(Command);
+        sync();
+
+        *Changed = 1;
+      }
+
+      snprintf(Command, 0xFA, "/media/card");
+      statvfs(Command, &Info);
+
+      *(int *)VM(0x0718) = (int)(((float)Info.f_blocks + 1023.0f) / 1024.0f *
+                                 (float)Info.f_bsize);
+      *(int *)VM(0x071C) = (int)(((float)Info.f_bavail + 1023.0f) / 1024.0f *
+                                 (float)Info.f_bsize);
+    }
+    else
+    {
+      if (VMInstance[0x0724] == 1)
+      {
+        VMInstance[0x0724] = 0;
+
+        snprintf(Command, 0xFA, "rm -r %s &> /dev/null", "../prjs/SD_Card");
+        system(Command);
+
+        *Changed = 1;
+      }
+
+      *(int *)VM(0x0718) = 0;
+      *(int *)VM(0x071C) = 0;
+    }
+  }
+
+  *Total = *(unsigned int *)VM(0x0718);
+  *Free  = *(unsigned int *)VM(0x071C);
+
+  return (int)VMInstance[0x0724];
+}
+
+
+/*  The hardware test interface, reached through /dev/lms_tst_pin and
+ *  /dev/lms_tst_uart.  It is what the "Test" menu on the brick and the
+ *  PC test tool drive; normal programs never touch it.
+ *
+ *  Two module globals it uses are not in the decompiled dump because
+ *  Ghidra folded their addresses into GOT constants: the ADC value
+ *  table filled by the pin driver, and the descriptor of the
+ *  accumulator switch.  They are declared here with the sizes the code
+ *  indexes.
+ */
+short  AdcValue[16];                        /* [sym, addr unresolved] */
+int    AccuSwitchFd = -1;                   /* [sym, addr unresolved] */
+
+/*  One ioctl argument block for the pin driver.  The decompiler shows
+ *  the pin byte followed by the data bytes, so the struct is packed.
+ */
+typedef struct
+{
+  unsigned char  Pin;
+  unsigned char  Data[64];
+} TST_PIN_BLOCK;
+
+/*  One ioctl argument block for the UART driver: a 32 bit parameter
+ *  followed by the data bytes.
+ */
+typedef struct
+{
+  int            Value;
+  unsigned char  Data[64];
+} TST_UART_BLOCK;
+
+/*  TST: the hardware test opcodes.
+ *
+ *      0x0C read pins      0x0D write pins   0x0E read ADC
+ *      0x0F write UART     0x10 read UART    0x11 enable UART
+ *      0x12 disable UART   0x13 accu switch  0x14 boot mode 2
+ *      0x15 poll mode 2    0x16 close mode 2 0x17 RAM check
+ *
+ *  Every call first re-arms the interface for ten seconds; if it cannot
+ *  be opened the program is stopped with an error instead of silently
+ *  doing nothing.
+ */
+void Tst(void)
+{
+  unsigned char    SubCode = *(unsigned char *)PrimParPointer();
+  TST_PIN_BLOCK    Pins;
+  TST_UART_BLOCK   Uart;
+  unsigned char   *Buffer;
+  char             Pin;
+  char             Count;
+  char             Device;
+  char             i;
+  char             Result;
+  short            Value;
+  int              File;
+  int              Status;
+  unsigned char    Bytes[2];
+
+  if (SubCode == 10)
+  {
+    TstOpen(10000);
+  }
+  else if (*(unsigned short *)VM(OFF_TEST_TIME) == 0)
+  {
+    ProgramEnd(CurrentProgramId());
+
+    PROG_ERROR(CurrentProgramId()) = 2;
+
+    SetDispatchStatus(0x800);
+  }
+  else
+  {
+    TstOpen(10000);
+
+    switch (SubCode)
+    {
+      /*  Read pins: pin number, byte count, destination.  */
+      case 0x0C:
+        Pin    = *(char *)PrimParPointer();
+        Count  = *(char *)PrimParPointer();
+        Buffer = (unsigned char *)PrimParPointer();
+
+        Pins.Pin = (unsigned char)Pin;
+
+        File = open("/dev/lms_tst_pin", O_RDWR);
+
+        if (File >= 0)
+        {
+          ioctl(File, 0xC00B7403, &Pins);
+          close(File);
+
+          for (i = 0; i < Count; i++)
+          {
+            Buffer[i] = Pins.Data[i];
+          }
+        }
+        break;
+
+      /*  Write pins: pin number, byte count, source.  */
+      case 0x0D:
+        Pin    = *(char *)PrimParPointer();
+        Count  = *(char *)PrimParPointer();
+        Buffer = (unsigned char *)PrimParPointer();
+
+        for (i = 0; i < Count; i++)
+        {
+          Pins.Data[i] = Buffer[i];
+        }
+
+        Pins.Pin = (unsigned char)Pin;
+
+        File = open("/dev/lms_tst_pin", O_RDWR);
+
+        if (File > 2)
+        {
+          ioctl(File, 0xC00B7404, &Pins);
+          close(File);
+        }
+        break;
+
+      /*  Read one ADC channel.  Channels 0..3, 4..7, 8..11 and 12..15
+       *  are the four input banks; the table is filled by the pin
+       *  driver.
+       */
+      case 0x0E:
+        Pin = *(char *)PrimParPointer();
+
+        Value = 0x8000;
+
+        if ((Pin >= 0) && (Pin < 16))
+        {
+          Value = AdcValue[(int)Pin];
+        }
+
+        *(short *)PrimParPointer() = Value;
+        break;
+
+      /*  Write to the test UART: device, byte count, source.  */
+      case 0x0F:
+        Device = *(char *)PrimParPointer();
+        Count  = *(char *)PrimParPointer();
+        Buffer = (unsigned char *)PrimParPointer();
+
+        if (Device < 4)
+        {
+          for (i = 0; (i < Count) && (i < 64); i++)
+          {
+            Uart.Data[i] = Buffer[i];
+          }
+
+          File = open("/dev/lms_tst_uart", O_RDWR);
+
+          if (File > 2)
+          {
+            ioctl(File, 0xC048740A, &Uart);
+            close(File);
+          }
+        }
+        break;
+
+      /*  Read from the test UART: device, byte count, destination.  */
+      case 0x10:
+        Device = *(char *)PrimParPointer();
+        Count  = *(char *)PrimParPointer();
+        Buffer = (unsigned char *)PrimParPointer();
+
+        for (i = 0; (i < Count) && (i < 64); i++)
+        {
+          Uart.Data[i] = 0;
+        }
+
+        if (Device < 4)
+        {
+          File = open("/dev/lms_tst_uart", O_RDWR);
+
+          if (File > 2)
+          {
+            ioctl(File, 0xC0487409, &Uart);
+            close(File);
+          }
+        }
+
+        for (i = 0; (i < Count) && (i < 64); i++)
+        {
+          Buffer[i] = Uart.Data[i];
+        }
+        break;
+
+      /*  Enable the test UART at the given rate.  */
+      case 0x11:
+        Uart.Value = *(int *)PrimParPointer();
+
+        File = open("/dev/lms_tst_uart", O_RDWR);
+
+        if (File >= 0)
+        {
+          ioctl(File, 0xC0487407, &Uart);
+          close(File);
+        }
+        break;
+
+      /*  Disable the test UART.  */
+      case 0x12:
+        File = open("/dev/lms_tst_uart", O_RDWR);
+
+        if (File > 2)
+        {
+          ioctl(File, 0xC0487408, &Uart);
+          close(File);
+        }
+        break;
+
+      /*  Accumulator switch: "1" means the battery is charging.  */
+      case 0x13:
+        Result = 0;
+
+        if ((AccuSwitchFd > 2) &&
+            (read(AccuSwitchFd, Bytes, 2), Bytes[0] == '1'))
+        {
+          Result = 1;
+        }
+
+        *(unsigned char *)PrimParPointer() = (unsigned char)Result;
+        break;
+
+      /*  Second boot stage over I2C.  */
+      case 0x14:
+        I2cStart();
+        break;
+
+      case 0x15:
+        *(unsigned char *)PrimParPointer() = I2cGetBootStatus();
+        break;
+
+      case 0x16:
+        I2cStop();
+        break;
+
+      /*  RAM check: the update driver returns two bytes that must be
+       *  complementary and start at zero.
+       */
+      case 0x17:
+        File = open("/dev/lms_update", O_RDWR);
+
+        Result = 2;
+
+        read(File, Bytes, 2);
+        close(File);
+
+        if (((unsigned char)~Bytes[1] == Bytes[0]) && (Bytes[0] == 0))
+        {
+          Result = 0;
+        }
+
+        *(unsigned char *)PrimParPointer() = (unsigned char)Result;
+        break;
+
+      default:
+        TstClose();
+        break;
+    }
+  }
 }
 
 

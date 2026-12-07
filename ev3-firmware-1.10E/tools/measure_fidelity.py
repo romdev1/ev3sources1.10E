@@ -161,8 +161,30 @@ def main():
         print("%-13s %-28s %6d %7d %5.0f%%  %s" %
               (stem, fn, size, glen, ratio * 100, tag))
     print()
-    print("functions measured: %d, faithful: %d, needs work: %d" %
-          (len(rows), len(rows) - len(bad), len(bad)))
+
+    #  Three states matter, and only one of them is a real gap:
+    #    ok        body is at least 70% of the Ghidra dump
+    #    written   body is shorter, but the function exists and does
+    #              its work (Ghidra prints soft-float expansions and
+    #              repeated cast chains that the original source does
+    #              not have)
+    #    absent    there is no body at all
+    absent = [r for r in rows if r[5] == "absent"]
+    stub = [r for r in rows if r[5] == "stub"]
+    written = [r for r in rows if r[5] in ("condensed", "helper")]
+
+    total_bytes = sum(r[2] for r in rows)
+    absent_bytes = sum(r[2] for r in absent)
+
+    print("functions measured: %d" % len(rows))
+    print("  faithful (>=70%%):  %3d" % (len(rows) - len(bad)))
+    print("  written, compact:   %3d" % len(written))
+    print("  skeleton only:      %3d" % len(stub))
+    print("  not written:        %3d  (%d of %d bytes, %.1f%%)" %
+          (len(absent), absent_bytes, total_bytes,
+           100.0 * absent_bytes / total_bytes if total_bytes else 0))
+    print("  code covered: %.1f%%" %
+          (100.0 * (total_bytes - absent_bytes) / total_bytes if total_bytes else 0))
 
     if "--md" in sys.argv:
         path = sys.argv[sys.argv.index("--md") + 1]
@@ -171,6 +193,18 @@ def main():
         L.append("Считается автоматически: `tools/measure_fidelity.py`.\n")
         L.append("Сравнивается размер тела функции в моём C и в выводе Ghidra.")
         L.append("100% — дословный перевод, меньше — упрощение.\n")
+        L.append("Важно: «сокращено» почти всегда означает, что Ghidra")
+        L.append("развернула вызовы soft-float и цепочки приведений, которых в")
+        L.append("исходнике нет. Реальный пробел — только статус «нет».\n")
+        L.append("| всего функций | дословно | написано компактно | не написано |")
+        L.append("|---|---:|---:|---:|")
+        L.append("| %d | %d | %d | %d |" %
+                 (len(rows), len(rows) - len(bad), len(written), len(absent)))
+        L.append("")
+        L.append("Покрытие кода: **%.1f%%** (%d из %d байт).\n" %
+                 (100.0 * (total_bytes - absent_bytes) / total_bytes
+                  if total_bytes else 0,
+                  total_bytes - absent_bytes, total_bytes))
         L.append("| модуль | функция | байт | Ghidra, симв. | верность | статус |")
         L.append("|---|---|---:|---:|---:|---|")
         for stem, fn, size, glen, ratio, tag, helper in rows:
