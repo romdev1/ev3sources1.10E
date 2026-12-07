@@ -107,8 +107,11 @@ unsigned char  VMInstance[0x26E8];           /* [sym] */
 #define   OFF_SAVE_LOCAL 0x06AC
 #define   OFF_SAVE_DISP  0x06B0
 #define   OFF_SAVE_BUDGET 0x06B4
+/*  Single-step / monitor mode of the current program (0 = off).       */
+#define   OFF_MONITOR    0x06C0
+/*  Test-mode countdown, milliseconds.                                 */
+#define   OFF_TEST_TIME  0x06C2
 /*  Scheduler flags.                                                   */
-#define   OFF_TEST_MODE  0x06C2
 #define   OFF_SCHED      0x06C4
 /*  Millisecond timestamps: com/sound, input/UI, and "now".            */
 #define   OFF_TIME_COM   0x06CC
@@ -228,11 +231,18 @@ void  cInputUpdate(unsigned short Delta);
 void  cSoundUpdate(void);
 void  cUiUpdate(unsigned short Delta);
 void  cUiAlive(void);
+int   cUiTestpin(unsigned char Action);
 void  cSoundClose(void);
 void  cComClose(void);
 void  cInputClose(void);
 void  cOutputClose(void);
 void  cUiClose(void);
+void  MemoryRead(void);
+void  MemoryWrite(void);
+void  Probe(void);
+void  ProgramInfo(void);
+void  BreakSet(void);
+void  BreakPoint(void);
 int   mSchedInit(int ArgC, char **ArgV);
 int   mSchedCtrl(char *Restart);
 int   mSchedExit(void);
@@ -1120,7 +1130,7 @@ void ProgramInit(void)
 
     *(int *)VM(OFF_INSTR) = 0;
 
-    *(unsigned short *)VM(OFF_TEST_MODE) = PROG_PAUSED(Id);
+    *(unsigned short *)VM(OFF_MONITOR) = PROG_PAUSED(Id);
 
     (void)Record;
   }
@@ -1145,7 +1155,7 @@ void ProgramExit(void)
 
     PROG_INSTR(Id) += *(int *)VM(OFF_INSTR);
 
-    PROG_PAUSED(Id) = *(unsigned short *)VM(OFF_TEST_MODE);
+    PROG_PAUSED(Id) = *(unsigned short *)VM(OFF_MONITOR);
 
     *(int *)VM(OFF_INSTR) = 0;
   }
@@ -1636,6 +1646,328 @@ int main(int ArgC, char **ArgV)
 
 
 /* ------------------------------------------------------------------ */
+/*  Opcodes: memory, probe and debugger                                */
+/* ------------------------------------------------------------------ */
+
+/*  MEMORY_READ: copy a byte range out of a program's data into a
+ *  buffer.  <Program> 0..4, <Object> 0 = the program's object data,
+ *  1..N = that object's locals.  Bytes past the end read as zero.
+ */
+void MemoryRead(void)
+{
+  unsigned short  Program = *(unsigned short *)PrimParPointer();
+  unsigned short  Object  = *(unsigned short *)PrimParPointer();
+  int             Offset  = *(int *)PrimParPointer();
+  unsigned int    Length  = *(unsigned int *)PrimParPointer();
+  unsigned char  *Buffer  = (unsigned char *)PrimParPointer();
+  unsigned char  *Base;
+  unsigned int    Available;
+  unsigned int    i;
+
+  if ((Program < 5) &&
+      (PROG_STATUS(Program) != PROGRAM_RUNNING) &&
+      (Object <= PROG_OBJCNT(Program)))
+  {
+    if (Object == 0)
+    {
+      Base      = (unsigned char *)PROG_OBJDATA(Program);
+      Available = *(unsigned int *)((unsigned char *)PROG_CODE(Program) + 0xC);
+    }
+    else
+    {
+      Base      = ((OBJECT **)PROG_OBJDESC(Program))[Object]->Data;
+      Available = *(unsigned int *)((unsigned char *)PROG_OBJTAB(Program) +
+                                    Object * sizeof(OBJECT_CODE) + 8);
+    }
+
+    for (i = 0; i < Length; i++)
+    {
+      if ((i + Offset) < Available)
+      {
+        Buffer[i] = Base[i + Offset];
+      }
+      else
+      {
+        Buffer[i] = 0;
+      }
+    }
+  }
+}
+
+
+/*  MEMORY_WRITE: the reverse of MemoryRead, clamped to the end of the
+ *  data block.
+ */
+void MemoryWrite(void)
+{
+  unsigned short  Program = *(unsigned short *)PrimParPointer();
+  unsigned short  Object  = *(unsigned short *)PrimParPointer();
+  int             Offset  = *(int *)PrimParPointer();
+  unsigned int    Length  = *(unsigned int *)PrimParPointer();
+  unsigned char  *Buffer  = (unsigned char *)PrimParPointer();
+  unsigned char  *Base;
+  unsigned int    Available;
+  unsigned int    i;
+
+  if ((Program < 5) &&
+      (PROG_STATUS(Program) != PROGRAM_RUNNING) &&
+      (Object <= PROG_OBJCNT(Program)))
+  {
+    if (Object == 0)
+    {
+      Base      = (unsigned char *)PROG_OBJDATA(Program);
+      Available = *(unsigned int *)((unsigned char *)PROG_CODE(Program) + 0xC);
+    }
+    else
+    {
+      Base      = ((OBJECT **)PROG_OBJDESC(Program))[Object]->Data;
+      Available = *(unsigned int *)((unsigned char *)PROG_OBJTAB(Program) +
+                                    Object * sizeof(OBJECT_CODE) + 8);
+    }
+
+    for (i = 0; i < Length; i++)
+    {
+      if ((i + Offset) < Available)
+      {
+        Base[i + Offset] = Buffer[i];
+      }
+    }
+  }
+}
+
+
+/*  PROBE: hex dump a program's data to the terminal.  <Length> 0 means
+ *  "to the end of the block".
+ */
+void Probe(void)
+{
+  unsigned short  Program = *(unsigned short *)PrimParPointer();
+  unsigned short  Object  = *(unsigned short *)PrimParPointer();
+  int             Offset  = *(int *)PrimParPointer();
+  unsigned int    Length  = *(unsigned int *)PrimParPointer();
+  unsigned char  *Base;
+  unsigned int    Available;
+  unsigned int    i;
+
+  if (PROG_STATUS(Program) != PROGRAM_RUNNING)
+  {
+    if (Object == 0)
+    {
+      Base      = (unsigned char *)PROG_OBJDATA(Program);
+      Available = *(unsigned int *)((unsigned char *)PROG_CODE(Program) + 0xC);
+    }
+    else
+    {
+      Base      = ((OBJECT **)PROG_OBJDESC(Program))[Object]->Data;
+      Available = *(unsigned int *)((unsigned char *)PROG_OBJTAB(Program) +
+                                    Object * sizeof(OBJECT_CODE) + 8);
+    }
+
+    Base += Offset;
+
+    if (Length == 0)
+    {
+      Length = Available;
+    }
+
+    if (Length != 0)
+    {
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+               "    PROBE  Prg=%d Obj=%d Offs=%ld Lng=%ld\r\n    {\r\n  ",
+               Program, Object, (long)Offset, (long)Length);
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+      for (i = 0; (i < Length) && (i < Available) && (i <= 0x3FF); i++)
+      {
+        if ((i & 0xF) == 0)
+        {
+          snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "    %08lX ",
+                   (long)Offset + (long)i);
+          VmPrint((char *)VM(OFF_ERROR_TEXT));
+        }
+
+        snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "%02X ", Base[i]);
+        VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+        if (((i & 0xF) == 0xF) && (i < (Length - 1)))
+        {
+          VmPrint("\r\n    ");
+        }
+      }
+
+      VmPrint("\r\n    }\r\n");
+    }
+  }
+}
+
+
+/*  PROGRAM_INFO: object control and statistics.
+ *
+ *      0  kill object             4  start object
+ *      0x16 status               0x17 instructions per second
+ *      0x18 error                0x19 set instruction budget
+ */
+void ProgramInfo(void)
+{
+  unsigned char   SubCode = *(unsigned char *)PrimParPointer();
+  unsigned short  Program = *(unsigned short *)PrimParPointer();
+  unsigned short  Object;
+  float           Rate;
+
+  switch (SubCode)
+  {
+    case 0:
+      Object = *(unsigned short *)PrimParPointer();
+
+      if ((Object != 0) && (Object <= PROG_OBJCNT(Program)) &&
+          (PROG_STATUS(Program) != PROGRAM_RUNNING))
+      {
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = OBJECT_DONE;
+      }
+      break;
+
+    case 4:
+      Object = *(unsigned short *)PrimParPointer();
+
+      if ((Object != 0) && (Object <= PROG_OBJCNT(Program)) &&
+          (PROG_STATUS(Program) != PROGRAM_RUNNING))
+      {
+        if (Object == 1)
+        {
+          PROG_START_MS(Program) = GetTimeMS();
+          PROG_START(Program)    = cTimerGetuS();
+        }
+
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->State = OBJECT_QUEUED;
+
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->Code =
+            (unsigned char *)PROG_CODE(Program) +
+            ((OBJECT_CODE *)((unsigned char *)PROG_OBJTAB(Program) +
+                             Object * sizeof(OBJECT_CODE)))->Offset;
+
+        ((OBJECT **)PROG_OBJDESC(Program))[Object]->Counter =
+            ((OBJECT_CODE *)((unsigned char *)PROG_OBJTAB(Program) +
+                             Object * sizeof(OBJECT_CODE)))->Counter;
+      }
+      break;
+
+    case 0x16:
+      *(unsigned char *)PrimParPointer() = (unsigned char)PROG_STATUS(Program);
+      break;
+
+    case 0x17:
+      /*  instructions * 1e6 / microseconds */
+      Rate = (float)(unsigned int)PROG_INSTR(Program) * 1000000.0f;
+      Rate = Rate / (float)(unsigned int)PROG_DURATION(Program);
+      *(int *)PrimParPointer() = (int)Rate;
+      break;
+
+    case 0x18:
+      *(unsigned char *)PrimParPointer() = (unsigned char)PROG_ERROR(Program);
+      break;
+
+    case 0x19:
+      SetInstructions((int)*(short *)PrimParPointer());
+      break;
+
+    default:
+      SetDispatchStatus(0x8000);
+      break;
+  }
+}
+
+
+/*  BREAK_SET: install or clear one of four software breakpoints in a
+ *  program image.  A breakpoint replaces one opcode byte with 0x80+n and
+ *  remembers the original.  Position 0 clears it.
+ */
+void BreakSet(void)
+{
+  unsigned short  Program = *(unsigned short *)PrimParPointer();
+  char            Slot    = *(char *)PrimParPointer();
+  int             Offset  = *(int *)PrimParPointer();
+  int            *Position;
+  int            *Saved;
+  unsigned char  *Image;
+
+  if ((Slot < 4) && (PROG_STATUS(Program) != PROGRAM_RUNNING))
+  {
+    Position = (int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x124);
+    Saved    = (int *)(VMInstance + (Slot + 7) * 8 + Program * PROG_STRIDE + 0x128);
+
+    Image = (unsigned char *)PROG_CODE(Program);
+
+    if (Offset == 0)
+    {
+      if ((*Position != 0) && (*Saved != 0))
+      {
+        Image[*Position] = (unsigned char)*Saved;
+      }
+
+      *Position = 0;
+      *Saved    = 0;
+    }
+    else
+    {
+      *Position = Offset;
+      *Saved    = Image[Offset];
+      Image[Offset] = (unsigned char)(Slot - 0x78);
+    }
+  }
+}
+
+
+/*  BREAKPOINT: hit one of the four breakpoints.  With the saved byte
+ *  restored, the opcode at this site is re-dispatched; otherwise the VM
+ *  drops into single-step mode and dumps the machine state.
+ */
+void BreakPoint(void)
+{
+  unsigned char  *Ip      = (unsigned char *)VM(OFF_IP) - 1;
+  unsigned char   Slot    = *Ip;
+  unsigned short  Program = CurrentProgramId();
+  int            *Position = (int *)(VMInstance + ((Slot & 3) + 7) * 8 +
+                                     Program * PROG_STRIDE + 0x124);
+  int            *Saved    = (int *)(VMInstance + ((Slot & 3) + 7) * 8 +
+                                     Program * PROG_STRIDE + 0x128);
+
+  if (*Position != 0)
+  {
+    *(int *)VM(OFF_IP) = (int)Ip;
+
+    *Ip = (unsigned char)*Saved;
+  }
+
+  if ((Slot & 3) == 3)
+  {
+    cUiTestpin(1);
+    cUiTestpin(0);
+  }
+  else
+  {
+    snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "\r\nBREAKPOINT #%d (%.0f)",
+             Slot & 3,
+             (double)(float)(unsigned int)(PROG_INSTR(Program) +
+                                           *(int *)VM(OFF_INSTR)));
+
+    VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+    *(unsigned short *)VM(OFF_MONITOR) = 1;
+  }
+
+  {
+    unsigned char  OpCode = *(unsigned char *)VM(OFF_IP);
+
+    (*(int *)VM(OFF_IP))++;
+
+    PrimDispatchTabel[OpCode]();
+
+    *Ip = Slot;
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  Still only in decompiled/lib/                                      */
 /*                                                                     */
 /*    mSchedInit                1972   the scheduler                    */
@@ -1662,5 +1994,6 @@ int main(int ArgC, char **ArgV)
 /*                                                                     */
 /*  Full list: decompiled/libinfo/lms2012.txt                          */
  */
+
 
 
