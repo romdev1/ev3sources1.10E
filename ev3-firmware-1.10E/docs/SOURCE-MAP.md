@@ -40,24 +40,55 @@ USB-накопитель, а на накопителе лежит `index.html`, 
 
 ## Что ещё изменилось между 1.04 и 1.10E
 
-Сравнение списков символов (бинарник 1.10E против исходника 1.04).
+Сравнение по таблицам символов бинарников (надёжно; сверка по строкам
+не годится, потому что в 1.10E вырезаны отладочные `printk`).
 «+N» — появилось в 1.10E, «−N» — было в 1.04 и убрано.
 
-| модуль | + | − | что именно |
-|---|---:|---:|---|
-| `libc_ui` | 13 | 5 | **добавлены виджеты**: `cUiBrowser`, `cUiKeyboard`, `cUiQuestion`, `cUiIconQuestion`, `cUiDrawBar`, `cUiGraphSetup/Sample/Draw`, `cUiTextbox` и три `cUiTextbox*`. Убраны `cUiCheckPower`, `cUiInitTemp`, `cUiExitTemp` |
-| `libc_com` | 69 | 12 | **переписан daisy chain**: `Daisy*` (счётчики, указатели слоёв, датчиков, буферы), `bacmp`/`bacpy` из Bluetooth-стека, `cComSystemReplyError` |
-| `d_uart` | 51 | 31 | **переписан PRU**: `pru_load`, `pru_run`, `pru_enable/disable`, `pru_ram_read/write_data*`, `arm_to_pru_intr_init` |
-| `d_usbdev` | 59 | 10 | **composite-gadget**: `composite_setup/bind/unbind`, `do_read/write`, `do_mode_sense`, `bulk_in/out_complete` |
-| `libc_input` | 2 | 5 | `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
-| `libc_memory` | 1 | 3 | `cMemoryFree` (в 1.04 был `cMemoryMalloc`) |
-| `d_power` | 5 | 2 | `Device1Ioctl`, `InitGpio`, `SetGpio` |
-| `d_analog`, `d_bt`, `d_iic`, `d_pwm`, `d_sound`, `d_ui`, `d_usbhost` | 2–6 | 2–6 | в основном **переименование**: `Device1Init` → `init_module`, `Device1Exit` → `cleanup_module` |
-| `libc_output`, `libc_sound` | 0 | 2 | только убраны аксессоры `getOutputInstance`/`setOutputInstance` — сам код тот же |
-| `lms2012` | 0 | 0 | **набор функций не изменился** |
+| модуль | всего | из оригинала 1.04 | только 1.10E | удалено |
+|---|---:|---:|---:|---:|
+| `libc_ui` | 97 | **96** | 1 (3516 б) | 3 |
+| `libc_com` | 372 | **358** | 14 (1748 б) | 9 |
+| `libc_input` | 56 | **54** | 2 (712 б) | 5 |
+| `libc_memory` | 59 | **58** | 1 (56 б) | 1 |
+| `d_pwm` | 54 | 52 | 2 (2192 б) | 4 |
+| `d_analog` | 29 | 27 | 2 (1344 б) | 7 |
+| `d_iic` | 14 | 12 | 2 (732 б) | 5 |
+| `d_sound` | 14 | 12 | 2 (712 б) | 5 |
+| `d_ui` | 11 | 9 | 2 (740 б) | 2 |
+| `d_power` | 9 | 7 | 2 (472 б) | 2 |
+| `d_bt` | 10 | 8 | 2 (596 б) | 4 |
+| `d_usbhost` | 6 | 4 | 2 (88 б) | 2 |
+| `d_uart` | 114 | 63 | **51 (12 300 б)** | 30 |
+| `d_usbdev` | 99 | 40 | **59 (23 304 б)** | 10 |
 
-Убраны во всех модулях одинаково: `getXInstance` / `setXInstance` — в 1.04
-это были отдельные функции, в 1.10E обращение к инстансу встроено.
+Подробная разбивка по функциям — `docs/MODULE-SPLIT.md` (генерируется
+`tools/module_split.py`).
+
+### Главное: почти всё уже есть в официальном коде
+
+Реально переписаны только два модуля — **`d_uart`** (PRU:
+`pru_softuart_*`, `pru_set_ram_data`, `arm_to_pru_intr_init`) и
+**`d_usbdev`** (composite-gadget: `composite_setup/bind/unbind`,
+`do_read/write`, `fsg_main_thread`).
+
+Всё остальное почти целиком совпадает с 1.04:
+
+* **`libc_ui`** — 96 из 97. Единственная новая функция `new_bat_temp`
+  (3516 байт) заменила три удалённые: `cUiInitTemp`, `cUiCheckPower`,
+  `cUiExitTemp`. Виджеты `cUiBrowser`, `cUiKeyboard`, `cUiTextbox*`,
+  `cUiGraph*`, `cUiQuestion`, `cUiDrawBar` **были уже в 1.04** — это не
+  новинка 1.10E.
+* **`libc_com`** — 358 из 372. Новые только 14 мелких функций (1748
+  байт), в основном WiFi/HCI-обёртки. Daisy chain в 1.04 уже есть.
+* **`libc_input`**, **`libc_memory`** — по одной-две новые функции.
+
+### Поправка к ранней версии этого документа
+
+В первой редакции я написал, что в 1.10E «добавлены виджеты» и
+«переписан daisy chain». Это оказалось ошибкой: её дал сломанный
+извлекатель функций, который не находил определения с `{` на следующей
+строке и с CRLF-концами строк. По таблицам символов картина обратная —
+почти всё на месте. Цифры выше проверены `tools/module_split.py`.
 
 ## Сверка раскладки: всё подтвердилось
 
@@ -151,20 +182,21 @@ HALTED  = 0x0080,   // приостановлен, идёт вызов
 
 1. **`uf2d` — никогда.** Его нет в исходнике 1.04, он и есть MakeCode.
 2. **`lms2012`, `validate`, `bytecodes`** — набор функций не изменился,
-   раскладка подтверждена, поэтому официальный текст применим. Это
-   первоочередная замена: VM станет дословной.
+   раскладка подтверждена, поэтому официальный текст применим целиком.
 3. **`libc_output`, `libc_sound`** — отличаются только удалёнными
-   аксессорами, код тот же; применимо.
-4. **`libc_ui`** — 13 виджетов добавлены в 1.10E. Заменять только те
-   функции, что есть в обеих версиях; `cUiBrowser`, `cUiKeyboard`,
-   `cUiTextbox*`, `cUiGraph*`, `cUiQuestion`, `cUiDrawBar` брать из
-   образа.
-5. **`libc_com`** — daisy chain переписан. Из исходника брать только
-   `cCom*` и I2C, `Daisy*` — из образа.
-6. **`d_uart`, `d_usbdev`** — переписаны (PRU и composite-gadget).
-   Сверять пофункционально.
-7. **Остальные `d_*`** — разница сводится к переименованию
-   `Device1Init` → `init_module`; применимо почти целиком.
+   аксессорами, код тот же; применимо целиком.
+4. **`libc_ui`** — 96 из 97. Официальный текст применим для всех, кроме
+   `new_bat_temp`; вместо трёх старых функций (`cUiInitTemp`,
+   `cUiCheckPower`, `cUiExitTemp`) в 1.10E одна новая.
+5. **`libc_com`** — 358 из 372. Применимо всё, кроме 14 мелких
+   WiFi/HCI-обёрток.
+6. **`libc_input`, `libc_memory`, `d_power`, `d_analog`, `d_iic`,
+   `d_sound`, `d_ui`, `d_bt`, `d_usbhost`, `d_pwm`** — по 1–2 новые
+   функции, остальное из оригинала.
+7. **`d_uart` (51 функция) и `d_usbdev` (59)** — переписаны по-настоящему,
+   их надо восстанавливать по образу.
+
+Точный список функций по каждому модулю — `docs/MODULE-SPLIT.md`.
 
 ## Проверка перед заменой
 

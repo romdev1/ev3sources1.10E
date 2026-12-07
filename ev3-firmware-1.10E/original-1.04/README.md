@@ -5,13 +5,15 @@
 
 | модуль | что изменилось |
 |---|---|
-| `c_ui` | +13 виджетов: `cUiBrowser`, `cUiKeyboard`, `cUiQuestion`, `cUiIconQuestion`, `cUiDrawBar`, `cUiGraph*`, `cUiTextbox*` |
-| `c_com` | переписан daisy chain (`Daisy*`) |
-| `c_input` | `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
+| `c_ui` | 96 из 97 совпадает; новая одна `new_bat_temp`, удалены `cUiInitTemp`, `cUiCheckPower`, `cUiExitTemp` |
+| `c_com` | 358 из 372; новые 14 мелких WiFi/HCI-обёрток |
+| `c_input` | новые `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
 | `c_memory` | `cMemoryFree` вместо `cMemoryMalloc` |
-| `d_uart` | переписан PRU (`pru_load/run/enable`, `pru_ram_*`) |
-| `d_usbdev` | composite-gadget + параметр `file=` для NBD |
-| остальные `d_*` | переименование `Device1Init` → `init_module` |
+| `d_uart` | переписан PRU: 51 новая функция (`pru_softuart_*`, `pru_set_ram_data`, `arm_to_pru_intr_init`) |
+| `d_usbdev` | composite-gadget: 59 новых (`composite_setup/bind/unbind`, `do_*`, `fsg_main_thread`) |
+| остальные `d_*` | по 1–2 новые функции |
+
+Точные списки — `docs/MODULE-SPLIT.md`.
 
 ## Зачем тогда они здесь
 
