@@ -16,3 +16,6 @@ ev3.gpr
 __pycache__/
 *.pyc
 *.tmp
+
+# локальные архивы
+*.zip
