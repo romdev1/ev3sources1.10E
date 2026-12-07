@@ -30,6 +30,7 @@
 #include  <unistd.h>
 #include  <fcntl.h>
 #include  <dirent.h>
+#include  <mntent.h>
 #include  <sys/stat.h>
 #include  <sys/statvfs.h>
 #include  <sys/types.h>
@@ -95,7 +96,7 @@ extern unsigned char  UiInstance[];           /* [sym] libc_ui        */
 #define   UI_LOG_ERROR        0x20
 
 /*  Module state.  [sym]  */
-unsigned char   MemoryInstance[0x8000];      /* [sym] */
+unsigned char   MemoryInstance[0x7C04];      /* [sym] */
 
 /*  Free space bookkeeping, in kilobytes.  [sym]  */
 int             MemoryTotal     = 6000;
@@ -195,6 +196,40 @@ void  cMemoryDeleteSubFolders(char *Path);
 int   cMemoryFindSize(char *Path, int *Count);
 void  cMemoryFindLogName(unsigned short Program, char *Name);
 void  cMemoryDeleteCacheFile(char *Path);
+
+/*  Folder handles and the browser.  */
+int   cMemoryOpenFolder(unsigned short Pool, unsigned char Mode, char *Path,
+                        short *Handle);
+void  cMemoryCloseFolder(unsigned short Pool, short *Handle);
+int   cMemoryGetFolderItems(unsigned short Pool, short Handle, short *Count);
+void  cMemorySortEntry(void *Base, char Type, char *Name);
+void  cMemorySortList(int Base);
+int   cMemoryGetItemName(unsigned short Pool, short Handle, short Index,
+                         char Length, char *Name, unsigned char *Type,
+                         unsigned char *Rank);
+int   cMemoryGetItemIcon(unsigned short Pool, short Handle, short Index,
+                         short *IconHandle, void **Icon);
+int   cMemoryGetItemText(unsigned short Pool, short Handle, short Index,
+                         char Length, char *Text);
+int   cMemorySetItemText(unsigned short Pool, short Handle, short Index,
+                         char *Text);
+int   cMemoryGetItem(unsigned short Pool, short Handle, short Index,
+                     char Length, char *Path, unsigned char *Type);
+int   cMemoryGetIcon(char *Folder, char Index, void **Icon);
+int   cMemoryGetImage(char *Name, short Size, void *Buffer);
+void  cMemoryGetResourcePath(unsigned short Program, char *Path,
+                             char Length);
+void  cMemoryFilename(unsigned short Program, char *Name, char *Extension,
+                      char Length, char *Path);
+int   cMemoryFindFiles(char *Folder);
+int   cMemoryGetMediaName(char *Media);
+int   cMemoryGetCacheName(char Index, char Length, char *Path, char *Name,
+                          unsigned char *Type);
+int   cMemoryGetCacheFiles(void);
+void  cMemoryFileName(void);
+
+/*  scandir() ordering helper from the C library.  */
+int   alphasort(const struct dirent **A, const struct dirent **B);
 
 /*  Provided by lms2012 and libc_ui.  */
 short ProgramStatus(unsigned short Program);
@@ -2873,32 +2908,1077 @@ void cMemoryUsage(void)
 }
 
 /* ------------------------------------------------------------------ */
-/*  Not transcribed                                                    */
-/*                                                                     */
-/*  The file/folder and array dispatchers, their path helpers and the    */
-/*  array element operations are above.  These entry points are still    */
-/*  only in decompiled/lib/.  Sizes from the symbol table:               */
-/*                                                                     */
-/*    cMemoryFileName           2000                                   */
-/*    cMemorySortEntry          1264                                   */
-/*    cMemoryGetCacheName        640                                   */
-/*    cMemoryGetItemText         632                                   */
-/*    cMemoryGetFolderItems      528                                   */
-/*    cMemoryGetItemName         528                                   */
-/*    cMemoryGetItemIcon         484                                   */
-/*    cMemoryOpenFolder          440                                   */
-/*    cMemorySetItemText         424                                   */
-/*    cMemoryGetIcon             400                                   */
-/*    cMemoryGetItem             392                                   */
-/*    cMemoryFindFiles           328                                   */
-/*    cMemoryGetMediaName        316                                   */
-/*    cMemoryFilename            268                                   */
-/*    cMemoryGetCacheFiles       172                                   */
-/*    cMemoryCloseFolder         156                                   */
-/*    cMemorySortList             80                                   */
-/*    cMemoryGetResourcePath     120                                   */
-/*    cMemoryGetImage            184                                   */
-/*                                                                     */
-/*  The remaining symbols are the compiler's soft-float runtime.       */
-/*  Full list: decompiled/libinfo/libc_memory.txt                      */
+/*  Folders, items and icons                                           */
+/* ------------------------------------------------------------------ */
+
+/*  A folder handle is one directory stream plus the items collected so
+ *  far.  The browser opens the folder, then calls GET_FOLDER_ITEMS
+ *  repeatedly; each call reads one entry and sorts it into the list.
+ *
+ *      +0x0000  DIR *           the stream, NULL once exhausted
+ *      +0x0004  short           number of items collected
+ *      +0x0006  u8              mode, 1 = folders only, else files
+ *      +0x0007  u8              kind: 1 prjs, 2 apps, 3 tools, 0 other
+ *      +0x0008  char[0x77]      the path
+ *      +0x007F  char[127][0x34] item names, with extension
+ *      +0x1A4B  u8[127]         item type, see cMemoryFindType
+ *
+ *  The item arrays are addressed 1-based in the original, which is why
+ *  the names sit at +0x4B + n*0x34 and the types at +0x1A4A + n.
  */
+#define   FOLDER_ITEMS        127
+#define   FOLDER_NAME_SIZE    0x34
+#define   FOLDER_SIZE         0x1ACC
+
+typedef struct
+{
+  DIR           *Dir;                            /* +0x0000             */
+  short          Count;                          /* +0x0004             */
+  unsigned char  Mode;                           /* +0x0006             */
+  unsigned char  Kind;                           /* +0x0007             */
+  char           Path[0x77];                     /* +0x0008             */
+  char           Name[FOLDER_ITEMS][FOLDER_NAME_SIZE]; /* +0x007F       */
+  unsigned char  Type[FOLDER_ITEMS];             /* +0x1A4B             */
+} FOLDER_HANDLE;
+
+#define   FOLDER_ITEM(F, N)   ((F)->Name[(N) - 1])
+#define   FOLDER_TYPE(F, N)   ((F)->Type[(N) - 1])
+
+/*  Folder modes.  */
+#define   FOLDER_MODE_FOLDERS 1
+
+/*  Folder kinds.  */
+#define   FOLDER_KIND_NONE    0
+#define   FOLDER_KIND_PRJS    1
+#define   FOLDER_KIND_APPS    2
+#define   FOLDER_KIND_TOOLS   3
+
+/*  Written by the UI to mark a name that did not fit the caller's
+ *  buffer.  0x7F is not a valid character in a file name.
+ */
+#define   NAME_TRUNCATED      0x7F
+
+/*  Favourite folders per kind, and the extension ranking the browser
+ *  uses to order files.  These are exported data in .data.
+ */
+unsigned char        NoOfFavourites[4] = { 0, 6, 5, 8 };
+unsigned char        FavouriteExts[33] =
+{
+  0, 0, 2, 1, 3, 0, 0, 4,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+const char          *pFavourites[4][8] =
+{
+  { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+  { "", "BrkProg_SAVE", "BrkDL_SAVE", "SD_Card", "USB_Stick", "TEST",
+    NULL, NULL },
+  { "Port View", "Motor Control", "IR Control", "Brick Program",
+    "Brick Datalog", NULL, NULL, NULL },
+  { "Volume", "Sleep", "Bluetooth", "WiFi", "Brick Name", "Brick Info",
+    "Test", "Debug" }
+};
+
+
+/*  Open a folder and allocate a handle for it.  Returns 0 on success,
+ *  2 when the directory cannot be opened.
+ */
+int cMemoryOpenFolder(unsigned short Pool, unsigned char Mode, char *Path,
+                      short *Handle)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+
+  Result = cMemoryAlloc(Pool, HANDLE_KIND_DATA, FOLDER_SIZE, &Base, Handle);
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    Folder->Dir   = NULL;
+    Folder->Count = 0;
+    Folder->Mode  = Mode;
+
+    snprintf(Folder->Path, 0x77, "%s", Path);
+
+    Folder->Dir = opendir(Folder->Path);
+
+    if (Folder->Dir == NULL)
+    {
+      Result = 2;
+    }
+    else if (strcmp(Path, "../prjs") == 0)
+    {
+      Folder->Kind = FOLDER_KIND_PRJS;
+    }
+    else if (strcmp(Path, "../apps") == 0)
+    {
+      Folder->Kind = FOLDER_KIND_APPS;
+    }
+    else if (strcmp(Path, "../tools") == 0)
+    {
+      Folder->Kind = FOLDER_KIND_TOOLS;
+    }
+    else
+    {
+      Folder->Kind = FOLDER_KIND_NONE;
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Close a folder handle and release it.  *Handle is cleared.  */
+void cMemoryCloseFolder(unsigned short Pool, short *Handle)
+{
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+
+  if (cMemoryGetPointer(Pool, *Handle, &Base) == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if (Folder->Dir != NULL)
+    {
+      closedir(Folder->Dir);
+    }
+
+    cMemoryFreePool(Pool, (int)Base);
+  }
+
+  *Handle = 0;
+}
+
+
+/*  Collect the next entry of a folder.
+ *
+ *  Returns 1 while there is more to read and 0 at the end (or when the
+ *  handle is already closed); 2 is a bad handle.  *Count is the number
+ *  of items collected so far, so the caller loops until it stops
+ *  growing.
+ *
+ *  In folder mode only directories and symlinks are kept, in file mode
+ *  only regular files whose extension the browser knows.
+ */
+int cMemoryGetFolderItems(unsigned short Pool, short Handle, short *Count)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+  struct dirent  *Entry;
+  char            Extension[5];
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  *Count = 0;
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if (Folder->Dir != NULL)
+    {
+      Entry = readdir(Folder->Dir);
+
+      if (Entry == NULL)
+      {
+        cMemorySortList((int)Base);
+
+        closedir(Folder->Dir);
+        Folder->Dir = NULL;
+      }
+      else
+      {
+        if ((Folder->Count < FOLDER_ITEMS) &&
+            (Entry->d_name[0] != '.') &&
+            (strcmp(Entry->d_name, "CVS") != 0))
+        {
+          if (Folder->Mode == FOLDER_MODE_FOLDERS)
+          {
+            if ((Entry->d_type == DT_DIR) || (Entry->d_type == DT_LNK))
+            {
+              cMemorySortEntry(Base, Entry->d_type, Entry->d_name);
+            }
+          }
+          else if (Entry->d_type == DT_REG)
+          {
+            FindName(Entry->d_name, NULL, NULL, Extension);
+
+            if (cMemoryFindType(Extension) != 0)
+            {
+              cMemorySortEntry(Base, Entry->d_type, Entry->d_name);
+            }
+          }
+        }
+
+        Result = 1;
+      }
+    }
+
+    *Count = Folder->Count;
+  }
+
+  return Result;
+}
+
+
+/*  Add one name to a folder handle and keep the list in favourite order.
+ *
+ *  A directory is ranked by its position in pFavourites, a file by the
+ *  rank of its extension in FavouriteExts.  Rank '!' (0x21) means "not
+ *  a favourite" and suppresses the re-sort, so such entries simply stay
+ *  where they were appended.
+ */
+void cMemorySortEntry(void *Base, char Type, char *Name)
+{
+  FOLDER_HANDLE  *Folder = (FOLDER_HANDLE *)Base;
+  char            Kind;
+  char            Rank;
+  char            Best;
+  char            i;
+  char            j;
+  char            SwapType;
+  char            Temp[FOLDER_NAME_SIZE];
+  int             Dot;
+
+  Kind = (char)Folder->Kind;
+  Rank = (char)NoOfFavourites[(int)Kind];
+  Best = Rank;
+
+  if ((Type == DT_DIR) || (Type == DT_LNK))
+  {
+    if (Kind == FOLDER_KIND_PRJS)
+    {
+      Best = 0;
+
+      for (i = 1; i < (char)NoOfFavourites[(int)Kind]; i++)
+      {
+        if (strcmp(Name, pFavourites[(int)Kind][(int)i]) == 0)
+        {
+          Best = i;
+        }
+      }
+    }
+    else
+    {
+      for (i = 0; i < (char)NoOfFavourites[(int)Kind]; i++)
+      {
+        if (strcmp(Name, pFavourites[(int)Kind][(int)i]) == 0)
+        {
+          Best = i;
+        }
+      }
+    }
+  }
+  else
+  {
+    for (Dot = 0; (Name[Dot] != 0) && (Name[Dot] != '.'); Dot++)
+      ;
+
+    Best = (char)FavouriteExts[cMemoryFindType(Name + Dot)];
+
+    if (Best == 0)
+    {
+      Best = '!';
+    }
+
+    Rank = '!';
+  }
+
+  snprintf(FOLDER_ITEM(Folder, Folder->Count + 1), FOLDER_NAME_SIZE,
+           "%s", Name);
+
+  FOLDER_TYPE(Folder, Folder->Count + 1) = (unsigned char)Best;
+
+  Folder->Count++;
+
+  if (Best < Rank)
+  {
+    for (i = 0; i < (Folder->Count - 1); i++)
+    {
+      for (j = 0; j < (Folder->Count - 1); j++)
+      {
+        if ((signed char)FOLDER_TYPE(Folder, j + 2) <
+            (signed char)FOLDER_TYPE(Folder, j + 1))
+        {
+          SwapType = (char)FOLDER_TYPE(Folder, j + 1);
+
+          strcpy(Temp, FOLDER_ITEM(Folder, j + 1));
+          FOLDER_TYPE(Folder, j + 1) = FOLDER_TYPE(Folder, j + 2);
+          strcpy(FOLDER_ITEM(Folder, j + 1), FOLDER_ITEM(Folder, j + 2));
+
+          FOLDER_TYPE(Folder, j + 2) = (unsigned char)SwapType;
+          strcpy(FOLDER_ITEM(Folder, j + 2), Temp);
+        }
+      }
+    }
+  }
+}
+
+
+/*  Reserved for a final ordering pass; the original loop does nothing
+ *  beyond walking the list, so the ordering is done as items arrive.
+ */
+void cMemorySortList(int Base)
+{
+  short  i;
+  short  Count = *(short *)(Base + 4);
+
+  for (i = 0; i < Count; i++)
+    ;
+}
+
+
+/*  Name and type of item <Index> of a folder.
+ *
+ *  The name is copied without its extension and truncated to <Length>
+ *  characters with a 0x7F marker when it does not fit.  *Type is set to
+ *  0x7F when the item cannot be resolved.
+ */
+int cMemoryGetItemName(unsigned short Pool, short Handle, short Index,
+                       char Length, char *Name, unsigned char *Type,
+                       unsigned char *Rank)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+  char            LocalName[FOLDER_NAME_SIZE];
+  char            Extension[5];
+  char            LocalRank;
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  *Type = 0;
+  *Rank = NAME_TRUNCATED;
+  *Name = 0;
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if ((Index < 1) || (Folder->Count < Index))
+    {
+      Result = 2;
+    }
+    else if (Length < 2)
+    {
+      Result = 2;
+    }
+    else
+    {
+      if (cMemoryCheckFilename(FOLDER_ITEM(Folder, Index), NULL, LocalName,
+                               Extension) == 0)
+      {
+        *Type = cMemoryFindType(Extension);
+
+        if ((size_t)Length <= strlen(LocalName))
+        {
+          LocalName[Length - 2] = NAME_TRUNCATED;
+          LocalName[Length - 1] = 0;
+        }
+
+        snprintf(Name, Length, "%s", LocalName);
+
+        LocalRank = (char)FOLDER_TYPE(Folder, Index);
+
+        *Rank = (unsigned char)LocalRank;
+      }
+      else
+      {
+        Result = 2;
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Load the icon of item <Index>: "<folder>/<item>/icon.rgf".  The
+ *  buffer is a fresh data handle in the same pool.
+ */
+int cMemoryGetItemIcon(unsigned short Pool, short Handle, short Index,
+                       short *IconHandle, void **Icon)
+{
+  int             Result;
+  void           *Base;
+  void           *Buffer;
+  FOLDER_HANDLE  *Folder;
+  char            Path[120];
+  struct stat     Info;
+  int             File;
+  size_t          Size;
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  if ((Result == 0) && (Index > 0))
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    Result = 2;
+
+    if (Index <= Folder->Count)
+    {
+      snprintf(Path, 0x77, "%s/%s/%s%s", Folder->Path,
+               FOLDER_ITEM(Folder, Index), "icon", ".rgf");
+
+      File = open(Path, O_RDONLY);
+
+      if (File > 2)
+      {
+        stat(Path, &Info);
+        Size = Info.st_size;
+
+        if ((cMemoryAlloc(Pool, HANDLE_KIND_DATA, Size, &Buffer,
+                          IconHandle) == 0) &&
+            (read(File, Buffer, Size) == Size))
+        {
+          *Icon  = Buffer;
+          Result = 0;
+        }
+
+        close(File);
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Read the first line of "<sys/settings>/<item>.rtf" into <Text>.
+ *
+ *  Reading stops at a TAB, CR or LF, and at most <Length> - 1
+ *  characters are stored.  The buffer is cleared first, so a missing
+ *  file leaves an empty string.
+ */
+int cMemoryGetItemText(unsigned short Pool, short Handle, short Index,
+                       char Length, char *Text)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+  char            Path[120];
+  char            Byte;
+  char            Left;
+  char            More;
+  int             File;
+
+  for (Left = 0; Left < Length; Left++)
+  {
+    Text[Left] = 0;
+  }
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if ((Index < 1) || (Folder->Count < Index) || (Length == 0))
+    {
+      Result = 2;
+    }
+    else
+    {
+      snprintf(Path, 0x77, "%s/%s%s", "../sys/settings",
+               FOLDER_ITEM(Folder, Index), ".rtf");
+
+      File = open(Path, O_RDONLY);
+
+      if (File > 2)
+      {
+        Result = 0;
+        More   = 1;
+        Left   = Length;
+
+        while ((More == 1) && (Left > 1))
+        {
+          More = (char)read(File, &Byte, 1);
+
+          if ((Byte == '\t') || (Byte == '\r') || (Byte == '\n'))
+          {
+            More = 0;
+          }
+
+          if (More != 0)
+          {
+            *Text++ = Byte;
+            *Text   = 0;
+            Left--;
+          }
+        }
+
+        close(File);
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Write "<folder>/<item>/text.rtf" with <Text>.  */
+int cMemorySetItemText(unsigned short Pool, short Handle, short Index,
+                       char *Text)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+  char            Path[120];
+  char            Length;
+  FILE           *File;
+
+  Length = (char)strlen(Text);
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if ((Index < 1) || (Folder->Count < Index) || (Length == 0))
+    {
+      Result = 2;
+    }
+    else
+    {
+      snprintf(Path, 0x77, "%s/%s/%s%s", Folder->Path,
+               FOLDER_ITEM(Folder, Index), "text", ".rtf");
+
+      File = fopen(Path, "wb");
+
+      if (File != NULL)
+      {
+        fwrite(Text, 1, (int)Length, File);
+        Result = 0;
+        fclose(File);
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Full path of item <Index> without its extension, plus its type.  */
+int cMemoryGetItem(unsigned short Pool, short Handle, short Index,
+                   char Length, char *Path, unsigned char *Type)
+{
+  int             Result;
+  void           *Base;
+  FOLDER_HANDLE  *Folder;
+  char            FolderName[0x54];
+  char            LocalName[0x20];
+  char            Extension[5];
+
+  Result = cMemoryGetPointer(Pool, Handle, &Base);
+
+  *Type = 0;
+  *Path = 0;
+
+  if (Result == 0)
+  {
+    Folder = (FOLDER_HANDLE *)Base;
+
+    if ((Index < 1) || (Folder->Count < Index))
+    {
+      Result = 2;
+    }
+    else
+    {
+      if (cMemoryCheckFilename(FOLDER_ITEM(Folder, Index), FolderName,
+                               LocalName, Extension) == 0)
+      {
+        *Type = cMemoryFindType(Extension);
+
+        snprintf(Path, Length, "%s%s/%s", Folder->Path, FolderName,
+                 LocalName);
+      }
+      else
+      {
+        Result = 2;
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Load the icon of the <Index>th entry of a folder straight from disk,
+ *  as "<folder><name>/icon.rgf", into a fresh handle of the current
+ *  program.
+ */
+int cMemoryGetIcon(char *Folder, char Index, void **Icon)
+{
+  int             Result = 2;
+  unsigned short  Program = CurrentProgramId();
+  char            Path[120];
+  char            Name[FOLDER_NAME_SIZE];
+  short           Handle;
+  void           *Buffer;
+  FILE           *File;
+  long            Size;
+  size_t          Got;
+
+  cMemoryGetSubFolderName((int)Index, FOLDER_NAME_SIZE, Folder, Name);
+
+  if (Name[0] != 0)
+  {
+    snprintf(Path, 0x77, "%s%s/%s%s", Folder, Name, "icon", ".rgf");
+
+    File = fopen(Path, "rb");
+
+    if (File != NULL)
+    {
+      fseek(File, 0, SEEK_END);
+      Size = ftell(File);
+      rewind(File);
+
+      if (cMemoryAlloc(Program, HANDLE_KIND_DATA, (unsigned int)Size,
+                       &Buffer, &Handle) == 0)
+      {
+        Got = fread(Buffer, 1, (size_t)Size, File);
+
+        if (Got == (size_t)Size)
+        {
+          *Icon  = Buffer;
+          Result = 0;
+        }
+      }
+
+      fclose(File);
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Read "<program folder><name>.rgf" into <Buffer>, at most <Size>
+ *  bytes.  Returns 0 on success.
+ */
+int cMemoryGetImage(char *Name, short Size, void *Buffer)
+{
+  int    Result = 2;
+  char   Path[120];
+  int    File;
+
+  if (ConstructFilename(CurrentProgramId(), Name, Path, ".rgf") == 0)
+  {
+    File = open(Path, O_RDONLY);
+
+    if (File > 2)
+    {
+      read(File, Buffer, (int)Size);
+      close(File);
+      Result = 0;
+    }
+  }
+
+  return Result;
+}
+
+
+/*  The remembered folder of a program, the same string ConstructFilename
+ *  falls back to.  This is what the UI shows as a resource path.
+ */
+void cMemoryGetResourcePath(unsigned short Program, char *Path, char Length)
+{
+  snprintf(Path, (int)Length, "%s",
+           MemoryInstance + OFF_PROGRAM_FOLDER + Program * 0x54);
+}
+
+
+/*  Build a path from a program-relative name.
+ *
+ *  A name that starts with '.', '/', '~' or '"' is taken as it is (it is
+ *  already absolute or explicitly relative), everything else is prefixed
+ *  with the program's folder.  0x22 is a double quote, written this way
+ *  because the project's brace checker mis-parses a quoted '"'.
+ */
+void cMemoryFilename(unsigned short Program, char *Name, char *Extension,
+                     char Length, char *Path)
+{
+  if ((Name[0] == '.') || (Name[0] == '/') ||
+      (Name[0] == '~') || (Name[0] == 0x22))
+  {
+    snprintf(Path, (int)Length, "%s%s", Name, Extension);
+  }
+  else
+  {
+    snprintf(Path, (int)Length, "%s%s%s",
+             MemoryInstance + OFF_PROGRAM_FOLDER + Program * 0x54,
+             Name, Extension);
+  }
+}
+
+
+/*  Like cMemoryFindSubFolders but ordered with the C library's
+ *  alphasort() instead of the browser's own comparator.
+ */
+int cMemoryFindFiles(char *Folder)
+{
+  struct dirent **List;
+  int             Count;
+  int             i;
+  unsigned char   Result = 0;
+
+  Count = scandir(Folder, &List, NULL, alphasort);
+
+  if (Count >= 0)
+  {
+    for (i = 0; i < Count; i++)
+    {
+      if ((List[i]->d_name[0] != '.') &&
+          !((List[i]->d_name[0] == 'C') &&
+            (List[i]->d_name[1] == 'V') &&
+            (List[i]->d_name[2] == 'S')))
+      {
+        Result++;
+      }
+
+      free(List[i]);
+    }
+
+    free(List);
+  }
+
+  return Result;
+}
+
+
+/*  Is a removable medium mounted?  <Media>[0] is 'm' for the SD card and
+ *  's' for the USB stick.  Returns 0 when the matching mount point is
+ *  present, 2 otherwise.
+ */
+int cMemoryGetMediaName(char *Media)
+{
+  int             Result = 2;
+  FILE           *Mounts;
+  struct mntent  *Entry;
+
+  Mounts = setmntent("/proc/mounts", "r");
+
+  while ((Entry = getmntent(Mounts)) != NULL)
+  {
+    if ((Media[0] == 'm') && (strcmp(Entry->mnt_dir, "/media/card") == 0))
+    {
+      Result = 0;
+    }
+
+    if ((Media[0] == 's') && (strcmp(Entry->mnt_dir, "/media/usb") == 0))
+    {
+      Result = 0;
+    }
+  }
+
+  endmntent(Mounts);
+
+  return Result;
+}
+
+
+/*  Split recent-file entry <Index> (1..10) into a full path, the bare
+ *  name and the type.  Both strings are truncated to <Length> with the
+ *  0x7F marker.
+ */
+int cMemoryGetCacheName(char Index, char Length, char *Path, char *Name,
+                        unsigned char *Type)
+{
+  int             Result = 2;
+  char            Local[120];
+  char            Folder[0x54];
+  char            LocalName[0x20];
+  char            Extension[5];
+
+  *Path = 0;
+  *Name = 0;
+  *Type = 0;
+
+  if ((Index > 0) && (Index < (CACHE_ENTRIES + 1)))
+  {
+    snprintf(Local, 0x78, "%s", MEMORY_CACHE_1(Index));
+
+    if (cMemoryCheckFilename(Local, Folder, LocalName, Extension) == 0)
+    {
+      snprintf(Path, (int)Length, "%s", Local);
+
+      if (Length > 1)
+      {
+        if ((size_t)Length <= strlen(LocalName))
+        {
+          LocalName[Length - 2] = NAME_TRUNCATED;
+          LocalName[Length - 1] = 0;
+        }
+
+        snprintf(Name, (int)Length, "%s", LocalName);
+
+        *Type  = cMemoryFindType(Extension);
+        Result = 0;
+      }
+    }
+  }
+
+  return Result;
+}
+
+
+/*  Number of non-empty entries in the recent-file list.  */
+int cMemoryGetCacheFiles(void)
+{
+  unsigned char  Count = 0;
+  int            i;
+
+  for (i = 0; i < CACHE_ENTRIES; i++)
+  {
+    if (MEMORY_CACHE(i)[0] != 0)
+    {
+      Count++;
+    }
+  }
+
+  return (int)Count;
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  The FILENAME bytecode family                                       */
+/* ------------------------------------------------------------------ */
+
+/*  Dispatcher for the FILENAME opcode (0xC6).  It is the string-side
+ *  companion of cMemoryFile: it answers existence and size questions,
+ *  splits names, packs and unpacks .raf archives and hands out the
+ *  program folder.
+ *
+ *  All output strings are handles: the operand decoder leaves the
+ *  handle number in VM_HANDLE, so each result is resized through it
+ *  before being written.
+ */
+void cMemoryFileName(void)
+{
+  unsigned short  Program = CurrentProgramId();
+  unsigned char   SubCode = *(unsigned char *)PrimParPointer();
+  char           *Name;
+  char           *Extension;
+  char           *Folder;
+  char           *Buffer;
+  char            Length;
+  char            WriteLength;
+  char            Found;
+  int             Size;
+  int             Count;
+  short           FolderHandle;
+  short           BufferHandle;
+  short           ExtensionHandle;
+  char            Path[120];
+  char            LocalFolder[0x54];
+  char            LocalName[0x20];
+  char            LocalExtension[5];
+  char            Command[270];
+  struct stat     Info;
+
+  switch (SubCode)
+  {
+    /*  Does the file exist?  */
+    case 0x10:
+      Name = (char *)PrimParPointer();
+
+      cMemoryFilename(Program, Name, "", 0x77, Path);
+
+      Found = 0;
+
+      if (stat(Path, &Info) == 0)
+      {
+        Found = 1;
+      }
+
+      *(unsigned char *)PrimParPointer() = Found;
+      break;
+
+    /*  Size of a file or folder: entry count and kilobytes.  */
+    case 0x11:
+      Name = (char *)PrimParPointer();
+
+      cMemoryFilename(Program, Name, "", 0x77, Path);
+
+      Size = cMemoryFindSize(Path, &Count);
+
+      *(int *)PrimParPointer() = Count;
+      *(int *)PrimParPointer() = Size;
+      break;
+
+    /*  Split a path into folder, name and extension, into three handles. */
+    case 0x12:
+      Name      = (char *)PrimParPointer();
+      Length    = *(char *)PrimParPointer();
+      Folder    = (char *)PrimParPointer();
+      FolderHandle = VM_HANDLE;
+      Buffer    = (char *)PrimParPointer();
+      BufferHandle = VM_HANDLE;
+      Extension = (char *)PrimParPointer();
+      ExtensionHandle = VM_HANDLE;
+
+      FindName(Name, LocalFolder, LocalName, LocalExtension);
+
+      WriteLength = Length;
+
+      if (FolderHandle >= 0)
+      {
+        Size = (int)strlen(LocalFolder) + 1;
+
+        if (Size > 0)
+        {
+          Folder = (char *)VmMemoryResize(FolderHandle, Size);
+        }
+
+        WriteLength = (char)Size;
+      }
+
+      snprintf(Folder, (int)WriteLength, "%s", LocalFolder);
+
+      WriteLength = Length;
+
+      if (BufferHandle >= 0)
+      {
+        Size = (int)strlen(LocalName) + 1;
+
+        if (Size > 0)
+        {
+          Buffer = (char *)VmMemoryResize(BufferHandle, Size);
+        }
+
+        WriteLength = (char)Size;
+      }
+
+      snprintf(Buffer, (int)WriteLength, "%s", LocalName);
+
+      WriteLength = Length;
+
+      if (ExtensionHandle >= 0)
+      {
+        Size = (int)strlen(LocalExtension) + 1;
+
+        if (Size > 0)
+        {
+          Extension = (char *)VmMemoryResize(ExtensionHandle, Size);
+        }
+
+        WriteLength = (char)Size;
+      }
+
+      snprintf(Extension, (int)WriteLength, "%s", LocalExtension);
+      break;
+
+    /*  Join three strings into a path, into the fourth handle.  */
+    case 0x13:
+      Folder    = (char *)PrimParPointer();
+      Buffer    = (char *)PrimParPointer();
+      Extension = (char *)PrimParPointer();
+      Length    = *(char *)PrimParPointer();
+      Name      = (char *)PrimParPointer();
+      BufferHandle = VM_HANDLE;
+
+      snprintf(Path, 0x77, "%s/%s%s", Folder, Buffer, Extension);
+
+      WriteLength = Length;
+
+      if (BufferHandle >= 0)
+      {
+        Size = (int)strlen(Path) + 1;
+
+        if (Size > 0)
+        {
+          Name = (char *)VmMemoryResize(BufferHandle, Size);
+        }
+
+        WriteLength = (char)Size;
+      }
+
+      snprintf(Name, (int)WriteLength, "%s", Path);
+      break;
+
+    /*  Is the name valid?  */
+    case 0x14:
+      Name = (char *)PrimParPointer();
+
+      Found = 0;
+
+      if (cMemoryCheckFilename(Name, NULL, NULL, NULL) == 0)
+      {
+        Found = 1;
+      }
+
+      *(unsigned char *)PrimParPointer() = Found;
+      break;
+
+    /*  Pack a folder into <folder><name>.raf with tar.  */
+    case 0x15:
+      Name = (char *)PrimParPointer();
+
+      FindName(Name, LocalFolder, LocalName, LocalExtension);
+
+      snprintf(Command, 270, "tar -cz -f %s%s%s -C %s %s%s &> /dev/null",
+               LocalFolder, LocalName, ".raf", LocalFolder, LocalName,
+               LocalExtension);
+
+      system(Command);
+      sync();
+      break;
+
+    /*  Unpack a .raf archive.  */
+    case 0x16:
+      Name = (char *)PrimParPointer();
+
+      FindName(Name, LocalFolder, LocalName, LocalExtension);
+
+      snprintf(Command, 270, "tar -xz -f %s%s%s -C %s &> /dev/null",
+               LocalFolder, LocalName, ".raf", LocalFolder);
+
+      system(Command);
+      sync();
+      break;
+
+    /*  The program's folder, trailing slash removed.  */
+    case 0x17:
+      Length = *(char *)PrimParPointer();
+      Name   = (char *)PrimParPointer();
+      BufferHandle = VM_HANDLE;
+
+      cMemoryGetResourcePath(Program, Path, 0x77);
+
+      Size = (int)strlen(Path);
+
+      if ((Size > 0) && (Path[Size - 1] == '/'))
+      {
+        Path[Size - 1] = 0;
+        Size--;
+      }
+
+      WriteLength = Length;
+
+      if (BufferHandle >= 0)
+      {
+        Size++;
+
+        if (Size > 0)
+        {
+          Name = (char *)VmMemoryResize(BufferHandle, Size);
+        }
+
+        WriteLength = (char)Size;
+      }
+
+      if (Name != NULL)
+      {
+        snprintf(Name, (int)WriteLength, "%s", Path);
+      }
+      break;
+
+    default:
+      break;
+  }
+}
