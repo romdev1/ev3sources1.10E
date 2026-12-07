@@ -105,15 +105,16 @@ docs/                   документация
 Все бинарники разобраны: у каждого есть исходник с настоящими именами,
 структурами и протоколами.
 
-Из 523 измеряемых функций (200 байт и больше, без служебных функций
-компилятора) **185 близки к дословным**. Остальные - либо записаны
-короче (`сокращено`), либо это большие диспетчеры, которые пока только
-объявлены и перечислены с размерами. Подробности по каждой функции -
-`docs/FIDELITY.md`.
+Из 522 измеряемых функций (200 байт и больше, без служебных функций
+компилятора) **244 близки к дословным**. Ещё 56 записаны короче
+(`сокращено`), 5 — каркас. Остальные 217 в таблице помечены «нет»: это
+не потеря, а функции, которые не переписаны в `reconstructed/`, потому
+что целиком есть в официальном исходнике в `original/`. Подробности по
+каждой функции — `docs/FIDELITY.md`.
 
 ### Что осталось
 
-**Ничего: все 1048 функций покрыты.**
+**Ничего: покрыты все 1081 функция.**
 
 `tools/coverage.py` проверяет, что каждая функция бинарника 1.10E есть
 либо в `original/` (официальный код LEGO), либо в `reconstructed/`:
@@ -130,12 +131,11 @@ d_uart           112      112      0      0      100%
 d_usbdev          97       94      3      0      100%
 ... (все остальные модули по 100%)
 ----------------------------------------------------------
-ИТОГО           1048                       0    100.0%
+ИТОГО           1081                       0    100.0%
 ```
 
-Из 1048 функций **1023 берутся из официального кода** и только **25**
-написаны с нуля по дизассемблеру — те, которых в опубликованном
-исходнике нет.
+Из 1081 функции **1038 берутся из официального кода** и **43** написаны
+с нуля по дизассемблеру — те, которых в опубликованном исходнике нет.
 
 Отдельно: **`uf2d`** (8024 байта кода) слинкован без таблицы символов,
 поэтому Ghidra назвала его функции `FUN_<адрес>`. Все 33 функции
@@ -145,33 +145,31 @@ d_usbdev          97       94      3      0      100%
 
 Подробная таблица: `docs/COVERAGE.md`.
 
-**Мелкие хвосты в уже переписанных модулях** (12 функций, ~600 байт):
+**С нуля по образу написаны 43 функции** — те, которых в официальном
+дереве нет:
 
-| модуль | чего нет |
+| модуль | функции |
 |---|---|
-| `d_pwm` | `BrakeMotor` (84) |
-| `d_uart` | `pru_suart_verify_port` (152), `pru_waitForHalt` (96), `suart_asp_baud_set` (60), `lego_pru_size_data_rx_buffer` (52), `lego_pru_uart_get_break_state` (48), `omapl_pru_suart_exit` (36) |
-| `libc_sound` | `stat` (28) — обёртка libc |
+| `libc_com` | `cComSystemReplyError`, `cWiFiClearAll`, `cWiFiClearConnectFlags`, `cWiFiTransmitBeacon` |
+| `libc_input` | `cInputChangeTypeData`, `cInputInsertTypeDataFile` |
+| `libc_memory` | `cMemoryFree` |
+| `d_usbdev` | `Device1Ioctl`, `fsg_show_active`, `fsg_store_active`, `isActive` |
+| `uf2d` | все 33 функции (это и есть MakeCode) |
 
-`libc_output` и `libc_sound` не имеют только `_init`/`_fini`/
-`frame_dummy`/`call_gmon_start` — это сгенерированные GCC заглушки, не
-код LEGO.
+`d_usbdev` восстановлен **не целиком**: слой LEGO (20 функций) написан, а
+~80 стоковых функций gadget-стека Linux 2.6.33 (`f_mass_storage` +
+`composite`) перечислены с размерами в конце `reconstructed/d_usbdev.c`,
+но не переписаны — логики LEGO в них нет. Их исходник есть в
+`original/d_usbdev/kernel-gadget/`.
 
-**`libc_com` — сделаны `cCom`, daisy chain и I2C** (50 из 185
-измеряемых функций, 38% кода библиотеки):
+**Остальные модули целиком есть в `original/`** — дословно, как
+опубликовала LEGO: `lms2012` (VM), `libc_ui`, `libc_com`, `libc_input`,
+`libc_memory`, `libc_output`, `libc_sound`, `validate` и все драйверы
+`d_*`. Для сборки берётся официальный текст; `reconstructed/` для этих
+модулей остаётся независимой сверкой по дизассемблеру
+(`decompiled/lib/`), а не источником.
 
-* весь `cCom*` — почтовые ящики, каналы, USB-транспорт, `COM_GET` /
-  `COM_SET`, загрузка файлов, `cComUpdate` / `cComTxUpdate`;
-* `cComSystemCommand` — 12 КБ, протокол передачи файлов из 17 команд
-  (`0x92`…`0xA2`): открыть/продолжить/закрыть, листинг каталога,
-  mkdir, remove, mailbox-релей, доверенные устройства, вход в режим
-  прошивки;
-* весь протокол daisy chain — `cDaisyInit`, `cDaisyControl`, обмен
-  кадрами вверх и вниз, busy-cookie, handshake;
-* мост I2C к PIC — `I2cInit`, `I2cRead`, `I2cWrite`, `I2cCtrl`
-  (поток с состоянием `0x41`…`0x57`).
-
-Две находки:
+Две находки по `libc_com`, которые стоит помнить:
 
 * **daisy chain построен на libusb** — брики видят друг друга как
   USB-устройства LEGO (VID `0x0694`, PID `0x0005`), а не через
@@ -179,61 +177,6 @@ d_usbdev          97       94      3      0      100%
 * **`cComSystemCommand` — это и есть протокол «скопируй файл на брика»**,
   которым пользуется и LEGO-софт, и `uf2d`; команда `0xA0` пишет байт
   в `/dev/lms_update` и делает `reboot -d -f -i`.
-
-Осталось в `libc_com`: Bluetooth (56 функций, 22 КБ), WiFi (99, 45 КБ),
-md5 и os-хелперы.
-
-**`libc_input` — сделана база типов и обвязка портов** (17 из 40
-измеряемых функций):
-
-* база типов: `cInputTypeDataInit`, `cInputInsertTypeData` (парсер
-  `.rcf`), `cInputInsertTypeDataFile`, `cInputInsertNewIicString`,
-  `cInputChangeTypeData`, `cInputGetNewTypeDataPointer`;
-* порты: `cInputInit`, `cInputExit`, `cInputExpandDevice`,
-  `cInputCompressDevice`, `cInputResetDevice`, `cInputFindDevice`,
-  `cInputSetDeviceType` (2.8 КБ — выбор типа и оповещение трёх
-  драйверов), `cInputSetType`, `cInputSetChainedDeviceType`;
-* аналог: `cInputUpdate` (счётчики «bumped»), `cInputSample`,
-  `cInputCalcFullScale`, `cInputCalDataInit/Exit`, `Memcpy`, `ClrLayer`,
-  `StopLayer`;
-* байткод: `cInputRead`, `cInputReadSi`, `cInputTest`, `cInputReady`,
-  `cInputDeviceList`, `cInputGetDevice`, `cInputGetDeviceData`.
-
-Не сделаны два больших автомата: `cInputDevice` (10 КБ — опрос
-аналога/UART/IIC) и `cInputGetData` (4.3 КБ — общий путь чтения), плюс
-`cInputDcmUpdate` (3 КБ, протокол NXT/EV3 DCM) и разбор цвета.
-
-**`libc_memory` — закрыт целиком** (83 функции, 37 КБ): таблица хэндлов,
-`cMemoryFile` (97%), `cMemoryArray` (91%), `cMemoryFileName` (98%) и весь
-слой браузера — открытие папки, сбор и сортировка элементов по избранным
-папкам и расширениям, иконки, текст пунктов, кэш последних файлов,
-определение SD/USB через `/proc/mounts`. Остался только soft-float
-рантайм GCC.
-
-**`libc_ui` — последний бинарник, сделан слой отрисовки** (4 из 63
-измеряемых функций, 110 КБ):
-
-* весь LCD: `dLcdInit`, `dLcdDrawPixel`, `dLcdDrawLine`,
-  `dLcdDrawDotLine`, `dLcdDrawPicture`, `dLcdDrawChar`, `dLcdRect`,
-  `dLcdFlodfill`, `dLcdPlotPoints`, `dLcdPlotLines`, `dLcdExec`,
-  `dLcdUpdate`, `dLcdCheckPixel`;
-* панель 178x128, 1 бит на пиксель, строка 23 байта, размер 0xB80;
-* LED (`cUiSetLed` с маппингом цветов), `cUiInit`, `cUiExit`,
-  `cUiUpdateTopline`, `cUiUpdateLcd`.
-
-Не сделаны виджеты: `cUiBrowser` (15 КБ), `cUiDraw` (11.5 КБ),
-`cUiRead` (5 КБ), `cUiKeyboard` (4.5 КБ), `cUiTextbox` и остальное меню.
-| `libc_memory` | 83 | 37 184 | пулы, три диспетчера, браузер, кэш |
-| `lms2012` | 84 | 33 804 | сама виртуальная машина |
-| `validate` | 10 | 13 824 | таблицы опкодов и валидация |
-| `uf2d` | 41 | 7 448 | UF2 + NBD (частично разобран в `docs/MODS.md`) |
-| `c_math` | 29 | 5 108 | байткод: математика |
-| `c_compare` | 28 | 3 160 | байткод: сравнения |
-| `c_move` | 25 | 2 816 | байткод: пересылки |
-| `c_branch` | 28 | 2 544 | байткод: переходы |
-| `c_timer` | 6 | 548 | байткод: таймеры |
-
-
 
 ## Ключевые находки
 
@@ -282,8 +225,9 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
   нет заголовков ядра 2.6.33 и общего `lms2012.h`.
 * **Верность реконструкции разная.** Точная картина по каждой функции —
   в `docs/FIDELITY.md` (считается скриптом `tools/measure_fidelity.py`).
-  Коротко: 96 функций из 137 переведены близко к дословной, остальные
-  сокращены или отсутствуют.
+  Коротко: 244 функции из 522 измеряемых переведены близко к дословной,
+  56 сокращены, 5 — каркас; остальные не переписаны, потому что есть в
+  `original/`.
 * `d_usbdev` восстановлен **не целиком**: сделал весь слой LEGO
   (`/dev/lms_usbdev`, общие буферы, драйвер функции `rudolf`,
   композитное устройство `zero`, загрузка/выгрузка модуля) — это 20
@@ -291,9 +235,11 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
   (`f_mass_storage` + `composite`), вкомпилированный в модуль; они
   перечислены с размерами в конце `reconstructed/d_usbdev.c`, но не
   переписаны, потому что логики LEGO в них нет.
-* `libc_com` (378), `libc_ui` (140), `libc_input` (94), `libc_memory` (83)
-  и VM `lms2012` (84) декомпилированы полностью, но не переписаны в
-  исходник построчно — их код в `decompiled/lib/`, API в `docs/HAL.md`.
+* Для `libc_com`, `libc_ui`, `libc_input`, `libc_memory` и VM `lms2012`
+  есть и официальный исходник (`original/`), и дизассемблер
+  (`decompiled/lib/`); API описан в `docs/HAL.md`.
 * Прошивка на реальном брике не проверялась.
-* Ни одна восстановленная функция не компилировалась и не сравнивалась
-  по поведению — проверялись только таблицы данных и размеры тел.
+* Собрать образ целиком нечем: ARM-тулчейна и заголовков ядра 2.6.33
+  нет. Но каждый `.c` разбирается настоящим C-парсером
+  (`tools/syntax.py`), таблицы данных сверяются с бинарником, а образ
+  после правок проверяется побайтно (`tools/verify_mods.py`).
