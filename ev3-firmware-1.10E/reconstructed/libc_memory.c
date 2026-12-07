@@ -2198,6 +2198,474 @@ void cMemoryFile(void)
 
 
 /* ------------------------------------------------------------------ */
+/*  The ARRAY bytecode family                                          */
+/* ------------------------------------------------------------------ */
+
+/*  Dispatcher for the ARRAY opcode (0xC1).  Handles creation, resize,
+ *  fill, copy, bulk init, size and raw content access.  EXIST, SPLIT and
+ *  MERGE are not handled here and leave Status at 0x1000.
+ *
+ *  An array handle is a normal data handle whose header carries the
+ *  element width in ElementSize and the element count in Index.
+ */
+void cMemoryArray(void)
+{
+  unsigned int    Status = 0x1000;
+  unsigned short  Program = CurrentProgramId();
+  int             Ip      = GetObjectIp();
+  unsigned char   SubCode = *(unsigned char *)PrimParPointer();
+  short           Handle;
+  short           SourcePool;
+  short           DestinationPool;
+  short           DestinationHandle;
+  int             Start;
+  int             Count;
+  int             Index;
+  int             Value;
+  int             ElementSize;
+  int             NewCount;
+  int             TotalBytes;
+  int             i;
+  void           *Base;
+  void           *Source;
+  void           *Destination;
+  void           *Buffer;
+  HANDLE_HEADER  *Header;
+
+  switch (SubCode)
+  {
+    /*  DELETE  */
+    case DELETE:
+      Handle = *(short *)PrimParPointer();
+
+      cMemoryFreeHandle(Program, Handle);
+      Status = 0x100;
+      break;
+
+    /*  CREATE8  */
+    case CREATE8:
+      Count = *(int *)PrimParPointer();
+
+      if (Count < 0)
+      {
+        Count = 0;
+      }
+
+      ElementSize = 1;
+
+      if (cMemoryAlloc(Program, HANDLE_KIND_DATA, Count + HANDLE_HEADER,
+                       &Base, &Handle) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        Header->Type        = 0;
+        Header->ElementSize = ElementSize;
+        Header->Index       = Count;
+
+        Status = 0x100;
+      }
+      else
+      {
+        Status = 0x8000;
+      }
+
+      *(short *)PrimParPointer() = Handle;
+      break;
+
+    /*  CREATE16  */
+    case CREATE16:
+      Count = *(int *)PrimParPointer();
+
+      ElementSize = 2;
+
+      if (cMemoryAlloc(Program, HANDLE_KIND_DATA,
+                       Count * ElementSize + HANDLE_HEADER,
+                       &Base, &Handle) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        Header->Type        = 1;
+        Header->ElementSize = ElementSize;
+        Header->Index       = Count;
+
+        Status = 0x100;
+      }
+      else
+      {
+        Status = 0x8000;
+      }
+
+      *(short *)PrimParPointer() = Handle;
+      break;
+
+    /*  CREATE32  */
+    case CREATE32:
+      Count = *(int *)PrimParPointer();
+
+      ElementSize = 4;
+
+      if (cMemoryAlloc(Program, HANDLE_KIND_DATA,
+                       Count * ElementSize + HANDLE_HEADER,
+                       &Base, &Handle) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        Header->Type        = 2;
+        Header->ElementSize = ElementSize;
+        Header->Index       = Count;
+
+        Status = 0x100;
+      }
+      else
+      {
+        Status = 0x8000;
+      }
+
+      *(short *)PrimParPointer() = Handle;
+      break;
+
+    /*  CREATEF  */
+    case CREATEF:
+      Count = *(int *)PrimParPointer();
+
+      ElementSize = 4;
+
+      if (cMemoryAlloc(Program, HANDLE_KIND_DATA,
+                       Count * ElementSize + HANDLE_HEADER,
+                       &Base, &Handle) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        Header->Type        = 3;
+        Header->ElementSize = ElementSize;
+        Header->Index       = Count;
+
+        Status = 0x100;
+      }
+      else
+      {
+        Status = 0x8000;
+      }
+
+      *(short *)PrimParPointer() = Handle;
+      break;
+
+    /*  RESIZE  */
+    case RESIZE:
+      Handle = *(short *)PrimParPointer();
+      Count  = *(int *)PrimParPointer();
+
+      if (cMemoryResize(Program, Handle, Count) == NULL)
+      {
+        Status = 0x8000;
+      }
+      else
+      {
+        Status = 0x100;
+      }
+      break;
+
+    /*  FILL  */
+    case FILL:
+      Handle = *(short *)PrimParPointer();
+
+      if (cMemoryGetPointer(Program, Handle, &Base) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+        Index  = Header->Index;
+
+        switch (Header->Type)
+        {
+          case 0:
+            Value = *(unsigned char *)PrimParPointer();
+
+            for (i = 0; i < Index; i++)
+            {
+              ((unsigned char *)Header->Data)[i] = (unsigned char)Value;
+            }
+
+            Status = 0x100;
+            break;
+
+          case 1:
+            Value = *(unsigned short *)PrimParPointer();
+
+            for (i = 0; i < Index; i++)
+            {
+              ((unsigned short *)Header->Data)[i] = (unsigned short)Value;
+            }
+
+            Status = 0x100;
+            break;
+
+          case 2:
+          case 3:
+            Value = *(int *)PrimParPointer();
+
+            for (i = 0; i < Index; i++)
+            {
+              ((int *)Header->Data)[i] = Value;
+            }
+
+            Status = 0x100;
+            break;
+        }
+      }
+      break;
+
+    /*  COPY  */
+    case COPY:
+      Handle            = *(short *)PrimParPointer();
+      DestinationHandle = *(short *)PrimParPointer();
+
+      Status = 0x8000;
+
+      if ((cMemoryGetPointer(Program, Handle, &Source) == 0) &&
+          (cMemoryGetPointer(Program, DestinationHandle, &Base) == 0) &&
+          (((HANDLE_HEADER *)Source)->Type == ((HANDLE_HEADER *)Base)->Type))
+      {
+        Count  = ((HANDLE_HEADER *)Source)->Index;
+        Status = 0x100;
+
+        if (cMemoryResize(Program, DestinationHandle, Count) == NULL)
+        {
+          Status = 0x8000;
+        }
+
+        if ((Status == 0x100) &&
+            (cMemoryGetPointer(Program, DestinationHandle, &Base) == 0))
+        {
+          TotalBytes = ((HANDLE_HEADER *)Source)->ElementSize * Count;
+
+          memcpy(((HANDLE_HEADER *)Base)->Data,
+                 ((HANDLE_HEADER *)Source)->Data, TotalBytes);
+        }
+        else
+        {
+          Status = 0x8000;
+        }
+      }
+      break;
+
+    /*  INIT8  */
+    case INIT8:
+      Handle = *(short *)PrimParPointer();
+      Start  = *(int *)PrimParPointer();
+      Count  = *(int *)PrimParPointer();
+
+      Status = 0x8000;
+
+      if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
+          (Start >= 0) &&
+          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        for (; Count != 0; Count--)
+        {
+          ((unsigned char *)Header->Data)[Start] =
+              *(unsigned char *)PrimParPointer();
+          Start++;
+        }
+
+        Status = 0x100;
+      }
+      break;
+
+    /*  INIT16  */
+    case INIT16:
+      Handle = *(short *)PrimParPointer();
+      Start  = *(int *)PrimParPointer();
+      Count  = *(int *)PrimParPointer();
+
+      Status = 0x8000;
+
+      if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
+          (Start >= 0) &&
+          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        for (; Count != 0; Count--)
+        {
+          ((unsigned short *)Header->Data)[Start] =
+              *(unsigned short *)PrimParPointer();
+          Start++;
+        }
+
+        Status = 0x100;
+      }
+      break;
+
+    /*  INIT32 and INITF  */
+    case INIT32:
+    case INITF:
+      Handle = *(short *)PrimParPointer();
+      Start  = *(int *)PrimParPointer();
+      Count  = *(int *)PrimParPointer();
+
+      Status = 0x8000;
+
+      if ((cMemoryGetPointer(Program, Handle, &Base) == 0) &&
+          (Start >= 0) &&
+          ((Start + Count) <= ((HANDLE_HEADER *)Base)->Index))
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        for (; Count != 0; Count--)
+        {
+          ((int *)Header->Data)[Start] = *(int *)PrimParPointer();
+          Start++;
+        }
+
+        Status = 0x100;
+      }
+      break;
+
+    /*  SIZE  */
+    case SIZE:
+      Handle = *(short *)PrimParPointer();
+      Count  = 0;
+
+      if (cMemoryGetPointer(Program, Handle, &Base) == 0)
+      {
+        Count = ((HANDLE_HEADER *)Base)->Index;
+      }
+
+      *(int *)PrimParPointer() = Count;
+      Status = 0x100;
+      break;
+
+    /*  READ_CONTENT - copy raw bytes out of an array into a buffer.  */
+    case READ_CONTENT:
+      SourcePool = *(short *)PrimParPointer();
+      Handle     = *(short *)PrimParPointer();
+      Start      = *(int *)PrimParPointer();
+      Count      = *(int *)PrimParPointer();
+      Buffer     = PrimParPointer();
+
+      Status = 0x8000;
+
+      if (SourcePool == -1)
+      {
+        SourcePool = Program;
+      }
+
+      if (cMemoryGetPointer(SourcePool, Handle, &Base) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+
+        if (VM_HANDLE >= 0)
+        {
+          Buffer = VmMemoryResize(VM_HANDLE, Count);
+        }
+
+        TotalBytes = Header->Index * Header->ElementSize;
+
+        if ((Start >= 0) && (Buffer != NULL))
+        {
+          i = 0;
+
+          while ((i < Count) && (Start < TotalBytes))
+          {
+            ((unsigned char *)Buffer)[i] = Header->Data[Start];
+            i++;
+            Start++;
+          }
+
+          while (i < Count)
+          {
+            ((unsigned char *)Buffer)[i] = 0;
+            i++;
+          }
+
+          Status = 0x100;
+        }
+      }
+      break;
+
+    /*  WRITE_CONTENT - grow the array and copy raw bytes into it.  */
+    case WRITE_CONTENT:
+      DestinationPool = *(short *)PrimParPointer();
+      Handle          = *(short *)PrimParPointer();
+      Start           = *(int *)PrimParPointer();
+      Count           = *(int *)PrimParPointer();
+      Buffer          = PrimParPointer();
+
+      Status = 0x8000;
+
+      if (DestinationPool == -1)
+      {
+        DestinationPool = Program;
+      }
+
+      if (cMemoryGetPointer(DestinationPool, Handle, &Base) == 0)
+      {
+        Header      = (HANDLE_HEADER *)Base;
+        ElementSize = Header->ElementSize;
+
+        if (ElementSize != 0)
+        {
+          NewCount   = (Start + Count + ElementSize - 1) / ElementSize;
+          TotalBytes = NewCount * ElementSize;
+
+          Destination = cMemoryResize(DestinationPool, Handle, NewCount);
+
+          if ((Destination != NULL) && (Start >= 0) && (Buffer != NULL))
+          {
+            i = 0;
+
+            while ((i < Count) && (Start < TotalBytes))
+            {
+              ((unsigned char *)Destination)[Start] =
+                  ((unsigned char *)Buffer)[i];
+              i++;
+              Start++;
+            }
+
+            Status = 0x100;
+          }
+        }
+      }
+      break;
+
+    /*  READ_SIZE - number of bytes an array occupies.  */
+    case READ_SIZE:
+      SourcePool = *(short *)PrimParPointer();
+      Handle     = *(short *)PrimParPointer();
+      Count      = 0;
+
+      Status = 0x8000;
+
+      if (SourcePool == -1)
+      {
+        SourcePool = Program;
+      }
+
+      if (cMemoryGetPointer(SourcePool, Handle, &Base) == 0)
+      {
+        Header = (HANDLE_HEADER *)Base;
+        Count  = Header->Index * Header->ElementSize;
+      }
+
+      *(int *)PrimParPointer() = Count;
+      Status = 0x100;
+      break;
+
+    default:
+      break;
+  }
+
+  if (Status == 0x1000)
+  {
+    SetObjectIp(Ip - 1);
+  }
+
+  SetDispatchStatus(Status);
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  Arrays                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -2407,11 +2875,10 @@ void cMemoryUsage(void)
 /* ------------------------------------------------------------------ */
 /*  Not transcribed                                                    */
 /*                                                                     */
-/*  The file/folder dispatcher, its path helpers and the array         */
-/*  element operations are above.  These entry points are still only   */
-/*  in decompiled/lib/.  Sizes from the symbol table:                  */
+/*  The file/folder and array dispatchers, their path helpers and the    */
+/*  array element operations are above.  These entry points are still    */
+/*  only in decompiled/lib/.  Sizes from the symbol table:               */
 /*                                                                     */
-/*    cMemoryArray              4204   the bytecode ARRAY_* dispatcher */
 /*    cMemoryFileName           2000                                   */
 /*    cMemorySortEntry          1264                                   */
 /*    cMemoryGetCacheName        640                                   */

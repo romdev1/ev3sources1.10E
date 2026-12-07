@@ -344,7 +344,7 @@
 | libc_input | `cInputInsertTypeDataFile` | 204 | 570 | 66% | сокращено |
 | libc_input | `cInputCalDataExit` | 200 | 304 | 94% | ок |
 | libc_memory | `cMemoryFile` | 8556 | 21251 | 97% | ок |
-| libc_memory | `cMemoryArray` | 4204 | 11662 | 0% | **нет** |
+| libc_memory | `cMemoryArray` | 4204 | 11662 | 91% | ок |
 | libc_memory | `cMemoryFileName` | 2000 | 5113 | 0% | **нет** |
 | libc_memory | `cMemorySortEntry` | 1264 | 2456 | 0% | **нет** |
 | libc_memory | `cMemoryGetSubFolderName` | 792 | 1371 | 84% | ок |
@@ -587,8 +587,11 @@ USB-транспорт, `COM_GET`/`COM_SET`, загрузка файлов,
 `FindName`, `FindDot`, `cMemorySort`, `cMemoryFindType`,
 `cMemoryFindSize`, `cMemoryFindSubFolders`,
 `cMemoryGetSubFolderName`, `cMemoryDeleteSubFolders`,
-`cMemoryFindLogName` и `cMemoryDeleteCacheFile`. Остались
-`cMemoryArray` (4.2 КБ) и слой иконок/проводника.
+`cMemoryFindLogName` и `cMemoryDeleteCacheFile`. Также
+сделан диспетчер массивов `cMemoryArray` (91%): создание
+8/16/32/float, resize, fill, copy, init, size и сырое
+чтение/запись содержимого. Остался слой иконок и
+проводника (`cMemoryFileName`, `cMemoryGetItem*` и т. п.).
 
 ### lms2012 (сама VM)
 
