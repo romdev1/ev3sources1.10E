@@ -249,7 +249,7 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
 | структура файлов | `lint.py` | 0 замечаний |
 | MakeCode в образе | `check_makecode.py` | 8 признаков из 8 |
 | образ отличается только правками | `verify_mods.py` | 3 файла из 1233 |
-| сигнатуры функций | `compare_signatures.py` | 584 из 707 совпадают, 123 структурных |
+| сигнатуры функций | `compare_signatures.py` | 586 из 707 совпадают, 121 структурное |
 | что реально осталось | `gaps.py` | 0 |
 
 Всё вместе — одной командой:

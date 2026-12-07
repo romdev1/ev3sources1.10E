@@ -139,7 +139,9 @@ def strip_name(item):
     "struct file filp *" -> "struct file *"
     "unsigned char Buffer" -> "unsigned char"
     "struct file *" -> "struct file *"   (no name to drop)
+    "char *argv[]" -> "char **"          (an array parameter is a pointer)
     """
+    arrays = item.count("[")
     item = re.sub(r"\[[^\]]*\]", "", item)
     tokens = re.findall(r"[A-Za-z_]\w*|\*", item)
 
@@ -155,7 +157,7 @@ def strip_name(item):
 
     if names:
         del tokens[names[-1]]
-    return " ".join(tokens)
+    return " ".join(tokens + ["*"] * arrays)
 
 
 def params(text):
