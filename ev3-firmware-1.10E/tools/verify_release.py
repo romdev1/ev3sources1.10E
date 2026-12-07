@@ -48,9 +48,14 @@ SLICES = {
     "restore/ev3-fs.bin": None,          # None means "from the stock image"
 }
 
-REQUIRED = sorted(list(IMAGES) + list(SLICES) +
-                  ["boot.scr", "SHA256SUMS.txt",
-                   "README.md", "FLASH-USB.md", "FLASH-SD.md"])
+SD_IMAGES = {
+    "ev3-sd-boot-logo.img": "ev3-logo-only-fs.bin",
+    "ev3-sd-boot.img": "ev3-fs.bin",
+}
+
+REQUIRED = sorted(list(IMAGES) + list(SLICES) + list(SD_IMAGES) +
+                  ["boot.scr", "SHA256SUMS.txt", "README.md",
+                   "FLASH-USB.md", "FLASH-SD.md", "BOOT-SD.md"])
 
 
 def fail(message):
@@ -185,6 +190,35 @@ def main():
         return fail("первые 16 байт ФС совпадают со стоковыми, "
                     "и boot.scr не станет прошивать")
     print("boot.scr: сравнение различает новую ФС и стоковую")
+
+    #  7. bootable SD images: parsed by a separate program that shares no
+    #  code with the builder.
+    for name in sorted(SD_IMAGES):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "verify_sdimage.py"),
+             path_of(name)],
+            capture_output=True, text=True, encoding="utf8", errors="replace")
+        if proc.returncode != 0:
+            print(proc.stdout)
+            return fail("%s: проверка SD-образа не прошла" % name)
+
+        #  The cramfs inside it must be the slice it was built from.
+        data = open(path_of(name), "rb").read()
+        parts = []
+        for i in range(4):
+            base = 0x1BE + i * 16
+            ptype = data[base + 4]
+            start, count = struct.unpack_from("<II", data, base + 8)
+            if ptype and count:
+                parts.append((ptype, start, count))
+        ptype, start, count = parts[1]
+        inside = data[start * 512:start * 512 + count * 512]
+        outside = open(path_of(SD_IMAGES[name]), "rb").read()
+        if inside[:len(outside)] != outside:
+            return fail("%s: cramfs внутри не совпадает с %s"
+                        % (name, SD_IMAGES[name]))
+        print("%-22s SD-образ годен, ФС совпадает с %s"
+              % (name, SD_IMAGES[name]))
 
     print()
     print("ИТОГ: папка release/ готова к использованию.")

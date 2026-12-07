@@ -221,6 +221,8 @@ tools/rebuild.py           распаковка, правки, сборка, п�
 tools/make_release.py      папка release/: два образа + SD-файлы
 tools/mkbootscr.py         boot.scr для загрузчика EV3
 tools/verify_release.py    проверка папки release целиком
+tools/mksdimage.py         загрузочный SD-образ: MBR+FAT16+cramfs
+tools/verify_sdimage.py    разбор SD-образа с нуля
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
 tools/verify_mods.py       доказать, что кроме правок ничего не задето
 tools/make_bootlogo.py     генератор загрузочного логотипа
@@ -247,7 +249,8 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
 ```
 release/README.md       что внутри и что брать
 release/FLASH-USB.md    прошивка через USB, программой LEGO
-release/FLASH-SD.md     прошивка через microSD-карту
+release/FLASH-SD.md     прошивка через microSD: два файла копированием
+release/BOOT-SD.md      загрузка с microSD: записать образ, ничего не пишет
 ```
 
 Собираются и проверяются одной командой:
@@ -258,7 +261,9 @@ python tools\verify_release.py
 ```
 
 `make_release.py` делает два образа: `ev3-logo-only.bin` (только логотип,
-для первого шага) и `ev3-custom.bin` (логотип плюс правка `uf2d`). Правка
+для первого шага) и `ev3-custom.bin` (логотип плюс правка `uf2d`), плюс
+два загрузочных SD-образа, которые позволяют проверить всё вообще без
+записи во флеш. Правка
 `uf2d` по умолчанию в безопасном варианте: убрано отключение накопителя,
 но сохранена секунда, за которую NBD-сервер успевает построить дерево.
 Подробности — в `docs/MODS.md`.

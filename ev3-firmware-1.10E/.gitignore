@@ -1,8 +1,9 @@
 __pycache__/
 *.pyc
 
-#  Generated firmware images and card slices.  They are rebuilt by
-#  tools/make_release.py and are far too large to keep in git; the
-#  checksums in release/SHA256SUMS.txt record what they should be.
+#  Generated firmware images, card slices and SD images.  They are
+#  rebuilt by tools/make_release.py and are far too large to keep in git;
+#  the checksums in release/SHA256SUMS.txt record what they should be.
 release/*.bin
+release/*.img
 release/restore/*.bin

@@ -127,6 +127,17 @@ def main():
                      os.path.join(REL, "ev3-logo-only-fs.bin"))
         print("срезы ФС записаны")
 
+        #  Bootable SD images: the brick boots from the card and writes
+        #  nothing.  One per variant, so the safe test can be done first.
+        for img, slice_name in (("ev3-sd-boot.img", "ev3-fs.bin"),
+                                ("ev3-sd-boot-logo.img",
+                                 "ev3-logo-only-fs.bin")):
+            out = os.path.join(REL, img)
+            run("SD-образ %s" % img,
+                [tool("mksdimage.py"), os.path.join(REL, slice_name), out])
+            run("проверка %s" % img,
+                [tool("verify_sdimage.py"), out])
+
     #  The rollback slice always comes from the stock image.
     slice_cramfs(STOCK, os.path.join(REL, "restore", "ev3-fs.bin"))
     print("restore/ev3-fs.bin записан")
@@ -141,6 +152,7 @@ def main():
     targets = [
         "ev3-logo-only.bin", "ev3-custom.bin",
         "ev3-logo-only-fs.bin", "ev3-fs.bin",
+        "ev3-sd-boot-logo.img", "ev3-sd-boot.img",
         "restore/ev3-fs.bin", "boot.scr",
     ]
     lines = []
