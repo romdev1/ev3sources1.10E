@@ -19,6 +19,9 @@
  *    0xC02C6906  write a port descriptor
  *    0xC03C6903  read a port descriptor
  *    0xC04C6905  start a transfer / fetch the result
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

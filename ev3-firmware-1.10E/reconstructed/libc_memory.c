@@ -22,6 +22,8 @@
  *
  *  Free space is tracked in kilobytes and comes from statvfs() on
  *  /mnt/ramdisk, refreshed at most every 200 calls unless forced.
+ *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
+ *  официальном исходнике LEGO, и здесь они восстановлены по образу.
  */
 
 #include  <stdio.h>

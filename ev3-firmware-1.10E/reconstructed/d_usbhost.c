@@ -7,6 +7,9 @@
  *  the module, writing is accepted and ignored.  Real USB host handling is
  *  done by the kernel's USB stack plus d_usbdev.ko; this module only gives
  *  user space a handle that says "the host driver is loaded".
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

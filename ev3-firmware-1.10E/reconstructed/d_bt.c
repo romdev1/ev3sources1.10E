@@ -13,6 +13,9 @@
  *  Globals, tables, strings and the two magic addresses come from the
  *  binary.  The pin names below are inferred: the module has no strings
  *  for them.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

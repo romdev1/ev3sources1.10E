@@ -26,6 +26,9 @@
  *  status bar and the version/IP banner are transcribed.  The big
  *  widget code (cUiBrowser, cUiDraw, cUiKeyboard, cUiTextbox, ...) is
  *  declared and called as the original does; sizes are listed at the end.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <stdio.h>

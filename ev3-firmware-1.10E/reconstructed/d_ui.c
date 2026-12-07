@@ -9,6 +9,9 @@
  *  A 50 ms timer shifts the 20 bit pattern of each LED one step; a 10 ms
  *  timer samples the six buttons into the shared mmap page, where lms2012
  *  reads them.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

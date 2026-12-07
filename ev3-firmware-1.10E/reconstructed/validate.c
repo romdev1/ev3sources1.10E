@@ -10,6 +10,9 @@
  *
  *  The error index is the byte offset of the first instruction that
  *  failed; zero means the image is valid.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <stdio.h>

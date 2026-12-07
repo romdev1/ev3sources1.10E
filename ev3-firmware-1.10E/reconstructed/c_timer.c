@@ -6,6 +6,9 @@
  *  The VM keeps a millisecond clock and a microsecond clock.  TIMER_WAIT
  *  stores "now + interval", TIMER_READY blocks until that deadline, and
  *  TIMER_READ returns the time since the program started.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <sys/time.h>

@@ -11,6 +11,9 @@
  *
  *  The eight-bit, sixteen-bit and thirty-two-bit variants differ only in
  *  the operand width; the F variants compare floats.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  "lms2012.h"

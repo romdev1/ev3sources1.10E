@@ -19,6 +19,9 @@
  *
  *  All names, tables and constants come from the binary.  The 7268 byte
  *  Device1TimerInterrupt1 is summarised; the rest is reconstructed.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

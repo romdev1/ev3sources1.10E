@@ -20,6 +20,9 @@
  *  The Read/Write opcodes are indexed array accesses: the first
  *  parameter is the array base, the second a signed byte index and the
  *  third the value slot.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  "lms2012.h"

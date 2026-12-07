@@ -6,6 +6,9 @@
  *  Each opcode reads two operands and stores the result in a third.
  *  The integer widths wrap like the ARM arithmetic does; division is the
  *  only one with a defined edge case, see below.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <math.h>

@@ -10,6 +10,9 @@
  *    - names taken verbatim from the symbol table are marked [sym]
  *    - names inferred from context are marked [inferred]
  *    - the four GPIO register offsets are from the AM1808 TRM (see GPIO_*)
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

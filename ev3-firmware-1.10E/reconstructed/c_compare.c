@@ -5,6 +5,9 @@
  *
  *  Each opcode compares two operands and stores 0 or 1 into a third.
  *  The Select variants take a condition first and copy one of two values.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  "lms2012.h"

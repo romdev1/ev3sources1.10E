@@ -63,6 +63,9 @@
  *  Scope: the whole scheduler, the object and program lifecycle, the
  *  parameter decoder, the error log and the small opcodes are
  *  transcribed.  The large opcode groups live in their own files.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <stdio.h>

@@ -28,6 +28,8 @@
  *  Offsets below are the ones that appear in the decompiled code; where
  *  a field's meaning is not certain it is named after its role and the
  *  offset is given in the comment.
+ *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
+ *  официальном исходнике LEGO, и здесь они восстановлены по образу.
  */
 
 #include  <stdio.h>

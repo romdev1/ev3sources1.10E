@@ -15,6 +15,9 @@
  *  An hrtimer (1.5 ms, 0x1E848 ns) feeds the samples to the PWM duty
  *  register; for a plain tone the same timer switches the output off after
  *  the requested duration.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>

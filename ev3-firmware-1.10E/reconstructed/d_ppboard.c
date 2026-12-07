@@ -6,6 +6,9 @@
  *  The module is a stub: it registers nothing, maps nothing and does not
  *  touch the hardware.  It exists only so that insmod/rmmod of the standard
  *  driver set succeeds on boards that have no pp board fitted.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/module.h>

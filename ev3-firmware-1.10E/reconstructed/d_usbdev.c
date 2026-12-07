@@ -34,6 +34,8 @@
  *
  *  Struct layouts below are derived from the offsets that appear in the
  *  decompiled code; the field comments give the offset.
+ *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
+ *  официальном исходнике LEGO, и здесь они восстановлены по образу.
  */
 
 #include  <linux/module.h>

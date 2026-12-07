@@ -27,6 +27,8 @@
  *  every NBD restart it disables the LUN, waits, then re-enables it,
  *  which makes the host re-enumerate the whole device.  See docs/MODS.md
  *  for the patch that changes that.
+ *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
+ *  официальном исходнике LEGO, и здесь они восстановлены по образу.
  */
 
 #include  <stdarg.h>

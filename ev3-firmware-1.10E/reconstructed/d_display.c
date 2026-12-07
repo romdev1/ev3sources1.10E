@@ -13,6 +13,9 @@
  *  writes to the device are dropped (DispInitStatus == 0).
  *
  *  Command tables, pin list and all magic numbers come from .rodata/.data.
+ *  Официальный исходник этого модуля лежит в original/ и покрывает
+ *  его целиком. Этот файл — независимая реконструкция по дизассемблеру,
+ *  оставленная как перекрёстная проверка, а не как источник сборки.
  */
 
 #include  <linux/ioport.h>
