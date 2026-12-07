@@ -263,6 +263,7 @@ tools/check_pins.py        сверка GPx_y(...) с .data
 tools/check_recon.py       сверка таблиц d_power с бинарником
 tools/check_uart.py        сверка таблиц d_uart с бинарником
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
+tools/verify_mods.py       доказать, что кроме правок ничего не задето
 tools/make_bootlogo.py     генератор загрузочного логотипа
 tools/check_braces.py      проверка баланса скобок в .c
 tools/lint.py              дубликаты, вызовы в никуда, static
