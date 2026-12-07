@@ -243,9 +243,19 @@ void  Probe(void);
 void  ProgramInfo(void);
 void  BreakSet(void);
 void  BreakPoint(void);
+void  Monitor(void);
+void  TstClose(void);
 int   mSchedInit(int ArgC, char **ArgV);
 int   mSchedCtrl(char *Restart);
 int   mSchedExit(void);
+int   cValidateExit(void);
+int   cSoundExit(void);
+int   cComExit(void);
+int   cMemoryExit(void);
+int   cUiExit(void);
+int   cInputExit(void);
+int   cOutputExit(void);
+void  closelog(void);
 
 /*  The opcode dispatch table.  The original spells it "PrimDispatchTabel";
  *  the typo is kept.  mSchedInit() fills every empty slot with Error().
@@ -1968,27 +1978,233 @@ void BreakPoint(void)
 
 
 /* ------------------------------------------------------------------ */
+/*  Scheduler                                                          */
+/* ------------------------------------------------------------------ */
+
+/*  One slice of the virtual machine.
+ *
+ *  The order matters and is the original's:
+ *
+ *    1. if the last object asked for a switch, reload the program;
+ *    2. pick an object and run it until its instruction budget is gone;
+ *       an empty dispatch status means "keep going";
+ *    3. give com/sound a millisecond and input/UI ten;
+ *    4. handle the end-of-slice statuses (0x8000 UI fail, 0x800 error,
+ *       0x200 object switch) and advance to the next object/program.
+ *
+ *  Returns 0 to be called again, 2 to stop, 4 when nothing is runnable.
+ */
+int mSchedCtrl(char *Restart)
+{
+  int             Result = 2;
+  unsigned short  Delta;
+
+  if (*(int *)VM(OFF_DISPATCH) != 0x200)
+  {
+    ProgramInit();
+  }
+
+  SetDispatchStatus(ObjectInit());
+
+  VMInstance[0x26E5] |= (unsigned char)(0x80 >> (CurrentProgramId() & 0xFF));
+
+  while (*(int *)VM(OFF_BUDGET) != 0)
+  {
+    if (*(unsigned short *)VM(OFF_MONITOR) == 0)
+    {
+      unsigned char  OpCode;
+
+      (*(int *)VM(OFF_BUDGET))--;
+
+      OpCode = *(unsigned char *)VM(OFF_IP);
+      (*(int *)VM(OFF_IP))++;
+
+      PrimDispatchTabel[OpCode]();
+
+      (*(int *)VM(OFF_INSTR))++;
+    }
+    else
+    {
+      Monitor();
+    }
+  }
+
+  *(int *)VM(OFF_TIME_NOW) = GetTimeMS();
+
+  if ((unsigned int)(*(int *)VM(OFF_TIME_NOW) - *(int *)VM(OFF_TIME_COM)) > 1)
+  {
+    *(int *)VM(OFF_TIME_COM) = *(int *)VM(OFF_TIME_NOW);
+
+    cComUpdate();
+    cSoundUpdate();
+  }
+
+  Delta = (unsigned short)(*(int *)VM(OFF_TIME_NOW) - *(int *)VM(OFF_TIME_UI));
+
+  if (Delta > 9)
+  {
+    *(int *)VM(OFF_TIME_UI) += Delta;
+
+    usleep(10);
+
+    cInputUpdate(Delta);
+    cUiUpdate(Delta);
+
+    if (*(unsigned short *)VM(OFF_TEST_TIME) != 0)
+    {
+      if (Delta < *(unsigned short *)VM(OFF_TEST_TIME))
+      {
+        (*(unsigned short *)VM(OFF_TEST_TIME)) -= Delta;
+      }
+      else
+      {
+        TstClose();
+      }
+    }
+  }
+
+  if (*(int *)VM(OFF_DISPATCH) == 0x8000)
+  {
+    /*  UI failure.  Program 0 is the brick program and stops the VM;
+     *  any other program is killed and the scheduler carries on.     */
+    if (CurrentProgramId() == 0)
+    {
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+               "UI FAIL BREAK just before %lu!\r\n",
+               (unsigned long)(*(int *)VM(OFF_IP) -
+                               *(int *)VM(OFF_PROG_CODE)));
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+      LogErrorNumber(0x12);
+
+      *Restart = 1;
+    }
+    else
+    {
+      if (CurrentProgramId() != 2)
+      {
+        DebugFlags |= 0x10;
+      }
+
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+               "}\r\nPROGRAM \"%d\" FAIL BREAK just before %lu!\r\n",
+               CurrentProgramId(),
+               (unsigned long)(*(int *)VM(OFF_IP) -
+                               (int)PROG_CODE(CurrentProgramId())));
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+      ProgramEnd(CurrentProgramId());
+
+      PROG_ERROR(CurrentProgramId()) = 2;
+    }
+  }
+  else if (*(int *)VM(OFF_DISPATCH) == 0x800)
+  {
+    /*  VM error: dump the offending opcode and stop the program.     */
+    if (CurrentProgramId() != 2)
+    {
+      LogErrorNumber(0x16);
+    }
+
+    {
+      unsigned char *Here = (unsigned char *)VM(OFF_IP) - 1;
+
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0, "\r\n%4u [%2d] ",
+               (unsigned short)((unsigned int)Here -
+                                (unsigned int)*(int *)VM(OFF_PROG_CODE)),
+               *(unsigned short *)VM(OFF_OBJ_ID));
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+
+      snprintf((char *)VM(OFF_ERROR_TEXT), 0xA0,
+               "VM       ERROR    [0x%02X]\r\n", *Here);
+
+      VmPrint((char *)VM(OFF_ERROR_TEXT));
+    }
+
+    PROG_ERROR(CurrentProgramId()) = 2;
+  }
+
+  ObjectExit();
+
+  Result = ObjectExec();
+
+  if (Result == 4)
+  {
+    ProgramExit();
+
+    ProgramEnd(CurrentProgramId());
+
+    *(int *)VM(OFF_DISPATCH) = 0x100;
+  }
+  else if (*(int *)VM(OFF_DISPATCH) != 0x200)
+  {
+    ProgramExit();
+  }
+
+  if (*(int *)VM(OFF_DISPATCH) != 0x200)
+  {
+    Result = ProgramExec();
+  }
+
+  if (*Restart == 1)
+  {
+    Result = 2;
+  }
+
+  return Result;
+}
+
+
+/*  Shut the machine down and tell every subsystem to close.
+ *
+ *  If the SD card was mounted read-write by the VM, the link directory
+ *  is removed first so the card does not come back with a stale entry.
+ *  The return value is the OR of every subsystem's exit code.
+ */
+int mSchedExit(void)
+{
+  int   Result = 0;
+  char  Command[250];
+
+  VmPrint("}\r\nVM STOPPED\r\n\n");
+
+  if (VMInstance[0x0724] == 1)
+  {
+    sync();
+
+    VMInstance[0x0724] = 0;
+
+    snprintf(Command, 0xFA, "rm -r %s &> /dev/null", "../prjs/SD_Card");
+    system(Command);
+  }
+
+  Result |= cValidateExit();
+  Result |= cSoundExit();
+  Result |= cComExit();
+  Result |= cMemoryExit();
+  Result |= cUiExit();
+  Result |= cInputExit();
+  Result |= cOutputExit();
+
+  closelog();
+
+  return Result;
+}
+
+
+/* ------------------------------------------------------------------ */
 /*  Still only in decompiled/lib/                                      */
 /*                                                                     */
-/*    mSchedInit                1972   the scheduler                    */
-/*    mSchedCtrl                1376                                    */
-/*    mSchedExit                 288                                    */
+/*    mSchedInit                1972   set-up, config files, init      */
+/*    mSchedExit                 272   shutdown                        */
 /*    ProgramReset              3168   load a program image             */
-/*    ProgramInfo               1340                                    */
 /*    Strings                   2996   the STRINGS_* opcodes            */
 /*    Tst / TstOpen / TstClose  1952                                    */
-/*    Monitor                   1616                                    */
-/*    CopyLocalsToPars           948   call/return parameter copy      */
-/*    CopyParsToLocals           900                                    */
-/*    BreakSet                   896                                    */
-/*    CheckSdcard                780                                    */
-/*    Probe                      740                                    */
-/*    ProgramEnd                 696   (see the helper above)           */
-/*    MemoryRead / MemoryWrite   628 / 608                              */
-/*    ObjectCall / ObjectReturn 440 / 428  (above)                      */
+/*    Monitor                   1616   single-step dump                 */
 /*    GetAmountOfRamForImage     428                                    */
-/*    Info                       640                                    */
-/*    BreakPoint                 536                                    */
+/*    Info                       592                                    */
 /*    Random                     192                                    */
 /*    NoteToFreq / PortCnv*                                             */
 /*                                                                     */

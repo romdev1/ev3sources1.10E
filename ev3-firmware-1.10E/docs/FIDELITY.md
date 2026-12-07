@@ -455,7 +455,7 @@
 | lms2012 | `Tst` | 1952 | 5584 | 0% | **нет** |
 | lms2012 | `Monitor` | 1616 | 4121 | 0% | **нет** |
 | lms2012 | `PrimParPointer` | 1596 | 3773 | 112% | ок |
-| lms2012 | `mSchedCtrl` | 1376 | 3193 | 0% | **нет** |
+| lms2012 | `mSchedCtrl` | 1376 | 3193 | 74% | ок |
 | lms2012 | `ProgramInfo` | 1340 | 2644 | 76% | ок |
 | lms2012 | `CopyLocalsToPars` | 948 | 2700 | 57% | сокращено |
 | lms2012 | `CopyParsToLocals` | 900 | 2515 | 59% | сокращено |
@@ -480,7 +480,7 @@
 | lms2012 | `ProgramInit` | 300 | 943 | 87% | ок |
 | lms2012 | `ObjectInit` | 300 | 727 | 85% | ок |
 | lms2012 | `PortCnvInput` | 276 | 435 | 0% | **нет** |
-| lms2012 | `mSchedExit` | 272 | 727 | 0% | **нет** |
+| lms2012 | `mSchedExit` | 272 | 727 | 10% | каркас |
 | lms2012 | `ObjectEnd` | 260 | 474 | 108% | ок |
 | lms2012 | `TstOpen` | 256 | 631 | 0% | **нет** |
 | lms2012 | `ObjectEnQueue` | 240 | 503 | 95% | ок |
