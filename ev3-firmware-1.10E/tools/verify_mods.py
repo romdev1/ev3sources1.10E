@@ -39,9 +39,9 @@ UF2D_PATH = "/home/root/lms2012/sys/uf2d"
 UI_PATH = "/home/root/lms2012/sys/lib/libc_ui.so"
 RGF_PATH = "/home/root/lms2012/sys/ui/mindstorms.rgf"
 
-#  uf2d edits: (file offset, stock bytes, patched bytes, label)
-UF2D_EDITS = [(va - apply_mods.UF2D_BASE, orig, new, label)
-              for va, orig, new, label in apply_mods.UF2D_EDITS]
+#  uf2d edits: (file offset, stock bytes, patched bytes, label, modes)
+UF2D_EDITS = [(va - apply_mods.UF2D_BASE, orig, new, label, modes)
+              for va, orig, new, label, modes in apply_mods.UF2D_EDITS]
 
 UI_BITS_OFF = apply_mods.UI_BITS_OFF
 RGF_BITS_OFF = apply_mods.RGF_BITS_OFF
@@ -91,8 +91,16 @@ def fail(message):
 
 
 def main():
-    stock_path = sys.argv[1] if len(sys.argv) > 1 else STOCK
-    custom_path = sys.argv[2] if len(sys.argv) > 2 else CUSTOM
+    #  Flags first, then the two optional paths.
+    argv = list(sys.argv[1:])
+    expect = None
+    if "--expect" in argv:
+        index = argv.index("--expect")
+        expect = argv[index + 1]
+        del argv[index:index + 2]
+
+    stock_path = argv[0] if len(argv) > 0 else STOCK
+    custom_path = argv[1] if len(argv) > 1 else CUSTOM
 
     stock = read(stock_path)
     custom = read(custom_path)
@@ -139,25 +147,21 @@ def main():
         if a["data"] != b["data"]:
             changed.append(path)
 
-    expected = {UF2D_PATH, UI_PATH, RGF_PATH}
-
-    if set(changed) != expected:
-        return fail("изменились не те файлы: %s (ожидались %s)"
-                    % (sorted(changed), sorted(expected)))
-
-    print("изменённых файлов: %d, ровно те, что нужно" % len(changed))
-
-    #  4. uf2d: exactly the four four-byte edits.
+    #  4. uf2d: some subset of the known edits, and only those.
     a = files_stock[UF2D_PATH]["data"]
     b = files_custom[UF2D_PATH]["data"]
     runs = diff_runs(a, b)
-    want = sorted(off for off, _orig, _new, _label in UF2D_EDITS)
+    touched = [off for off, _len in runs]
+    known = {off: (orig, new, label, modes)
+             for off, orig, new, label, modes in UF2D_EDITS}
 
-    if [off for off, _len in runs] != want:
-        return fail("uf2d: участки правок %s, ожидались %s"
-                    % ([off for off, _l in runs], want))
+    unknown = [off for off in touched if off not in known]
+    if unknown:
+        return fail("uf2d: изменения по неизвестным адресам: %s"
+                    % ["%#x" % o for o in unknown])
 
-    for off, orig, new, label in UF2D_EDITS:
+    for off in touched:
+        orig, new, label, _modes = known[off]
         if a[off:off + 4] != orig:
             return fail("uf2d: в стоке по %#x не те байты: %s"
                         % (off, a[off:off + 4].hex()))
@@ -166,6 +170,39 @@ def main():
                         % (off, b[off:off + 4].hex()))
         print("  uf2d %#06x  %s  %s -> %s"
               % (off, label, orig.hex(), new.hex()))
+
+    applied = set(touched)
+    if not applied:
+        variant = "none"
+    elif applied == {0x93AC - apply_mods.UF2D_BASE,
+                     0x93C8 - apply_mods.UF2D_BASE,
+                     0x9400 - apply_mods.UF2D_BASE}:
+        variant = "safe"
+    elif applied == {0x93AC - apply_mods.UF2D_BASE,
+                     0x93C8 - apply_mods.UF2D_BASE,
+                     0x9400 - apply_mods.UF2D_BASE,
+                     0x9388 - apply_mods.UF2D_BASE}:
+        variant = "full"
+    else:
+        return fail("uf2d: набор правок не совпадает ни с одним вариантом: %s"
+                    % ["%#x" % o for o in sorted(applied)])
+
+    print("  вариант uf2d: %s" % variant)
+
+    if expect is not None:
+        if variant != expect:
+            return fail("ожидался вариант %s, а в образе %s" % (expect, variant))
+
+    #  Which files may differ depends on the variant.
+    expected = {UI_PATH, RGF_PATH}
+    if variant != "none":
+        expected.add(UF2D_PATH)
+
+    if set(changed) != expected:
+        return fail("изменились не те файлы: %s (ожидались %s)"
+                    % (sorted(changed), sorted(expected)))
+
+    print("изменённых файлов: %d, ровно те, что нужно" % len(changed))
 
     #  5. libc_ui.so: only the 300 byte logo.
     a = files_stock[UI_PATH]["data"]

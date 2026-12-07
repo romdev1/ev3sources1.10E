@@ -218,6 +218,9 @@ tools/check_pins.py        сверка GPx_y(...) с .data
 tools/check_recon.py       сверка таблиц d_power с бинарником
 tools/check_uart.py        сверка таблиц d_uart с бинарником
 tools/rebuild.py           распаковка, правки, сборка, проверка
+tools/make_release.py      папка release/: два образа + SD-файлы
+tools/mkbootscr.py         boot.scr для загрузчика EV3
+tools/verify_release.py    проверка папки release целиком
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
 tools/verify_mods.py       доказать, что кроме правок ничего не задето
 tools/make_bootlogo.py     генератор загрузочного логотипа
@@ -237,6 +240,32 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
 
 Все команды запускаются из корня этой папки.
 
+## Готовые образы
+
+Собранные прошивки лежат в `release/`, там же инструкции по заливке:
+
+```
+release/README.md       что внутри и что брать
+release/FLASH-USB.md    прошивка через USB, программой LEGO
+release/FLASH-SD.md     прошивка через microSD-карту
+```
+
+Собираются и проверяются одной командой:
+
+```
+python tools\make_release.py
+python tools\verify_release.py
+```
+
+`make_release.py` делает два образа: `ev3-logo-only.bin` (только логотип,
+для первого шага) и `ev3-custom.bin` (логотип плюс правка `uf2d`). Правка
+`uf2d` по умолчанию в безопасном варианте: убрано отключение накопителя,
+но сохранена секунда, за которую NBD-сервер успевает построить дерево.
+Подробности — в `docs/MODS.md`.
+
+Сборка повторяема: повторный запуск даёт побайтно те же образы и те же
+контрольные суммы.
+
 ## Что проверено
 
 | что | чем | результат |
@@ -249,6 +278,7 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
 | структура файлов | `lint.py` | 0 замечаний |
 | MakeCode в образе | `check_makecode.py` | 8 признаков из 8 |
 | образ отличается только правками | `verify_mods.py` | 3 файла из 1233 |
+| папка `release/` готова к заливке | `verify_release.py` | 10 файлов, 6 хешей |
 | сигнатуры функций | `compare_signatures.py` | 586 из 707 совпадают, 121 структурное |
 | что реально осталось | `gaps.py` | 0 |
 

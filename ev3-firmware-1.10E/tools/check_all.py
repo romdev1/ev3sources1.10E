@@ -28,6 +28,13 @@ MANDATORY = [
     ("verify_mods.py", "правки образа"),
 ]
 
+#  Checks that only make sense once the release folder has been built.
+#  The third field is the file whose presence means "there is something to
+#  check"; the images themselves are generated and not kept in git.
+IF_PRESENT = [
+    ("verify_release.py", "папка release/", "release/ev3-custom.bin"),
+]
+
 INFORMATIONAL = [
     ("verify_original.py", "официальный текст"),
     ("compare_signatures.py", "сигнатуры"),
@@ -65,6 +72,16 @@ def main():
     for script, label in MANDATORY:
         extra = makecode_target() if script == "check_makecode.py" else []
         code, out = run(script, extra)
+        status = "ок" if code == 0 else "ОШИБКА"
+        print("%-22s %-16s %s" % (script, label, status))
+        if code != 0:
+            failed.append((script, out))
+
+    for script, label, marker in IF_PRESENT:
+        if not os.path.exists(os.path.join(os.path.dirname(HERE), marker)):
+            print("%-22s %-16s пропущено (нет %s)" % (script, label, marker))
+            continue
+        code, out = run(script)
         status = "ок" if code == 0 else "ОШИБКА"
         print("%-22s %-16s %s" % (script, label, status))
         if code != 0:

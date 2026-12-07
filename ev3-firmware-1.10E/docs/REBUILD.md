@@ -61,6 +61,28 @@ python tools\rebuild.py
 `firmware/ev3-custom.bin` и запускает `verify_mods.py`. `--extract`
 заставляет пересоздать `rootfs/` с нуля.
 
+Если нужны образы для заливки на брик, а не только рабочий
+`firmware/ev3-custom.bin`, собирается папка `release/`:
+
+```powershell
+python tools\make_release.py     # оба образа, срезы для SD, boot.scr, хеши
+python tools\verify_release.py   # проверка того, что получилось
+```
+
+Правка `uf2d` имеет три режима, и `apply_mods.py` умеет переключать их
+на уже пропатченном дереве, потому что каждая запись ставится в
+абсолютное состояние, а не переключается:
+
+```
+python tools\apply_mods.py --uf2d safe    # по умолчанию
+python tools\apply_mods.py --uf2d full    # плюс убранная секунда
+python tools\apply_mods.py --uf2d none    # только логотип
+python tools\apply_mods.py --revert       # вернуть стоковые байты
+```
+
+Почему по умолчанию `safe` — в `docs/MODS.md`: секунда перед включением
+накопителя нужна, чтобы NBD-сервер успел построить дерево.
+
 Ниже — те же шаги вручную, если нужен контроль на каждом.
 
 ```powershell

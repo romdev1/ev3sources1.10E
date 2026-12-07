@@ -1,0 +1,25 @@
+echo
+echo "=== EV3 firmware: filesystem update from SD card ==="
+echo
+if fatload mmc 0 0xC2000000 ev3-fs.bin; then
+  sf probe 0
+  sf read 0xC3000000 0x250000 0x10
+  if cmp.b 0xC2000000 0xC3000000 0x10; then
+    echo "flash already contains this filesystem, booting"
+    run flashargs
+    run flashboot
+  else
+    echo "erasing the filesystem area at 0x250000"
+    sf erase 0x250000 0xA60000
+    echo "writing 10 MiB, do not power off"
+    sf write 0xC2000000 0x250000 0xA60000
+    echo
+    echo "done. remove the SD card, then power off and on."
+    sleep 10
+    reset
+  fi
+else
+  echo "ev3-fs.bin not found on the card, booting from flash"
+  run flashargs
+  run flashboot
+fi
