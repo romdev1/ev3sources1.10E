@@ -288,8 +288,7 @@ void  openlog(const char *Ident, int Option, int Facility);
 void  syslog(int Priority, const char *Format, ...);
 struct timeval;
 int   settimeofday(const struct timeval *Tv, const void *Tz);
-int   ProgramReset(unsigned short Program, void *Image, int Length,
-                   unsigned char Mode);
+int   ProgramReset(unsigned short Program, unsigned int Image, int Length, unsigned char Mode);
 void  ProgramEnd(unsigned short Program);
 void  LogErrorNumber(int Number);
 void  CopyParsToLocals(unsigned short Object);
@@ -313,7 +312,7 @@ void  BreakSet(void);
 void  BreakPoint(void);
 void  Monitor(void);
 void  TstClose(void);
-int   GetAmountOfRamForImage(void *Image);
+int   GetAmountOfRamForImage(unsigned int Image);
 void  PortCnvOutput(void);
 void  PortCnvInput(void);
 void  Random(void);
@@ -1208,7 +1207,7 @@ int ObjectExec(void)
  *  The block holds the global data, the descriptor pointer table and one
  *  local data area per object, each aligned to four bytes.
  */
-int GetAmountOfRamForImage(void *Image)
+int GetAmountOfRamForImage(unsigned int Image)
 {
   unsigned char   *Base = (unsigned char *)Image;
   unsigned short   Count;
@@ -1237,7 +1236,7 @@ int GetAmountOfRamForImage(void *Image)
  *  "running" state with no objects, which is how the caller detects the
  *  failure.
  */
-int ProgramReset(unsigned short Program, void *Image, int Length,
+int ProgramReset(unsigned short Program, unsigned int Image, int Length,
                  unsigned char Mode)
 {
   int             Result = 2;
@@ -3496,7 +3495,7 @@ void Strings(void)
  *
  *  Sizes are in bytes, computed the same way the file browser expects.
  */
-int CheckSdcard(unsigned char *Changed, unsigned int *Total,
+char CheckSdcard(unsigned char *Changed, unsigned int *Total,
                 unsigned int *Free, char Force)
 {
   struct statvfs  Info;

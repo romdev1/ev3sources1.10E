@@ -30,6 +30,7 @@ MANDATORY = [
 
 INFORMATIONAL = [
     ("verify_original.py", "официальный текст"),
+    ("compare_signatures.py", "сигнатуры"),
 ]
 
 
@@ -83,6 +84,12 @@ def main():
     print("Расхождения в verify_original.py ожидаемы: это модули, где")
     print("1.10E добавила функции, которых нет в официальном тексте. Они")
     print("восстановлены в reconstructed/, а coverage.py считает их вместе.")
+    print()
+    print("compare_signatures.py показывает, где сигнатура реконструкции")
+    print("ещё расходится с официальной. Параметры уже приведены скриптом")
+    print("fix_signatures.py; остались структурные случаи — обработчики")
+    print("прерываний (irqreturn_t, два аргумента) и таймеров (enum")
+    print("hrtimer_restart), где реконструкция писала int.")
     print()
 
     if failed:

@@ -263,10 +263,10 @@ unsigned int   AVG_COUNTS[MOTORS];                         /* [sym] */
 #define   COUNTS_PER_PULSE_MEDIUM   8100   /* 0x1FA4 */
 
 /*  PWM duty writers, selected through the SetDuty[] pointer table.  */
-void SetDutyMA(unsigned short Duty);
-void SetDutyMB(unsigned short Duty);
-void SetDutyMC(unsigned short Duty);
-void SetDutyMD(unsigned short Duty);
+void SetDutyMA(unsigned long Duty);
+void SetDutyMB(unsigned long Duty);
+void SetDutyMC(unsigned long Duty);
+void SetDutyMD(unsigned long Duty);
 
 void (*SetDuty[MOTORS])(unsigned short) =               /* [sym] */
 {
@@ -338,49 +338,49 @@ typedef struct
 
 void      InitGpio(void);
 void      SetGpio(int Pin);
-void      GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned int *Ptr);
+void      GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned long **Ptr);
 void      SetGpioRisingIrq(int Port);
 int       IntA(void);
 int       IntB(void);
 int       IntC(void);
 int       IntD(void);
 
-void      SetPower(int Port, int Power);
-void      SetRegulationPower(int Port, int Power);
-void      SetDirFwd(int Port);
-void      SetDirRwd(int Port);
-void      SetBrake(int Port);
-void      SetCoast(int Port);
+void      SetPower(unsigned char Port, int Power);
+void      SetRegulationPower(unsigned char Port, int Power);
+void      SetDirFwd(unsigned char Port);
+void      SetDirRwd(unsigned char Port);
+void      SetBrake(unsigned char Port);
+void      SetCoast(unsigned char Port);
 
-void      StopAndFloatMotor(unsigned int Port);
-void      StopAndBrakeMotor(unsigned int Port);
+void      StopAndFloatMotor(unsigned char Port);
+void      StopAndBrakeMotor(unsigned char Port);
 void      FloatSyncedMotors(void);
-void      TestAndFloatSyncedMotors(int Ports, int Mode);
-void      StepPowerStopMotor(unsigned int Port, int Amount);
+void      TestAndFloatSyncedMotors(unsigned char Ports, unsigned char Mode);
+void      StepPowerStopMotor(unsigned char Port, int Amount);
 
 void      CheckSpeedPowerLimits(signed char *Value);
 int       CheckLessThanSpecial(int A, int B, int Sign);
-int       GetTachoInt(int Port);
-int       GetTachoDir(int Port);
+int       GetTachoInt(unsigned char Port);
+int       GetTachoDir(unsigned char Port);
 
-void      ClearPIDParameters(int Port);
-void      dRegulateSpeed(int Port);
-int       dCalculateSpeed(int Port, signed char *SpeedOut);
-void      IncSpeed(int Dir, signed char *Speed);
-void      DecSpeed(int Dir, signed char *Speed);
+void      ClearPIDParameters(unsigned char Port);
+void      dRegulateSpeed(unsigned char Port);
+int       dCalculateSpeed(unsigned char Port, signed char *SpeedOut);
+void      IncSpeed(signed char Dir, signed char *Speed);
+void      DecSpeed(signed char Dir, signed char *Speed);
 
-int       RampDownToBrake(int Port, int Counts, int Limit, int Sign);
-void      CalcRampDownFactor(int Port, int Counts, unsigned int Period);
-void      GetCompareCounts(int Port, int *Now, int *Limit);
+int       RampDownToBrake(unsigned char Port, int Counts, int Limit, int Sign);
+void      CalcRampDownFactor(unsigned char Port, int Counts, unsigned int Period);
+void      GetCompareCounts(unsigned char Port, int *Now, int *Limit);
 void      GetSyncDurationCnt(int *A, int *B);
 void      CheckforEndOfSync(void);
 
-int       StepPowerCheckTachoCntUp(unsigned int Port);
-int       StepPowerCheckTachoCntConst(unsigned int Port, int Amount);
-void      StepPowerCheckTachoCntDown(unsigned int Port, int Amount);
-int       StepSpeedCheckTachoCntUp(unsigned int Port);
-int       StepSpeedCheckTachoCntConst(unsigned int Port, int Amount);
-void      StepSpeedCheckTachoCntDown(unsigned int Port, int Amount);
+int       StepPowerCheckTachoCntUp(unsigned char Port);
+int       StepPowerCheckTachoCntConst(unsigned char Port, int Amount);
+void      StepPowerCheckTachoCntDown(unsigned char Port, int Amount);
+int       StepSpeedCheckTachoCntUp(unsigned char Port);
+int       StepSpeedCheckTachoCntConst(unsigned char Port, int Amount);
+void      StepSpeedCheckTachoCntDown(unsigned char Port, int Amount);
 
 int       ModuleInit(void);
 void      ModuleExit(void);
@@ -424,24 +424,24 @@ static struct miscdevice Device2 = { .minor = MISC_DYNAMIC_MINOR, .name = DEVICE
 /*  PWM channels                                                       */
 /* ------------------------------------------------------------------ */
 
-void SetDutyMA(unsigned short Duty) { *(volatile unsigned short *)(eHRPWM1 + 0x12) = Duty; }
-void SetDutyMB(unsigned short Duty) { *(volatile unsigned short *)(eHRPWM1 + 0x14) = Duty; }
-void SetDutyMC(unsigned short Duty) { *(volatile unsigned short *)(eCAP1   + 0x0C) = Duty; }
-void SetDutyMD(unsigned short Duty) { *(volatile unsigned short *)(eCAP0   + 0x0C) = Duty; }
+void SetDutyMA(unsigned long Duty) { *(volatile unsigned short *)(eHRPWM1 + 0x12) = Duty; }
+void SetDutyMB(unsigned long Duty) { *(volatile unsigned short *)(eHRPWM1 + 0x14) = Duty; }
+void SetDutyMC(unsigned long Duty) { *(volatile unsigned short *)(eCAP1   + 0x0C) = Duty; }
+void SetDutyMD(unsigned long Duty) { *(volatile unsigned short *)(eCAP0   + 0x0C) = Duty; }
 
 
 /* ------------------------------------------------------------------ */
 /*  Small helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-int GetTachoInt(int Port)
+short GetTachoInt(unsigned char Port)
 {
   return OutputPortPin[Port][MP_TACHO_INT].Mask &
          OutputPortPin[Port][MP_TACHO_INT].Reg[GPIO_IN_DATA] & 0xFFFF;
 }
 
 
-int GetTachoDir(int Port)
+short GetTachoDir(unsigned char Port)
 {
   return OutputPortPin[Port][MP_TACHO_DIR].Mask &
          OutputPortPin[Port][MP_TACHO_DIR].Reg[GPIO_IN_DATA] & 0xFFFF;
@@ -449,7 +449,7 @@ int GetTachoDir(int Port)
 
 
 /*  True when Sign*A < B*Sign.  */
-int CheckLessThanSpecial(int A, int B, int Sign)
+char CheckLessThanSpecial(int A, int B, int Sign)
 {
   return Sign * A < B * Sign;
 }
@@ -469,7 +469,7 @@ void CheckSpeedPowerLimits(signed char *Value)
 
 
 /*  One speed step towards the requested direction.  */
-void IncSpeed(int Dir, signed char *Speed)
+void IncSpeed(signed char Dir, signed char *Speed)
 {
   if (Dir == 1)
   {
@@ -494,7 +494,7 @@ void IncSpeed(int Dir, signed char *Speed)
 }
 
 
-void DecSpeed(int Dir, signed char *Speed)
+void DecSpeed(signed char Dir, signed char *Speed)
 {
   if (Dir == 1)
   {
@@ -519,7 +519,7 @@ void DecSpeed(int Dir, signed char *Speed)
 }
 
 
-void ClearPIDParameters(int Port)
+void ClearPIDParameters(unsigned char Port)
 {
   Motor[Port].LastError = 0;
   Motor[Port].PTerm     = 0;
@@ -532,7 +532,7 @@ void ClearPIDParameters(int Port)
 /*  Direction and brake                                                */
 /* ------------------------------------------------------------------ */
 
-void SetDirFwd(int Port)
+void SetDirFwd(unsigned char Port)
 {
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_SET_DATA] = OutputPortPin[Port][MP_PWM_A].Mask;
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_DIR] &= ~OutputPortPin[Port][MP_PWM_A].Mask;
@@ -541,7 +541,7 @@ void SetDirFwd(int Port)
 }
 
 
-void SetDirRwd(int Port)
+void SetDirRwd(unsigned char Port)
 {
   OutputPortPin[Port][MP_PWM_B].Reg[GPIO_SET_DATA] = OutputPortPin[Port][MP_PWM_B].Mask;
   OutputPortPin[Port][MP_PWM_B].Reg[GPIO_DIR] &= ~OutputPortPin[Port][MP_PWM_B].Mask;
@@ -551,7 +551,7 @@ void SetDirRwd(int Port)
 
 
 /*  Both phases high.  */
-void SetBrake(int Port)
+void SetBrake(unsigned char Port)
 {
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_SET_DATA] = OutputPortPin[Port][MP_PWM_A].Mask;
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_DIR] &= ~OutputPortPin[Port][MP_PWM_A].Mask;
@@ -562,7 +562,7 @@ void SetBrake(int Port)
 
 
 /*  Both phases low.  */
-void SetCoast(int Port)
+void SetCoast(unsigned char Port)
 {
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_CLR_DATA] = OutputPortPin[Port][MP_PWM_A].Mask;
   OutputPortPin[Port][MP_PWM_A].Reg[GPIO_DIR] &= ~OutputPortPin[Port][MP_PWM_A].Mask;
@@ -576,7 +576,7 @@ void SetCoast(int Port)
 /*  Power                                                              */
 /* ------------------------------------------------------------------ */
 
-void SetPower(int Port, int Power)
+void SetPower(unsigned char Port, int Power)
 {
   if (Power > 10000)
   {
@@ -623,7 +623,7 @@ void SetPower(int Port, int Power)
 }
 
 
-void SetRegulationPower(int Port, int Power)
+void SetRegulationPower(unsigned char Port, int Power)
 {
   if (Power > 10000)
   {
@@ -673,7 +673,7 @@ void SetRegulationPower(int Port, int Power)
 /*  Stops                                                              */
 /* ------------------------------------------------------------------ */
 
-void StopAndFloatMotor(unsigned int Port)
+void StopAndFloatMotor(unsigned char Port)
 {
   unsigned char  Clear = (unsigned char)~(1 << Port);
 
@@ -693,7 +693,7 @@ void StopAndFloatMotor(unsigned int Port)
 }
 
 
-void StopAndBrakeMotor(unsigned int Port)
+void StopAndBrakeMotor(unsigned char Port)
 {
   unsigned char  Clear = (unsigned char)~(1 << Port);
 
@@ -731,7 +731,7 @@ void FloatSyncedMotors(void)
 }
 
 
-void TestAndFloatSyncedMotors(int Ports, int Mode)
+void TestAndFloatSyncedMotors(unsigned char Ports, unsigned char Mode)
 {
   unsigned int   A;
   unsigned int   B;
@@ -765,7 +765,7 @@ void TestAndFloatSyncedMotors(int Ports, int Mode)
 
 
 /*  End of a ramp: stop, coast or brake depending on the Brake field.  */
-void StepPowerStopMotor(unsigned int Port, int Amount)
+void StepPowerStopMotor(unsigned char Port, int Amount)
 {
   unsigned char  Clear;
 
@@ -808,7 +808,7 @@ void StepPowerStopMotor(unsigned int Port, int Amount)
 /*  Ramp steps                                                         */
 /* ------------------------------------------------------------------ */
 
-int StepSpeedCheckTachoCntUp(unsigned int Port)
+char StepSpeedCheckTachoCntUp(unsigned char Port)
 {
   int   Delta;
 
@@ -857,7 +857,7 @@ int StepSpeedCheckTachoCntUp(unsigned int Port)
 }
 
 
-int StepSpeedCheckTachoCntConst(unsigned int Port, int Amount)
+char StepSpeedCheckTachoCntConst(unsigned char Port, int Amount)
 {
   if (Motor[Port].Ramp2 == 0)
   {
@@ -886,7 +886,7 @@ int StepSpeedCheckTachoCntConst(unsigned int Port, int Amount)
 }
 
 
-void StepSpeedCheckTachoCntDown(unsigned int Port, int Amount)
+void StepSpeedCheckTachoCntDown(unsigned char Port, int Amount)
 {
   if (Motor[Port].Ramp3 == 0)
   {
@@ -905,7 +905,7 @@ void StepSpeedCheckTachoCntDown(unsigned int Port, int Amount)
 }
 
 
-int StepPowerCheckTachoCntUp(unsigned int Port)
+char StepPowerCheckTachoCntUp(unsigned char Port)
 {
   if (Motor[Port].Ramp1 == 0)
   {
@@ -935,7 +935,7 @@ int StepPowerCheckTachoCntUp(unsigned int Port)
 }
 
 
-int StepPowerCheckTachoCntConst(unsigned int Port, int Amount)
+char StepPowerCheckTachoCntConst(unsigned char Port, int Amount)
 {
   if (Motor[Port].Ramp2 == 0)
   {
@@ -965,7 +965,7 @@ int StepPowerCheckTachoCntConst(unsigned int Port, int Amount)
 }
 
 
-void StepPowerCheckTachoCntDown(unsigned int Port, int Amount)
+void StepPowerCheckTachoCntDown(unsigned char Port, int Amount)
 {
   if (Motor[Port].Ramp3 == 0)
   {
@@ -989,7 +989,7 @@ void StepPowerCheckTachoCntDown(unsigned int Port, int Amount)
 /* ------------------------------------------------------------------ */
 
 /*  Counts seen in the window, and the limit to compare against.  */
-void GetCompareCounts(int Port, int *Now, int *Limit)
+void GetCompareCounts(unsigned char Port, int *Now, int *Limit)
 {
   int   Counts = *StepPowerSteps[Port];
   int   Extra;
@@ -1020,7 +1020,7 @@ void GetCompareCounts(int Port, int *Now, int *Limit)
 }
 
 
-void CalcRampDownFactor(int Port, int Counts, unsigned int Period)
+void CalcRampDownFactor(unsigned char Port, int Counts, unsigned int Period)
 {
   if (Period == 0)
   {
@@ -1032,7 +1032,7 @@ void CalcRampDownFactor(int Port, int Counts, unsigned int Period)
 
 
 /*  Reduce the target speed while braking down.  Returns 1 when done.  */
-int RampDownToBrake(int Port, int Counts, int Limit, int Sign)
+char RampDownToBrake(unsigned char Port, int Counts, int Limit, int Sign)
 {
   unsigned int   Delta;
 
@@ -1058,7 +1058,7 @@ int RampDownToBrake(int Port, int Counts, int Limit, int Sign)
 
 
 /*  PI(D) step.  Medium motors use a different gain set.  */
-void dRegulateSpeed(int Port)
+void dRegulateSpeed(unsigned char Port)
 {
   int   Error;
   int   Integral;
@@ -1115,7 +1115,7 @@ void dRegulateSpeed(int Port)
  *  direction of travel.  The result is clamped to +-10000 and stored in
  *  the same field the speed regulator writes.
  */
-void BrakeMotor(int Port, int Power)
+void BrakeMotor(unsigned char Port, int Power)
 {
   int  Value = Power * 400;
 
@@ -1139,7 +1139,7 @@ void BrakeMotor(int Port, int Power)
 /*  Speed from the tacho ring.  The sample window widens as the motor
  *  speeds up: 41, 61 and 81 counts per window are the thresholds.
  */
-int dCalculateSpeed(int Port, signed char *SpeedOut)
+char dCalculateSpeed(unsigned char Port, signed char *SpeedOut)
 {
   unsigned char  Index = Motor[Port].SampleIndex;
   unsigned int   Window;
@@ -2656,7 +2656,7 @@ void SetGpioRisingIrq(int Port)
 }
 
 
-void GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned int *Ptr)
+void GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned long **Ptr)
 {
   if (request_mem_region(Phys, Size, MODULE_NAME) == NULL)
   {

@@ -407,16 +407,16 @@ void      SpiInit(void);
 void      SpiExit(void);
 void      SpiSaveReg(void);
 void      SpiRestoreReg(void);
-unsigned int SpiUpdate(unsigned int Data);
+unsigned int SpiUpdate(unsigned short Data);
 
 void      InputPortFloat(int Port);
 void      OutputPortFloat(int Port);
-unsigned int Device1GetInputPins(int Port);
-unsigned int Device1GetOutputPins(int Port);
+unsigned int Device1GetInputPins(unsigned char Port);
+unsigned int Device1GetOutputPins(unsigned char Port);
 
-void      NxtColorCommStart(unsigned int Port, unsigned char Command);
-void      NxtColorCommStop(unsigned int Port);
-int       NxtColorCommReady(int Port);
+void      NxtColorCommStart(unsigned char Port, unsigned char Command);
+void      NxtColorCommStop(unsigned char Port);
+int       NxtColorCommReady(unsigned char Port);
 
 int       ModuleInit(void);
 void      ModuleExit(void);
@@ -503,7 +503,7 @@ void SpiRestoreReg(void)
 
 
 /*  One 16 bit transfer, returns the low 12 bits of the reply.  */
-unsigned int SpiUpdate(unsigned int Data)
+short SpiUpdate(unsigned short Data)
 {
   while (SPI_REG(SPI_FLAG) & SPI_BUSY)
   {
@@ -579,7 +579,7 @@ void OutputPortFloat(int Port)
 
 
 /*  Bit map of the digital wires that currently read high.  */
-unsigned int Device1GetInputPins(int Port)
+short Device1GetInputPins(unsigned char Port)
 {
   unsigned int   Result = 0;
   unsigned int   Bit = 1;
@@ -599,7 +599,7 @@ unsigned int Device1GetInputPins(int Port)
 }
 
 
-unsigned int Device1GetOutputPins(int Port)
+short Device1GetOutputPins(unsigned char Port)
 {
   unsigned int   Result = 0;
   unsigned int   Bit = 1;
@@ -1019,7 +1019,7 @@ ssize_t Device3Write(struct file *file, const char *buffer, size_t length,
 /*  NXT colour sensor protocol                                         */
 /* ------------------------------------------------------------------ */
 
-void NxtColorCommStart(unsigned int Port, unsigned char Command)
+void NxtColorCommStart(unsigned char Port, unsigned char Command)
 {
   int   First = (NxtColorInitInUse == 0);
 
@@ -1038,7 +1038,7 @@ void NxtColorCommStart(unsigned int Port, unsigned char Command)
 }
 
 
-void NxtColorCommStop(unsigned int Port)
+void NxtColorCommStop(unsigned char Port)
 {
   NxtColorInitInUse &= ~(1 << Port);
 
@@ -1051,7 +1051,7 @@ void NxtColorCommStop(unsigned int Port)
 }
 
 
-int NxtColorCommReady(int Port)
+char NxtColorCommReady(unsigned char Port)
 {
   if (NxtColorState[Port] > 1)
   {

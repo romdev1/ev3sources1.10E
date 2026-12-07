@@ -314,9 +314,9 @@ module_param(HwId, charp, 0);
 
 void      InitGpio(void);
 void      SetGpio(int Pin);
-void      IicPortDisable(unsigned int Port);
-void      IicPortSend(unsigned int Port);
-int       IicPortReceive(unsigned int Port, char *Buffer);
+void      IicPortDisable(unsigned char Port);
+void      IicPortSend(unsigned char Port);
+int       IicPortReceive(unsigned char Port, char *Buffer);
 
 int       ModuleInit(void);
 void      ModuleExit(void);
@@ -357,7 +357,7 @@ static struct miscdevice Device1 =
 /* ------------------------------------------------------------------ */
 
 /*  Release one port: drop the flag, reset the pins and re-enable.  */
-void IicPortDisable(unsigned int Port)
+void IicPortDisable(unsigned char Port)
 {
   IicConfigured[Port] = 0;
 
@@ -372,7 +372,7 @@ void IicPortDisable(unsigned int Port)
 
 
 /*  Hand the prepared buffer to the FIQ bit-banger.  */
-void IicPortSend(unsigned int Port)
+void IicPortSend(unsigned char Port)
 {
   unsigned char  Count = IicPort[Port].SendCount;
   unsigned char  i;
@@ -392,7 +392,7 @@ void IicPortSend(unsigned int Port)
 
 
 /*  Collect the FIQ result.  Returns 1 while the transfer is running.  */
-int IicPortReceive(unsigned int Port, char *Buffer)
+int IicPortReceive(unsigned char Port, char *Buffer)
 {
   unsigned char  i;
 

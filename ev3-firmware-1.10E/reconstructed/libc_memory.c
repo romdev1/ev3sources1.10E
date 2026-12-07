@@ -168,15 +168,14 @@ extern const char  Delimiter[8][3];
 /*  Forward declarations                                               */
 /* ------------------------------------------------------------------ */
 
-int   cMemoryRealloc(void *Old, void *New, unsigned int Size);
+int   cMemoryRealloc(void *Old, void **New, unsigned int Size);
 int   cMemoryFree(void *Pointer);
-int   cMemoryAlloc(unsigned short Pool, unsigned char Kind,
-                   unsigned int Size, void *Pointer, short *Handle);
+int   cMemoryAlloc(unsigned short Pool, unsigned char Kind, unsigned int Size, void **Pointer, short *Handle);
 int   cMemoryReallocate(unsigned short Pool, short Handle, unsigned int Size);
 int   cMemoryGetPointer(unsigned short Pool, short Handle, void **Pointer);
 int   cMemoryArraryPointer(unsigned short Pool, short Handle, void **Pointer);
 int   cMemoryFreeHandle(unsigned short Pool, short Handle);
-void  cMemoryFreePool(unsigned short Pool, int Pointer);
+void  cMemoryFreePool(unsigned short Pool, void *Pointer);
 void  cMemoryFreeProgram(unsigned short Pool);
 void  cMemoryFreeAll(void);
 int   cMemoryResize(unsigned short Pool, short Handle, int Count);
@@ -192,11 +191,10 @@ void  cMemoryFileName(void);
 int   ConstructFilename(unsigned short Program, char *Name, char *Path,
                         char *Extension);
 int   FindDot(char *Path);
-int   cMemorySort(const struct dirent **A, const struct dirent **B);
+int   cMemorySort(void *A, void *B);
 unsigned char cMemoryFindType(char *Extension);
 int   cMemoryFindSubFolders(char *Folder);
-int   cMemoryGetSubFolderName(int Index, int Length, char *Folder,
-                              char *Name);
+int   cMemoryGetSubFolderName(unsigned char Index, unsigned char Length, char *Folder, char *Name);
 void  cMemoryDeleteSubFolders(char *Path);
 int   cMemoryFindSize(char *Path, int *Count);
 void  cMemoryFindLogName(unsigned short Program, char *Name);
@@ -212,16 +210,15 @@ void  cMemorySortList(int Base);
 int   cMemoryGetItemName(unsigned short Pool, short Handle, short Index,
                          char Length, char *Name, unsigned char *Type,
                          unsigned char *Rank);
-int   cMemoryGetItemIcon(unsigned short Pool, short Handle, short Index,
-                         short *IconHandle, void **Icon);
+int   cMemoryGetItemIcon(unsigned short Pool, short Handle, short Index, short *IconHandle, unsigned int *Icon);
 int   cMemoryGetItemText(unsigned short Pool, short Handle, short Index,
                          char Length, char *Text);
 int   cMemorySetItemText(unsigned short Pool, short Handle, short Index,
                          char *Text);
 int   cMemoryGetItem(unsigned short Pool, short Handle, short Index,
                      char Length, char *Path, unsigned char *Type);
-int   cMemoryGetIcon(char *Folder, char Index, void **Icon);
-int   cMemoryGetImage(char *Name, short Size, void *Buffer);
+int   cMemoryGetIcon(char *Folder, char Index, unsigned int *Icon);
+int   cMemoryGetImage(char *Name, short Size, unsigned char *Buffer);
 void  cMemoryGetResourcePath(unsigned short Program, char *Path,
                              char Length);
 void  cMemoryFilename(unsigned short Program, char *Name, char *Extension,
@@ -247,7 +244,7 @@ void *VmMemoryResize(short Handle, int Count);
 /* ------------------------------------------------------------------ */
 
 /*  realloc() that reports through a pointer, like the original.  */
-int cMemoryRealloc(void *Old, void *New, unsigned int Size)
+int cMemoryRealloc(void *Old, void **New, unsigned int Size)
 {
   void  *Result;
 
@@ -274,8 +271,8 @@ int cMemoryFree(void *Pointer)
 /*  Allocate one handle.  The first free slot in the pool is used; a
  *  handle that does not fit returns 2 and leaves *Handle at -1.
  */
-int cMemoryAlloc(unsigned short Pool, unsigned char Kind,
-                 unsigned int Size, void *Pointer, short *Handle)
+int cMemoryAlloc(unsigned short Pool, unsigned char Kind, unsigned int Size,
+                 void **Pointer, short *Handle)
 {
   int    Result = 2;
   short  Index = 0;
@@ -416,7 +413,7 @@ int cMemoryFreeHandle(unsigned short Pool, short Handle)
 
 
 /*  Free the handle whose payload pointer matches.  */
-void cMemoryFreePool(unsigned short Pool, int Pointer)
+void cMemoryFreePool(unsigned short Pool, void *Pointer)
 {
   short  Index = 0;
 
@@ -616,7 +613,7 @@ int cMemoryExit(void)
 }
 
 
-int cMemoryOpen(unsigned short Pool, unsigned int Size, void *Pointer)
+int cMemoryOpen(unsigned short Pool, unsigned int Size, void **Pointer)
 {
   short  Handle;
 
@@ -828,7 +825,7 @@ int FindDot(char *Path)
 /*  scandir() comparator.  Files are ordered by extension first, then by
  *  the whole name; a name without an extension sorts after one with.
  */
-int cMemorySort(const struct dirent **A, const struct dirent **B)
+int cMemorySort(void *A, void *B)
 {
   const struct dirent  *EntryA = *A;
   const struct dirent  *EntryB = *B;
@@ -910,7 +907,7 @@ unsigned char cMemoryFindType(char *Extension)
 /*  Count the real entries in a folder: dot files and the CVS directory
  *  are skipped.  This is what GET_FOLDERS returns.
  */
-int cMemoryFindSubFolders(char *Folder)
+char cMemoryFindSubFolders(char *Folder)
 {
   struct dirent **List;
   int             Count;
@@ -944,7 +941,7 @@ int cMemoryFindSubFolders(char *Folder)
 /*  Name of the <Index>th real entry in <Folder>, without its extension.
  *  The return value is the entry's type code, 0 when it was not found.
  */
-int cMemoryGetSubFolderName(int Index, int Length, char *Folder, char *Name)
+char cMemoryGetSubFolderName(unsigned char Index, unsigned char Length, char *Folder, char *Name)
 {
   struct dirent **List;
   int             Count;
@@ -1282,7 +1279,7 @@ int cMemoryOpenFile(unsigned short Pool, unsigned char Mode, char *Path,
  *  append the matching line terminator.
  */
 int cMemoryWriteFile(unsigned short Pool, short Handle, unsigned int Length,
-                     char Terminator, void *Data)
+                     char Terminator, unsigned char *Data)
 {
   int            Result = 0x8000;
   void          *Base;
@@ -3050,7 +3047,7 @@ void cMemoryCloseFolder(unsigned short Pool, short *Handle)
       closedir(Folder->Dir);
     }
 
-    cMemoryFreePool(Pool, (int)Base);
+    cMemoryFreePool(Pool, Base);
   }
 
   *Handle = 0;
@@ -3305,7 +3302,7 @@ int cMemoryGetItemName(unsigned short Pool, short Handle, short Index,
  *  buffer is a fresh data handle in the same pool.
  */
 int cMemoryGetItemIcon(unsigned short Pool, short Handle, short Index,
-                       short *IconHandle, void **Icon)
+                       short *IconHandle, unsigned int *Icon)
 {
   int             Result;
   void           *Base;
@@ -3517,7 +3514,7 @@ int cMemoryGetItem(unsigned short Pool, short Handle, short Index,
  *  as "<folder><name>/icon.rgf", into a fresh handle of the current
  *  program.
  */
-int cMemoryGetIcon(char *Folder, char Index, void **Icon)
+int cMemoryGetIcon(char *Folder, char Index, unsigned int *Icon)
 {
   int             Result = 2;
   unsigned short  Program = CurrentProgramId();
@@ -3566,7 +3563,7 @@ int cMemoryGetIcon(char *Folder, char Index, void **Icon)
 /*  Read "<program folder><name>.rgf" into <Buffer>, at most <Size>
  *  bytes.  Returns 0 on success.
  */
-int cMemoryGetImage(char *Name, short Size, void *Buffer)
+int cMemoryGetImage(char *Name, short Size, unsigned char *Buffer)
 {
   int    Result = 2;
   char   Path[120];
@@ -3625,7 +3622,7 @@ void cMemoryFilename(unsigned short Program, char *Name, char *Extension,
 /*  Like cMemoryFindSubFolders but ordered with the C library's
  *  alphasort() instead of the browser's own comparator.
  */
-int cMemoryFindFiles(char *Folder)
+char cMemoryFindFiles(char *Folder)
 {
   struct dirent **List;
   int             Count;
@@ -3733,7 +3730,7 @@ int cMemoryGetCacheName(char Index, char Length, char *Path, char *Name,
 
 
 /*  Number of non-empty entries in the recent-file list.  */
-int cMemoryGetCacheFiles(void)
+char cMemoryGetCacheFiles(void)
 {
   unsigned char  Count = 0;
   int            i;

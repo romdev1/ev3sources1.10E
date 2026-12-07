@@ -702,7 +702,7 @@ void dLcdUpdate(void)
  *  use the driver only understands three colours, so 4..6 collapse to
  *  green, 7..9 to red and everything else to amber.
  */
-void cUiSetLed(int Pattern)
+void cUiSetLed(unsigned char Pattern)
 {
   char  Command[2];
 

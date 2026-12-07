@@ -265,7 +265,7 @@ char          cComBrickName[NAME_MAX_LEN];
 /*  Forward declarations                                               */
 /* ------------------------------------------------------------------ */
 
-int   cComReadBuffer(void *Buffer, unsigned short MaxLen);
+int   cComReadBuffer(unsigned char *Buffer, unsigned short MaxLen);
 int   cComWriteBuffer(void *Buffer);
 
 int   cBtReadCh0(void *Buffer, unsigned short MaxLen);
@@ -290,7 +290,7 @@ int   cWiFiWriteTcp(void *Buffer);
 
 void  cComUpdate(void);
 void  cComTxUpdate(unsigned char Channel);
-unsigned char cComDirectCommand(unsigned short *Rx, unsigned short *Tx);
+unsigned char cComDirectCommand(unsigned char *Rx, unsigned char *Tx);
 void  cComSystemCommand(unsigned short *Rx, unsigned short *Tx);
 void  cComSystemReply(unsigned short *Rx, COM_CHANNEL_RX *Ch);
 void  cComSystemReplyError(unsigned short *Rx, COM_CHANNEL_RX *Ch);
@@ -305,10 +305,10 @@ unsigned char cComCheckForSpace(char *Path, unsigned int Size);
 void  cDaisyInit(void);
 void  cDaisyControl(void);
 void  cDaisyCmd(void);
-int   cDaisySetDeviceInfo(int Index, unsigned int Info);
+int   cDaisySetDeviceInfo(unsigned char Index, unsigned char *Info);
 int   cDaisyGetDeviceInfo(int Index, unsigned int Info);
 int   cDaisySetDeviceType(int Index, int Type, int Mode, int Value);
-int   cDaisyGetDownstreamData(int Index, int Type, int Mode, int A, int B, int C);
+int   cDaisyGetDownstreamData(unsigned char Index, unsigned char Type, unsigned char Mode, unsigned char *A, unsigned char *B, unsigned char *C);
 char  cDaisyGetUsbUpStreamSpeed(void);
 void  cDaisySetOwnLayer(unsigned char Layer);
 unsigned int cDaisyGetOwnLayer(void);
@@ -410,7 +410,7 @@ int   cWiFiGetName(char *Name, int Index, int MaxLen);
 int   GetDaisyPushCounter(void);
 void  ResetDaisyPushCounter(void);
 void  DecrementDaisyPushCounter(void);
-short cDaisyData(void **Buffer);
+short cDaisyData(unsigned char **Buffer);
 void  cDaisyPrepareNext(void);
 void  cDaisyPushUpStream(void);
 int   cComGetNameFromScandirList(void *Entry, void *Buffer,
@@ -825,7 +825,7 @@ unsigned char cComCheckUsbCable(void)
 
 
 /*  Non-blocking read of one USB frame.  */
-unsigned short cComReadBuffer(void *Buffer, unsigned short MaxLen)
+unsigned short cComReadBuffer(unsigned char *Buffer, unsigned short MaxLen)
 {
   unsigned short  Got = 0;
   fd_set          Set;
@@ -874,7 +874,7 @@ unsigned short cComWriteBuffer(void *Buffer)
 }
 
 
-int cComGetUsbStatus(void)
+char cComGetUsbStatus(void)
 {
   return (int)cComUsbDeviceConnected;
 }
@@ -909,7 +909,7 @@ unsigned char cComFreeHandle(char Handle)
 }
 
 
-int cComGetHandle(char *Path)
+char cComGetHandle(char *Path)
 {
   char   Index;
   int    Result;
@@ -1022,7 +1022,7 @@ unsigned char cComCheckForSpace(char *Path, unsigned int Size)
 /*  Build one USB frame from a direct command and hand it to the host.
  *  The frame is the "lego" message the PC software understands.
  */
-unsigned char cComDirectCommand(unsigned short *Rx, unsigned short *Tx)
+unsigned char cComDirectCommand(unsigned char *Rx, unsigned char *Tx)
 {
   unsigned char   Sent = 0;
   unsigned short  Length;
@@ -1829,7 +1829,7 @@ struct i2c_rdwr_ioctl_data  msg_rdwr;        /* [sym] */
 
 
 /*  The frame waiting to be pushed upstream, and its length.  */
-int   cDaisyData(void **Buffer)
+short cDaisyData(unsigned char **Buffer)
 {
   *Buffer = DaisyUpstreamDataBuffer;
   return 0x40;
@@ -2238,7 +2238,7 @@ unsigned char cDaisyCheckBusyBit(unsigned char Layer, unsigned char Mask)
 /*  Send a motor frame to a downstream brick.  Layer 1 means "the brick
  *  right behind me", layer 2 and up are wrapped in a routing header.
  */
-int cDaisyMotorDownStream(void *Buffer, char Length, char Layer,
+int cDaisyMotorDownStream(unsigned char *Buffer, char Length, char Layer,
                           unsigned char Flags)
 {
   int  Result;
@@ -2286,7 +2286,7 @@ int cDaisyMotorDownStream(void *Buffer, char Length, char Layer,
 
 
 /*  Send a plain command frame downstream (no busy tracking).  */
-int cDaisyDownStreamCmd(void *Buffer, char Length, char Layer)
+int cDaisyDownStreamCmd(unsigned char *Buffer, char Length, char Layer)
 {
   int  Result;
 
@@ -2779,7 +2779,7 @@ void DaisyResetTheBuffers(int From)
 
 
 /*  Hand the device info of this brick to the frame that goes upstream.  */
-int cDaisySetDeviceInfo(char Length, void *Info)
+int cDaisySetDeviceInfo(char Length, unsigned char *Info)
 {
   int   Result = 1;
   char  Copy;
@@ -2818,7 +2818,7 @@ int cDaisySetDeviceInfo(char Length, void *Info)
  */
 int cDaisyGetDownstreamData(char Layer, char Sensor, char Max,
                             unsigned char *Mode, unsigned char *Value,
-                            void *Data)
+                            unsigned char *Data)
 {
   int   Result = 2;
   char  Slot;
@@ -4959,7 +4959,7 @@ int I2cExit(void)
 
 
 /*  Read <Length> bytes from register <Reg>.  Returns -1 on failure.  */
-int I2cRead(int File, unsigned short Reg, void *Buffer, unsigned char Length)
+int I2cRead(int File, unsigned int Reg, char *Buffer, unsigned char Length)
 {
   int  Result;
 
@@ -4990,7 +4990,7 @@ int I2cRead(int File, unsigned short Reg, void *Buffer, unsigned char Length)
 
 
 /*  Write <Length> bytes to register <Reg>.  Returns the byte count.  */
-int I2cWrite(int File, unsigned short Reg, void *Buffer, unsigned char Length)
+int I2cWrite(int File, unsigned int Reg, char *Buffer, unsigned char Length)
 {
   int  Result;
 
@@ -5629,13 +5629,13 @@ void cComSystemReplyError(unsigned short *Rx, COM_CHANNEL_RX *Ch)
 /*  Device info pass-through (daisy chain)                             */
 /* ------------------------------------------------------------------ */
 
-int cComSetDeviceInfo(char Index, unsigned int Info)
+int cComSetDeviceInfo(char Index, unsigned char *Info)
 {
   return cDaisySetDeviceInfo((int)Index, Info);
 }
 
 
-int cComGetDeviceInfo(char Index, unsigned int Info)
+int cComGetDeviceInfo(char Index, unsigned char *Info)
 {
   return cDaisyGetDeviceInfo((int)Index, Info);
 }
@@ -5647,8 +5647,8 @@ int cComSetDeviceType(char Index, char Type, char Mode, char Value)
 }
 
 
-int cComGetDeviceData(char Index, char Type, char Mode,
-                      unsigned int A, unsigned int B, unsigned int C)
+int cComGetDeviceData(char Index, char Type, char Mode, unsigned char *A,
+                      unsigned char *B, unsigned char *C)
 {
   return cDaisyGetDownstreamData((int)Index, (int)Type, (int)Mode, A, B, C);
 }
@@ -5658,13 +5658,13 @@ int cComGetDeviceData(char Index, char Type, char Mode,
 /*  Status queries                                                     */
 /* ------------------------------------------------------------------ */
 
-int cComGetBtStatus(void)
+char cComGetBtStatus(void)
 {
   return cBtGetStatus();
 }
 
 
-int cComGetEvent(void)
+char cComGetEvent(void)
 {
   return (int)cBtGetEvent();
 }

@@ -1577,7 +1577,7 @@ void cInputSample(void)
 /* ------------------------------------------------------------------ */
 
 /*  Pack (type, mode) into the flat device number the opcodes use.  */
-int cInputGetDevice(void)
+char cInputGetDevice(void)
 {
   char          *TypePtr = (char *)PrimParPointer();
   unsigned char *ModePtr = (unsigned char *)PrimParPointer();
@@ -1702,8 +1702,8 @@ void cInputDeviceList(void)
 
 
 /*  INPUT_GET_DATA: read one port through the shared data path.  */
-int cInputGetDeviceData(char Layer, char Port, char Length,
-                        unsigned int A, unsigned int B, unsigned int C)
+int cInputGetDeviceData(char Layer, char Port, char Length, unsigned char *A,
+                        unsigned char *B, unsigned char *C)
 {
   return cInputGetData((int)Layer, (int)Port, 0, 0, (int)Length, A, B, C);
 }
@@ -1713,7 +1713,7 @@ int cInputGetDeviceData(char Layer, char Port, char Length,
 /*  Daisy chain pass-through                                           */
 /* ------------------------------------------------------------------ */
 
-int cInputComSetDeviceInfo(char Index, unsigned int Info)
+int cInputComSetDeviceInfo(char Index, unsigned char *Info)
 {
   if (cDaisyReady() == 1)
   {
@@ -1724,7 +1724,7 @@ int cInputComSetDeviceInfo(char Index, unsigned int Info)
 }
 
 
-int cInputComGetDeviceInfo(char Index, unsigned int Info)
+int cInputComGetDeviceInfo(char Index, unsigned char *Info)
 {
   return cComGetDeviceInfo((int)Index, Info);
 }
@@ -1736,15 +1736,15 @@ int cInputComSetDeviceType(char Index, char Type, char Mode, char Value)
 }
 
 
-int cInputComGetDeviceType(char Index, char Type, char Mode,
-                           unsigned int A, unsigned int B, unsigned int C)
+int cInputComGetDeviceType(char Index, char Type, char Mode, unsigned char *A,
+                           unsigned char *B, unsigned char *C)
 {
   return cComGetDeviceData((int)Index, (int)Type, (int)Mode, A, B, C);
 }
 
 
-int cInputComGetDeviceData(char Index, char Type, char Mode,
-                           unsigned int A, unsigned int B, unsigned int C)
+int cInputComGetDeviceData(char Index, char Type, char Mode, unsigned char *A,
+                           unsigned char *B, unsigned char *C)
 {
   return cComGetDeviceData((int)Index, (int)Type, (int)Mode, A, B, C);
 }

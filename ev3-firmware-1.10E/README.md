@@ -227,6 +227,8 @@ tools/syntax.py            разбор C парсером (pycparser)
 tools/verify_opcodes.py    таблицы опкодов и субкодов против .o
 tools/verify_data.py       числовые таблицы против .ko/.so
 tools/gaps.py              что реально осталось
+tools/compare_signatures.py  сигнатуры реконструкции и оригинала
+tools/fix_signatures.py    привести типы параметров к оригиналу
 tools/check_all.py         все проверки одной командой
 tools/decompile_mods.ps1   пакетный Ghidra по драйверам
 tools/decompile_lib.ps1    пакетный Ghidra по библиотекам
@@ -247,6 +249,7 @@ tools/ghidra_scripts/      DecompileAll.java, DisasmAll.java
 | структура файлов | `lint.py` | 0 замечаний |
 | MakeCode в образе | `check_makecode.py` | 8 признаков из 8 |
 | образ отличается только правками | `verify_mods.py` | 3 файла из 1233 |
+| сигнатуры функций | `compare_signatures.py` | 584 из 707 совпадают, 123 структурных |
 | что реально осталось | `gaps.py` | 0 |
 
 Всё вместе — одной командой:

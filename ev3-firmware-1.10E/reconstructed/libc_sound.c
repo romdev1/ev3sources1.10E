@@ -576,7 +576,7 @@ void cSoundInitAdPcm(void)
 }
 
 
-unsigned short cSoundGetAdPcmValue(unsigned char Nibble)
+char cSoundGetAdPcmValue(unsigned char Nibble)
 {
   short  Step = StepSizeTable[SoundInstance.AdpcmIndex];
   short  Delta;

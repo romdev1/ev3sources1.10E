@@ -614,12 +614,12 @@ void  suart_mcasp_psc_disable(unsigned int Base);
 
 void      InitGpio(void);
 void      SetGpio(int Pin);
-void      UartPortEnable(int Port);
-void      UartPortDisable(int Port);
-void      UartPortSetup(int Port, int Baud);
-void      UartPortFlush(int Port);
-int       UartPortReceive(int Port, unsigned char *Byte);
-int       UartPortSend(int Port, unsigned char Byte);
+void      UartPortEnable(unsigned char Port);
+void      UartPortDisable(unsigned char Port);
+void      UartPortSetup(unsigned char Port, int Baud);
+void      UartPortFlush(unsigned char Port);
+int       UartPortReceive(unsigned char Port, unsigned char *Byte);
+int       UartPortSend(unsigned char Port, unsigned char Byte);
 void      Uart1Flush(void);
 void      Uart2Flush(void);
 int       Uart1Read(unsigned char *Byte);
@@ -640,56 +640,51 @@ ssize_t   Device2Read(struct file *file, char *buffer, size_t length, loff_t *of
 ssize_t   Device2Write(struct file *file, const char *buffer, size_t length, loff_t *offset);
 
 /*  PRU soft UART  */
-int       pru_softuart_init(unsigned int A, unsigned int B, unsigned int C,
-                            unsigned int Firmware, unsigned int FirmwareSize,
-                            unsigned int *Regions);
+int       pru_softuart_init(unsigned int A, unsigned int B, unsigned int C, unsigned char *Firmware, unsigned int FirmwareSize, unsigned int *Regions);
 int       pru_softuart_open(SUART_PORT *Port);
 int       pru_softuart_close(SUART_PORT *Port);
 int       pru_softuart_getconfig(unsigned short *Port, unsigned char *Config);
 int       pru_softuart_setconfig(unsigned short *Port, unsigned char *Config);
-int       pru_softuart_setdatabits(unsigned short *Port, unsigned int TxBits,
-                                   unsigned short RxBits);
-int       pru_softuart_setbaud(unsigned short *Port, int TxBaud, int RxBaud);
+int       pru_softuart_setdatabits(unsigned short *Port, unsigned short TxBits, unsigned short RxBits);
+int       pru_softuart_setbaud(unsigned short *Port, unsigned short TxBaud, unsigned short RxBaud);
 int       pru_softuart_read_data(unsigned short *Port, int Buffer,
                                  unsigned int MaxLen, unsigned int *Got);
-int       pru_softuart_read(unsigned short *Port, unsigned int Address, short Length);
-int       pru_softuart_write(unsigned short *Port, unsigned int Address, short Length);
+int       pru_softuart_read(unsigned short *Port, unsigned int *Address, short Length);
+int       pru_softuart_write(unsigned short *Port, unsigned int *Address, short Length);
 int       pru_softuart_stopReceive(unsigned short *Port);
 int       pru_softuart_clrRxFifo(unsigned short *Port);
 int       pru_softuart_clrRxStatus(unsigned short *Port);
 int       pru_softuart_clrTxStatus(unsigned short *Port);
 int       pru_softuart_getRxStatus(unsigned short *Port);
 int       pru_softuart_getTxStatus(unsigned short *Port);
-int       pru_softuart_get_isrstatus(int Port, unsigned short *Status);
-int       suart_intr_getmask(int Port, int Direction, int Mode);
-int       suart_intr_setmask(int Port, int Direction, unsigned int Flags);
-int       suart_intr_clrmask(int Port, int Direction, unsigned int Flags);
-int       suart_pru_to_host_intr_enable(unsigned int Port, int Direction, int Enable);
-int       suart_arm_to_pru_intr(int Port);
+int       pru_softuart_get_isrstatus(unsigned short Port, unsigned short *Status);
+int       suart_intr_getmask(unsigned short Port, int Direction, int Mode);
+int       suart_intr_setmask(unsigned short Port, int Direction, unsigned int Flags);
+int       suart_intr_clrmask(unsigned short Port, int Direction, unsigned int Flags);
+int       suart_pru_to_host_intr_enable(unsigned short Port, int Direction, int Enable);
+int       suart_arm_to_pru_intr(unsigned short Port);
 void      pru_intr_clr_isrstatus(unsigned int Port);
 void      pru_set_fifo_timeout(unsigned int Timeout);
 void      pru_ram_read_data(unsigned int Offset, void *Dst, unsigned int Len,
                             PRU_IOMAP *Map);
 void      pru_ram_write_data(unsigned int Offset, const void *Src,
                              unsigned int Len, PRU_IOMAP *Map);
-void      pru_ram_read_data_4byte(unsigned int Offset, unsigned int *Dst,
-                                  unsigned int Count);
-int       pru_ram_write_data_4byte(unsigned int Offset, const unsigned int *Src,
-                                   unsigned int Count);
+void      pru_ram_read_data_4byte(unsigned int Offset, unsigned int *Dst, short Count);
+int       pru_ram_write_data_4byte(unsigned int Offset, const unsigned int *Src, short Count);
 void      suart_mcasp_config(unsigned int Base, unsigned int TxBaud,
                              unsigned int RxBaud, unsigned int Mode, int Context);
 int       suart_mcasp_rx_baud_set(unsigned int Baud, int Mode, int Context);
 void      suart_mcasp_tx_baud_set(unsigned int Baud, int Context);
 void      suart_mcasp_reset(int Context);
 void      suart_mcasp_tx_serialzier_set(unsigned int Serializer, int Context);
-int       suart_asp_serializer_deactivate(unsigned int Serializer, PRU_IOMAP *Map);
+int       suart_asp_serializer_deactivate(unsigned short Serializer, PRU_IOMAP *Map);
 void      pru_set_ram_data(unsigned int *Regions);
 int       arm_to_pru_intr_init(void);
 int       pru_softuart_deinit(void);
 void      pru_mcasp_deinit(void);
 
-unsigned int lego_pru_read_bytes(int Port, int Buffer, unsigned int MaxLen);
-unsigned int lego_pru_write_bytes(int Port, const void *Src, unsigned int Len);
+unsigned int lego_pru_read_bytes(int Port, unsigned char *Buffer, unsigned int MaxLen);
+unsigned int lego_pru_write_bytes(int Port, unsigned char *Src, unsigned int Len);
 void      omapl_pru_tx_chars(int Context, int Port);
 void      lego_pru_uart_init(int Port);
 int       lego_pru_uart_activate(int Port);
@@ -759,7 +754,7 @@ static struct miscdevice Device2 = { .minor = MISC_DYNAMIC_MINOR, .name = DEVICE
 
 /*  Power the sensor and hook the interrupt for a real UART port.  */
 /*  Power the sensor and put the pin mux into UART mode.  */
-void UartPortEnable(int Port)
+void UartPortEnable(unsigned char Port)
 {
   SetGpio(InputUartPin[Port][UART_RX].Pin);
 
@@ -787,7 +782,7 @@ void UartPortEnable(int Port)
 }
 
 
-void UartPortDisable(int Port)
+void UartPortDisable(unsigned char Port)
 {
   if (Port == 2)
   {
@@ -807,7 +802,7 @@ void UartPortDisable(int Port)
 /*  Baud rate divisor and frame format.  Ports 0 and 1 are the real
  *  UARTs, 2 and 3 hand the rate to the PRU firmware.
  */
-void UartPortSetup(int Port, int Baud)
+void UartPortSetup(unsigned char Port, int Baud)
 {
   unsigned int   Divisor;
 
@@ -846,7 +841,7 @@ void UartPortSetup(int Port, int Baud)
 }
 
 
-void UartPortFlush(int Port)
+void UartPortFlush(unsigned char Port)
 {
   unsigned char  Dummy;
 
@@ -877,7 +872,7 @@ void UartPortFlush(int Port)
 }
 
 
-int UartPortReceive(int Port, unsigned char *Byte)
+char UartPortReceive(unsigned char Port, unsigned char *Byte)
 {
   switch (Port)
   {
@@ -898,7 +893,7 @@ int UartPortReceive(int Port, unsigned char *Byte)
 }
 
 
-int UartPortSend(int Port, unsigned char Byte)
+char UartPortSend(unsigned char Port, unsigned char Byte)
 {
   volatile unsigned int *Base;
 
@@ -952,7 +947,7 @@ void Uart2Flush(void)
 }
 
 
-int Uart1Read(unsigned char *Byte)
+char Uart1Read(unsigned char *Byte)
 {
   unsigned int  Out = Uart1RecBufOut;
 
@@ -973,7 +968,7 @@ int Uart1Read(unsigned char *Byte)
 }
 
 
-int Uart2Read(unsigned char *Byte)
+char Uart2Read(unsigned char *Byte)
 {
   unsigned int  Out = Uart2RecBufOut;
 
@@ -1472,7 +1467,7 @@ void pru_ram_write_data(unsigned int Offset, const void *Src,
 }
 
 void pru_ram_read_data_4byte(unsigned int Offset, unsigned int *Dst,
-                             unsigned int Count)
+                             short Count)
 {
   const volatile unsigned int *src = (const volatile unsigned int *)Offset;
 
@@ -1482,8 +1477,8 @@ void pru_ram_read_data_4byte(unsigned int Offset, unsigned int *Dst,
   }
 }
 
-int pru_ram_write_data_4byte(unsigned int Offset, const unsigned int *Src,
-                             unsigned int Count)
+short pru_ram_write_data_4byte(unsigned int Offset, const unsigned int *Src,
+                             short Count)
 {
   volatile unsigned int *dst = (volatile unsigned int *)Offset;
 
@@ -1497,7 +1492,7 @@ int pru_ram_write_data_4byte(unsigned int Offset, const unsigned int *Src,
 
 
 /*  RX status byte of one port.  */
-int pru_softuart_getRxStatus(unsigned short *Port)
+short pru_softuart_getRxStatus(unsigned short *Port)
 {
   unsigned short  Value = 0;
 
@@ -1514,7 +1509,7 @@ int pru_softuart_getRxStatus(unsigned short *Port)
 
 
 /*  TX status byte of one port.  */
-int pru_softuart_getTxStatus(unsigned short *Port)
+short pru_softuart_getTxStatus(unsigned short *Port)
 {
   unsigned short  Value = 0;
 
@@ -1567,7 +1562,7 @@ unsigned short pru_softuart_getTxDataLen(unsigned short *Port)
  *      Direction 2 = RX, anything else = TX.
  *      Mode 0: return "not set", mode 1: "fully set", else 0.
  */
-int suart_intr_getmask(int Port, int Direction, int Mode)
+int suart_intr_getmask(unsigned short Port, int Direction, int Mode)
 {
   unsigned int   Bit;
   unsigned int   Reg;
@@ -1633,7 +1628,7 @@ void pru_intr_clr_isrstatus(unsigned int Port)
 /*  Collect the pending RX/TX interrupts of one port.
  *  Returns a mask: 1 = RX pending, 2 = TX pending.
  */
-int pru_softuart_get_isrstatus(int Port, unsigned short *Status)
+short pru_softuart_get_isrstatus(unsigned short Port, unsigned short *Status)
 {
   unsigned int   Idx = (unsigned int)(Port - 1) * 2;
   unsigned int   Value = 0;
@@ -1664,7 +1659,7 @@ int pru_softuart_get_isrstatus(int Port, unsigned short *Status)
 
 
 /*  Close one port: clear the DMA flag and mark it free.  */
-int pru_softuart_close(SUART_PORT *Port)
+short pru_softuart_close(SUART_PORT *Port)
 {
   if (Port == NULL)
   {
@@ -1690,7 +1685,7 @@ int pru_softuart_pending_tx_request(void)
  *      Flag 0x200  enable the FIFO timeout interrupt
  *      Flags 0x1000..0x8000 enable the per-port error interrupts
  */
-int suart_intr_setmask(int Port, int Direction, unsigned int Flags)
+int suart_intr_setmask(unsigned short Port, int Direction, unsigned int Flags)
 {
   unsigned int   Bit;
   unsigned int   Reg;
@@ -1781,7 +1776,7 @@ int suart_intr_setmask(int Port, int Direction, unsigned int Flags)
 
 
 /*  Clear the RX error/status bits of one port.  */
-int pru_softuart_clrRxStatus(unsigned short *Port)
+short pru_softuart_clrRxStatus(unsigned short *Port)
 {
   unsigned short  Value = 0;
   unsigned int    Off;
@@ -1801,7 +1796,7 @@ int pru_softuart_clrRxStatus(unsigned short *Port)
 }
 
 
-int pru_softuart_clrTxStatus(unsigned short *Port)
+short pru_softuart_clrTxStatus(unsigned short *Port)
 {
   unsigned short  Value = 0;
   unsigned int    Off;
@@ -1831,7 +1826,7 @@ void pru_set_fifo_timeout(unsigned int Timeout)
 
 
 /*  Route a port interrupt from the PRU to the host.  */
-int suart_pru_to_host_intr_enable(unsigned int Port, int Direction, int Enable)
+int suart_pru_to_host_intr_enable(unsigned short Port, int Direction, int Enable)
 {
   unsigned int  Idx;
   unsigned int  Reg;
@@ -1861,7 +1856,7 @@ int suart_pru_to_host_intr_enable(unsigned int Port, int Direction, int Enable)
 
 
 /*  Kick the PRU for one port.  */
-int suart_arm_to_pru_intr(int Port)
+short suart_arm_to_pru_intr(unsigned short Port)
 {
   unsigned int  Value;
   int           Result;
@@ -1887,7 +1882,7 @@ int suart_arm_to_pru_intr(int Port)
 
 
 /*  Drop everything in the RX FIFO and restart reception.  */
-int pru_softuart_clrRxFifo(unsigned short *Port)
+short pru_softuart_clrRxFifo(unsigned short *Port)
 {
   unsigned short  Value;
   unsigned int    Off;
@@ -1920,7 +1915,7 @@ int pru_softuart_clrRxFifo(unsigned short *Port)
 /*  Stop the receiver: clear the enable bit and release the McASP
  *  serializer the port was using.
  */
-int pru_softuart_stopReceive(unsigned short *Port)
+short pru_softuart_stopReceive(unsigned short *Port)
 {
   unsigned short  Value;
   unsigned int    Index;
@@ -1953,7 +1948,7 @@ int pru_softuart_stopReceive(unsigned short *Port)
 
 
 /*  Shut the PRU down and clear both interrupt status registers.  */
-int pru_softuart_deinit(void)
+short pru_softuart_deinit(void)
 {
   unsigned int  Value;
 
@@ -2280,7 +2275,7 @@ void pru_set_ram_data(unsigned int *Regions)
  *  write returns -1 when the PRU handshake failed, in which case the
  *  whole initialisation is aborted.
  */
-int arm_to_pru_intr_init(void)
+short arm_to_pru_intr_init(void)
 {
   unsigned int  Value;
   unsigned int  i;
@@ -2450,7 +2445,7 @@ int arm_to_pru_intr_init(void)
  *  cases spelled out; the fields are written in the same order as in
  *  the binary (Type, TxMode, Open, RxMode).
  */
-int pru_softuart_open(SUART_PORT *Port)
+short pru_softuart_open(SUART_PORT *Port)
 {
   switch (Port->Port)
   {
@@ -2559,7 +2554,7 @@ int pru_softuart_open(SUART_PORT *Port)
 
 
 /*  Read back the configuration of one port.  */
-int pru_softuart_getconfig(unsigned short *Port, unsigned char *Config)
+short pru_softuart_getconfig(unsigned short *Port, unsigned char *Config)
 {
   unsigned short  Value;
   unsigned int    Base;
@@ -2600,7 +2595,7 @@ int pru_softuart_getconfig(unsigned short *Port, unsigned char *Config)
 
 
 /*  Write a configuration block into one port.  */
-int pru_softuart_setconfig(unsigned short *Port, unsigned char *Config)
+short pru_softuart_setconfig(unsigned short *Port, unsigned char *Config)
 {
   unsigned short  Value;
   unsigned int    Base;
@@ -2666,7 +2661,7 @@ int pru_softuart_setconfig(unsigned short *Port, unsigned char *Config)
 
 
 /*  Data bits, 8..14 for both directions.  A value of 0 means "leave".  */
-int pru_softuart_setdatabits(unsigned short *Port, unsigned int TxBits,
+short pru_softuart_setdatabits(unsigned short *Port, unsigned short TxBits,
                              unsigned short RxBits)
 {
   unsigned int    Base;
@@ -2709,7 +2704,7 @@ int pru_softuart_setdatabits(unsigned short *Port, unsigned int TxBits,
 
 
 /*  Baud rate divisor, 1..0x180 for both directions.  */
-int pru_softuart_setbaud(unsigned short *Port, int TxBaud, int RxBaud)
+short pru_softuart_setbaud(unsigned short *Port, unsigned short TxBaud, unsigned short RxBaud)
 {
   unsigned short  Value;
   unsigned int    Base;
@@ -2761,7 +2756,7 @@ int pru_softuart_setbaud(unsigned short *Port, int TxBaud, int RxBaud)
  *  buffer; the payload lives in PRU data RAM at the address the PRU
  *  stored in the port descriptor.
  */
-int pru_softuart_read_data(unsigned short *Port, int Buffer,
+short pru_softuart_read_data(unsigned short *Port, int Buffer,
                            unsigned int MaxLen, unsigned int *Got)
 {
   unsigned int    Base;
@@ -2853,7 +2848,7 @@ int pru_softuart_read_data(unsigned short *Port, int Buffer,
 
 
 /*  Hand a buffer to the PRU for transmission.  */
-int pru_softuart_read(unsigned short *Port, unsigned int Address, short Length)
+short pru_softuart_read(unsigned short *Port, unsigned int *Address, short Length)
 {
   unsigned short  Value;
   unsigned int    Base;
@@ -2886,7 +2881,7 @@ int pru_softuart_read(unsigned short *Port, unsigned int Address, short Length)
 }
 
 
-int pru_softuart_write(unsigned short *Port, unsigned int Address, short Length)
+short pru_softuart_write(unsigned short *Port, unsigned int *Address, short Length)
 {
   unsigned short  Value;
   unsigned int    Base;
@@ -2919,8 +2914,8 @@ int pru_softuart_write(unsigned short *Port, unsigned int Address, short Length)
 
 
 /*  Bring the PRU up: map the regions, load the firmware and run it.  */
-int pru_softuart_init(unsigned int A, unsigned int B, unsigned int C,
-                      unsigned int Firmware, unsigned int FirmwareSize,
+short pru_softuart_init(unsigned int A, unsigned int B, unsigned int C,
+                      unsigned char *Firmware, unsigned int FirmwareSize,
                       unsigned int *Regions)
 {
   unsigned int   Address;
@@ -2987,7 +2982,7 @@ int pru_softuart_init(unsigned int A, unsigned int B, unsigned int C,
 /*  Clear interrupt mask bits of one port.  Mirror image of
  *  suart_intr_setmask.
  */
-int suart_intr_clrmask(int Port, int Direction, unsigned int Flags)
+int suart_intr_clrmask(unsigned short Port, int Direction, unsigned int Flags)
 {
   unsigned int   Bit;
   unsigned int   Reg;
@@ -3106,7 +3101,7 @@ void suart_mcasp_tx_baud_set(unsigned int Baud, int Context)
 }
 
 
-int suart_mcasp_rx_baud_set(unsigned int Baud, int Mode, int Context)
+short suart_mcasp_rx_baud_set(unsigned int Baud, int Mode, int Context)
 {
   unsigned int  Base = *(unsigned int *)(Context + 4);
   int           i;
@@ -3230,7 +3225,7 @@ void suart_mcasp_config(unsigned int Base, unsigned int TxBaud,
 /*  Copy out of the per-port ring buffer that the LEGO layer keeps on
  *  top of the PRU FIFO.  Reading stops early at an '@' terminator.
  */
-unsigned int lego_pru_read_bytes(int Port, int Buffer, unsigned int MaxLen)
+unsigned int lego_pru_read_bytes(int Port, unsigned char *Buffer, unsigned int MaxLen)
 {
   unsigned int   RingBase = soft_uart + Port * 0xC;
   unsigned int   Head = *(unsigned int *)(RingBase + 0x1A4);
@@ -3821,7 +3816,7 @@ void lego_pru_set_baudrate(int Port, int Baud)
 }
 
 
-unsigned int lego_pru_write_bytes(int Port, const void *Src, unsigned int Len)
+unsigned int lego_pru_write_bytes(int Port, unsigned char *Src, unsigned int Len)
 {
   unsigned int   Available;
   unsigned int   Count;
@@ -3854,7 +3849,7 @@ unsigned int lego_pru_write_bytes(int Port, const void *Src, unsigned int Len)
 }
 
 
-int suart_asp_serializer_deactivate(unsigned int Serializer, PRU_IOMAP *Map)
+short suart_asp_serializer_deactivate(unsigned short Serializer, PRU_IOMAP *Map)
 {
   if (Serializer < 0x10)
   {
@@ -5742,13 +5737,13 @@ enum hrtimer_restart Uart1ReceiveInterruptFake(struct hrtimer *Timer)
 }
 
 
-int Uart3Read(unsigned char *Byte)
+char Uart3Read(unsigned char *Byte)
 {
   return lego_pru_read_bytes(1, (int)Byte, 1) != 0;
 }
 
 
-int Uart4Read(unsigned char *Byte)
+char Uart4Read(unsigned char *Byte)
 {
   return lego_pru_read_bytes(0, (int)Byte, 1) != 0;
 }
@@ -5881,7 +5876,7 @@ void omapl_pru_suart_exit(void)
 
 
 /*  Set both McASP baud rates in one call.  */
-int suart_asp_baud_set(unsigned int TxBaud, unsigned int RxBaud,
+short suart_asp_baud_set(unsigned int TxBaud, unsigned int RxBaud,
                        int Mode, int Context)
 {
   suart_mcasp_tx_baud_set(TxBaud, Context);

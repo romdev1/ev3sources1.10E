@@ -99,7 +99,7 @@ int   cOutputClose(void);
 int   cOutputExit(void);
 void  OutputReset(void);
 
-void  cOutputSetTypes(void *Types);
+void  cOutputSetTypes(char *Types);
 void  cOutputSetType(void);
 void  cOutputReset(void);
 void  cOutputStop(void);
@@ -228,7 +228,7 @@ void OutputReset(void)
 /* ------------------------------------------------------------------ */
 
 /*  opOUTPUT_SET_TYPES: { 0xA1, t0, t1, t2, t3 }  */
-void cOutputSetTypes(void *Types)
+void cOutputSetTypes(char *Types)
 {
   unsigned char  Command[5];
 
@@ -1004,7 +1004,7 @@ void cOutputPrgStop(void)
 /*  Busy flags                                                         */
 /* ------------------------------------------------------------------ */
 
-unsigned int cMotorGetBusyFlags(void)
+char cMotorGetBusyFlags(void)
 {
   unsigned int  Ready = 0;
   unsigned int  Busy  = 0;

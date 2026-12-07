@@ -172,7 +172,7 @@ module_param(HwId, charp, 0);
 
 void      InitGpio(void);
 void      SetGpio(int Pin);
-void      GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned int *Ptr);
+void      GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned long **Ptr);
 
 void      Device1TimerSetTiming(unsigned long Sec, unsigned long Nsec);
 void      Device1TimerStart(void);
@@ -547,7 +547,7 @@ void InitGpio(void)
 }
 
 
-void GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned int *Ptr)
+void GetPeriphealBasePtr(unsigned long Phys, unsigned int Size, unsigned long **Ptr)
 {
   request_mem_region(Phys, Size, MODULE_NAME);
   *Ptr = (unsigned int)davinci_ioremap(Phys, Size, 0);
