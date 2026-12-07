@@ -403,7 +403,7 @@
 | libc_ui | `cUiKeyboard` | 4472 | 8465 | 0% | **нет** |
 | libc_ui | `cUiNotification` | 4204 | 6919 | 0% | **нет** |
 | libc_ui | `cUiUpdate` | 3676 | 5672 | 0% | **нет** |
-| libc_ui | `new_bat_temp` | 3332 | 5787 | 53% | сокращено |
+| libc_ui | `new_bat_temp` | 3332 | 5787 | 54% | сокращено |
 | libc_ui | `cUiTextbox` | 3076 | 5802 | 0% | **нет** |
 | libc_ui | `cUiInit` | 3036 | 4404 | 73% | ок |
 | libc_ui | `cUiDrawBar` | 2684 | 4915 | 0% | **нет** |

@@ -597,6 +597,13 @@ static struct miscdevice Device1 =
 /*  [LEGO]  The "zero" composite device                                */
 /* ------------------------------------------------------------------ */
 
+/*  Gadget power control, defined in the kernel's composite.c.  Both
+ *  return 0 on success and are the only way to make the host see the
+ *  drive disappear or come back.
+ */
+int usb_function_activate(void *Function);
+int usb_function_deactivate(void *Function);
+
 /*  isActive() reports whether the host has configured the device: the
  *  gadget state is 1 (addressed) or 2 (configured).
  */
@@ -621,6 +628,46 @@ int isActive(void)
 void fsg_show_active(void *Dev, void *Attr, char *Buf)
 {
   sprintf(Buf, "%d\n", isActive());
+}
+
+
+/*  Write side of the "active" sysfs attribute.  Only 0 and 1 are
+ *  accepted, and only when the state actually changes: the gadget is
+ *  disconnected or reconnected by deactivating or activating the
+ *  function, which is what makes the host re-enumerate.
+ *
+ *  This is the control the EV3 tooling uses to hide the drive; it is also
+ *  what uf2d touches indirectly through the USB stack.
+ */
+int fsg_store_active(void *Dev, void *Attr, const char *Buf, size_t Count)
+{
+  int  Wanted;
+  int  Result = 0;
+
+  if (sscanf(Buf, "%d", &Wanted) == 1)
+  {
+    if (isActive() != Wanted)
+    {
+      if (Wanted == 0)
+      {
+        usb_function_deactivate(fsg);
+      }
+      else if (Wanted == 1)
+      {
+        usb_function_activate(fsg);
+      }
+      else
+      {
+        Result = -22;                        /*  -EINVAL                */
+      }
+    }
+  }
+  else
+  {
+    Result = -22;
+  }
+
+  return Result;
 }
 
 
