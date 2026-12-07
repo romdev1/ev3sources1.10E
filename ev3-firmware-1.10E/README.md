@@ -205,6 +205,7 @@ tools/gen_bytecodes_h.py   reconstructed/bytecodes.h
 tools/check_pins.py        сверка GPx_y(...) с .data
 tools/check_recon.py       сверка таблиц d_power с бинарником
 tools/check_uart.py        сверка таблиц d_uart с бинарником
+tools/rebuild.py           распаковка, правки, сборка, проверка
 tools/apply_mods.py        правка uf2d + логотипа (и --revert)
 tools/verify_mods.py       доказать, что кроме правок ничего не задето
 tools/make_bootlogo.py     генератор загрузочного логотипа

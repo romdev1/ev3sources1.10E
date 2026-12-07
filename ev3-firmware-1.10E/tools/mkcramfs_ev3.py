@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Rebuild the EV3 1.10E cramfs (LE inodes, word-counted names, shared data).
 
 Usage:

@@ -51,6 +51,18 @@ loadaddr=0xC0700000      filesysaddr=0xC1180000      filesyssize=10M
 
 Все команды выполняются из корня `ev3-firmware-1.10E/`.
 
+Короткий путь — одна команда, которая делает всё и сама себя проверяет:
+
+```powershell
+python tools\rebuild.py
+```
+
+Она распаковывает `rootfs/` (если его нет), применяет правки, собирает
+`firmware/ev3-custom.bin` и запускает `verify_mods.py`. `--extract`
+заставляет пересоздать `rootfs/` с нуля.
+
+Ниже — те же шаги вручную, если нужен контроль на каждом.
+
 ```powershell
 # 1. разовая распаковка (если ещё нет rootfs/)
 python tools\cramfs.py firmware\ev3-image-1.10e.bin 0x250000 rootfs
