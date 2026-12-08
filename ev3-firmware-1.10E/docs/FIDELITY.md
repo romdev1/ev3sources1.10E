@@ -511,8 +511,8 @@
 | validate | `cValidateProgram` | 932 | 2512 | 83% | ок |
 | validate | `cValidateCheckAlignment` | 208 | 421 | 76% | ок |
 | uf2d | `FUN_0000a7dc` | 1172 | 6699 | 94% | ок |
-| uf2d | `FUN_00009cb8` | 852 | 3107 | 95% | ок |
-| uf2d | `FUN_00009004` | 728 | 3367 | 57% | через `ServeRequest` |
+| uf2d | `FUN_00009cb8` | 852 | 3107 | 102% | ок |
+| uf2d | `FUN_00009004` | 728 | 3367 | 65% | через `ServeRequest` |
 | uf2d | `FUN_0000a194` | 520 | 2748 | 80% | ок |
 | uf2d | `FUN_0000a048` | 312 | 1601 | 72% | ок |
 | uf2d | `FUN_00009710` | 212 | 1111 | 90% | ок |

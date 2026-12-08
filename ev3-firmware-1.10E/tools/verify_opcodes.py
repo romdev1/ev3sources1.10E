@@ -373,6 +373,7 @@ def main():
                            "SubCodes", nfmt * 0x21)
 
     sub_bad = []
+    sub_missing = []          # in the binary, not in bytecodes.c
     if bin_sub is not None:
         known = constants()
         expected = [None] * (nfmt * 0x21)
@@ -386,6 +387,13 @@ def main():
         sub_ok = 0
         for index, name, pars in bin_sub:
             if index >= len(expected) or expected[index] is None:
+                #  A named sub code in the binary with no SC(...) row in
+                #  the 1.04 source is a sub code 1.10E ADDED.  Skipping it
+                #  silently is how a "264 of 264" claim can be false, so it
+                #  is reported and counted.
+                if name:
+                    sub_missing.append((index // 0x21, index % 0x21, name,
+                                        pars))
                 continue
             if expected[index] == pars:
                 sub_ok += 1
@@ -396,15 +404,23 @@ def main():
         print()
         print("SubCodes: в исходнике %d, форм %d x 0x21, сверено %d"
               % (len(src_sub), nfmt, sub_ok))
-        print("  расхождений: %d" % len(sub_bad))
+        print("  расхождений параметров: %d" % len(sub_bad))
+        print("  есть в .o, НЕТ в исходнике: %d" % len(sub_missing))
+        for fmt, sub, name, pars in sub_missing:
+            print("    форма %d, субкод %2d  %-18s pars=0x%08X  (новый в 1.10E)"
+                  % (fmt, sub, name, pars))
         for fmt, sub, mine, theirs in sub_bad[:10]:
             print("    форма %d, субкод %d: исходник=0x%08X .o=0x%08X"
                   % (fmt, sub, mine, theirs))
 
-    problems = len(bad) + len(missing) + len(sub_bad)
+    problems = len(bad) + len(missing) + len(sub_bad) + len(sub_missing)
     print()
     if problems:
         print("ИТОГ: расхождений %d" % problems)
+        if sub_missing:
+            print("       из них %d субкодов 1.10E, которых нет в исходнике 1.04:"
+                  % len(sub_missing))
+            print("       %s" % ", ".join(n for _f, _s, n, _p in sub_missing))
         return 1
     print("ИТОГ: таблицы опкодов и субкодов совпадают полностью.")
     return 0

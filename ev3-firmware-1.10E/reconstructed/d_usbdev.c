@@ -11,10 +11,15 @@
  *       The backing file comes from the file=, ro=, removable=, cdrom=
  *       and luns= module parameters.
  *
- *    2. "rudolf" is a vendor specific interface with one bulk IN and one
- *       bulk OUT endpoint.  lms2012 talks to it directly; this is the
- *       channel that carries the firmware download and the NBD traffic
- *       behind /dev/nbd0.
+ *    2. "rudolf" is a HID-class interface (bInterfaceClass 0x03, two
+ *       endpoints, interrupt IN and OUT).  lms2012 uses it as a
+ *       command/status channel to the PC software.
+ *
+ *       NOTE: the NBD traffic behind /dev/nbd0 does NOT go through
+ *       rudolf.  uf2d and the kernel nbd driver talk over a local
+ *       socketpair; the mass-storage LUN is the f_mass_storage function
+ *       above.  An earlier version of this comment claimed rudolf was
+ *       vendor specific and carried the NBD traffic; that was wrong.
  *
  *  What is reconstructed here:
  *
@@ -36,6 +41,7 @@
  *  decompiled code; the field comments give the offset.
  *  ЭТОТ ФАЙЛ НУЖЕН: часть функций этого модуля отсутствует в
  *  официальном исходнике LEGO, и здесь они восстановлены по образу.
+ */
 
 #include  <linux/module.h>
 #include  <linux/miscdevice.h>

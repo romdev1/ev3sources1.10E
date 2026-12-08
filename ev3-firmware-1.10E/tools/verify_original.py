@@ -1,15 +1,17 @@
 """Check that a module in original/ really matches the 1.10E binary.
 
-Two independent checks:
+This compares ONE thing: the symbol set.  Every function the binary
+exports must be defined in the official source, and nothing extra.
 
-  1. symbol set  - every function the binary exports must be defined in
-                   the official source, and nothing extra;
-  2. body size   - the official function body should be the same order of
-                   magnitude as the compiled one.
+It does NOT compare function bodies, and it does NOT detect a change made
+inside a function that kept its name.  That limitation matters: 1.10E did
+change some functions without renaming them (for example cWiFiLoadAthHwModules
+gained "edimax01", and BtInit/BtUpdate gained "9YZJD9MXPZ" and
+"com.lego.education.ev3" -- none of which appear in the 1.04 source).  So
+a "совпадает" verdict here means "same set of functions", not "same code".
 
-If both pass, the official text is safe to use as the build source for
-that module.  If not, the module changed in 1.10E and the official text
-must not be used.
+An earlier version of this docstring claimed a body-size check as well.
+There was no such check; the claim was wrong and has been removed.
 
 Usage:  python tools/verify_original.py [--quiet]
 """

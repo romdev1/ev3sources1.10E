@@ -75,8 +75,12 @@ UF2D_NAMES = {
     "FUN_00009b4c": "AddFileEntry",
     "FUN_00009aac": "AddDirEntry",
     "FUN_00009bfc": "NormalisePath",
-    "FUN_000097f0": "SetBackingFile",
-    "FUN_000098cc": "ClearBackingFile",
+    "FUN_000097f0": "SendStartMessage",
+    "FUN_000098cc": "SendClearMessage",
+    #  0x98a8 is a SIGALRM handler that sits in an unnamed gap between
+    #  two functions, so the symbol index does not list it and it is not
+    #  counted below.  It is reconstructed as RestartHandler.
+    "FUN_000098a8": "RestartHandler",
     "FUN_00008ea0": "NbdRead",
     "FUN_00008f7c": "NbdWrite",
     "FUN_0000a448": "SplitDateTime",

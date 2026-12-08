@@ -404,7 +404,7 @@ void        *NewEntryBlock(int Size);
 void         AttachNode(FAT_ENTRY *Entry, FAT_NODE *Node);
 void         AddFileEntry(char *Path, int Size);
 void         AddDirEntry(char *Path, int Size);
-char        *NormalisePath(char *Path, char *Out);
+char        *NormalisePath(char *Virtual);
 void         ExpandName(char *Name, char *Out, int Count);
 void         CopyShortName(char *Out, unsigned char *In, int Count);
 unsigned char ShortNameChecksum(FAT_ENTRY *Entry);
@@ -412,19 +412,19 @@ int          IsNameChar(int Character);
 int          SameBaseName(char *Left, char *Right);
 int          ShortNameLength(char *Name);
 void         MountTree(void);
-void         SetBackingFile(void);
-void         ClearBackingFile(void);
+void         SendStartMessage(void);
+void         SendClearMessage(void);
 void         NbdRead(unsigned int Lba, unsigned int Count);
 void         NbdWrite(unsigned int Lba, unsigned int Count);
 void         SplitDateTime(unsigned int Value, unsigned char *Date,
                            unsigned char *Time);
 
-extern void         RestartHandler(int Signal);
-extern void         CheckForUpdates(void);
+void         RestartHandler(int Signal);
 
 /*  libc and kernel entry points.                                      */
 extern int          ftruncate(int File, off_t Length);
 extern unsigned int alarm(unsigned int Seconds);
+extern void         exit(int Status);
 extern void         __assert_fail(const char *Assertion, const char *File,
                                   unsigned int Line, const char *Function);
 
@@ -730,29 +730,77 @@ void AddDirEntry(char *Path, int Size)
 }
 
 
-/*  Turn a path into the form the volume uses.                         */
-char *NormalisePath(char *Path, char *Out)
+/*  The five folders the host sees, and where they really live.
+ *
+ *  Read out of .data at 0x13360: five 12-byte records of
+ *  { char *Name; char *Path; u32 Flags; }, terminated by a null name.
+ */
+typedef struct
 {
-  static char  Buffer[256];
-  char        *Slash;
+  char         *Name;
+  char         *Path;
+  unsigned int  Flags;
+} VIRTUAL_ROOT;
 
-  if (Out == NULL)
+static VIRTUAL_ROOT VirtualRoots[] =
+{
+  { "Projects",       "/mnt/ramdisk/prjs/BrkProg_SAVE", 2  },
+  { "SD Card",        "/media/card/myapps",             2  },
+  { "USB Stick",      "/media/usb/myapps",              2  },
+  { "Temporary Logs", "/tmp/logs",                      16 },
+  { "Permanent Logs", "/mnt/ramdisk/logs",              16 },
+  { NULL,             NULL,                             0  },
+};
+
+/*  Flag of the last successful lookup, at 0x13a44.                     */
+unsigned int VirtualFlags;                    /* [sym: DAT_00013a44]  */
+
+
+/*  Map a path as the host sees it onto the brick's real filesystem.
+ *
+ *  Only the first component is a virtual folder; the rest is kept as is.
+ *  Returns a pointer to a static buffer, or NULL if the first component
+ *  is not one of the five.
+ */
+char *NormalisePath(char *Virtual)
+{
+  static char  Buffer[300];                  /* [sym: DAT_000133ac]  */
+  char        *Rest;
+  int          i;
+
+  /*  Copy the first component, up to '/' or NUL.  */
+  Rest = "";
+  for (i = 0; i < 300; i++)
   {
-    Out = Buffer;
+    if ((Virtual[i] == 0) || (Virtual[i] == '/'))
+    {
+      Buffer[i] = 0;
+      Rest = Virtual + i;
+      break;
+    }
+
+    Buffer[i] = Virtual[i];
   }
 
-  Slash = strchr(Path, '/');
-
-  if (Slash != NULL)
+  for (i = 0; ; i++)
   {
-    snprintf(Out, 256, "%s%s", ProjectsPath, Slash);
-  }
-  else
-  {
-    snprintf(Out, 256, "%s/%s", ProjectsPath, Path);
+    if (VirtualRoots[i].Name == NULL)
+    {
+      return NULL;
+    }
+
+    if (strcmp(VirtualRoots[i].Name, Buffer) == 0)
+    {
+      break;
+    }
   }
 
-  return Out;
+  strcpy(Buffer, VirtualRoots[i].Path);
+  strcat(Buffer, Rest);
+
+  VirtualFlags = VirtualRoots[i].Flags;
+
+  return Buffer;
 }
 
 
@@ -772,7 +820,7 @@ FAT_ENTRY *ReadDir(char *Path)
   char          *Base;
   unsigned int   Size;
 
-  Base = NormalisePath(Path, NULL);
+  Base = NormalisePath(Path);
 
   Dir = opendir(Base);
 
@@ -791,7 +839,7 @@ FAT_ENTRY *ReadDir(char *Path)
 
     sprintf(Entry->Name, "%s/%s", Path, Item->d_name);
 
-    if (stat(NormalisePath(Entry->Name, NULL), &Entry->Stat) < 0)
+    if (stat(NormalisePath(Entry->Name), &Entry->Stat) < 0)
     {
       __assert_fail("err >= 0", "fat.c", 0x10C, "readDir");
     }
@@ -1180,7 +1228,7 @@ Fill:
         /*  A container: read the file straight off the brick.  */
         memset(Cursor, 0x0A, SECTOR_SIZE);
 
-        Path = (Entry->Name[0] != '/') ? NormalisePath(Entry->Name, NULL)
+        Path = (Entry->Name[0] != '/') ? NormalisePath(Entry->Name)
                                        : Entry->Name;
 
         File = open(Path, O_RDONLY);
@@ -1231,7 +1279,7 @@ Fill:
         Cursor[0x12] = 0;
         Cursor[0x13] = 0;
 
-        File = open(NormalisePath(Entry->Name, NULL), O_RDONLY);
+        File = open(NormalisePath(Entry->Name), O_RDONLY);
 
         if (File < 0)
         {
@@ -1391,7 +1439,7 @@ void WriteRequest(unsigned int Unused, unsigned int *Request)
 
     if ((Slash != NULL) && (Name == Slash + 1))
     {
-      char *Normalised = NormalisePath((char *)Payload, NULL);
+      char *Normalised = NormalisePath((char *)Payload);
 
       if (Normalised != NULL)
       {
@@ -1412,7 +1460,11 @@ void WriteRequest(unsigned int Unused, unsigned int *Request)
 
     if (File < 0)
     {
-      if (errno != EROFS)
+      /*  The binary compares errno with 26 (ETXTBSY): the target is being
+       *  executed, which is normal when overwriting a running .rbf.  The
+       *  fix is to unlink it and create a new one.
+       */
+      if (errno != ETXTBSY)
       {
         goto Account;
       }
@@ -1475,7 +1527,7 @@ Account:
       {
         if (LastWrittenRbf[0] != 0)
         {
-          CheckForUpdates();
+          SendClearMessage();
         }
 
         signal(SIGALRM, RestartHandler);
@@ -1487,15 +1539,23 @@ Account:
 
 
 /* ------------------------------------------------------------------ */
-/*  The USB side                                                       */
+/*  Messages to the host                                               */
+/*                                                                     */
+/*  These two functions do NOT pick the mass-storage backing file.  They */
+/*  build a small block and hand it to /dev/lms_usbdev with ioctl        */
+/*  0x4400746C, which (see Device1Ioctl in d_usbdev) copies 0x400 bytes  */
+/*  into usb_char_buffer_out -- the USB character device's output        */
+/*  buffer, i.e. bytes sent FROM the brick TO the host.                 */
+/*                                                                     */
+/*  So they are the tail of the write protocol: once the host has        */
+/*  written a whole .rbf, the brick tells it what was written.  The      */
+/*  payload is [u16 length][0x0D header][path][8 trailer]; the exact     */
+/*  meaning of the header bytes is not decoded here.                     */
 /* ------------------------------------------------------------------ */
 
-/*  Tell the USB driver which file to expose, or that there is nothing
- *  to expose.  The payload is a small request block: a 0x0D byte header,
- *  the path, and an 8 byte trailer, with the total length in the first
- *  two bytes.
- */
-void SetBackingFile(void)
+/*  0x97f0.  Sent from the SIGALRM handler below, just before the        */
+/*  process exits, carrying the path of the .rbf that was written.       */
+void SendStartMessage(void)
 {
   unsigned char  Block[1024];
   int            File;
@@ -1520,7 +1580,9 @@ void SetBackingFile(void)
 }
 
 
-void ClearBackingFile(void)
+/*  0x98cc.  Sent from WriteRequest when the expected number of blocks    */
+/*  has arrived, before the restart.  A fixed 7-byte request.             */
+void SendClearMessage(void)
 {
   unsigned char  Block[1028];
   int            File;
@@ -1533,6 +1595,22 @@ void ClearBackingFile(void)
 
   ioctl(File, 0x4400746C, Block);
   close(File);
+}
+
+
+/*  0x98a8.  The SIGALRM handler installed by WriteRequest: one second    */
+/*  after the last block arrives, tell the host (if a .rbf was written)   */
+/*  and exit, which makes the supervisor restart the daemon.              */
+void RestartHandler(int Signal)
+{
+  (void)Signal;
+
+  if (LastWrittenRbf[0] != 0)
+  {
+    SendStartMessage();
+  }
+
+  exit(0);
 }
 
 
@@ -1552,7 +1630,7 @@ void NbdRead(unsigned int Lba, unsigned int Count)
 
   WriteAll(SocketFd, NbdReplyHeader, 0x10);
 
-  for (i = 0; i <= Count; i++)
+  for (i = 0; i < Count; i++)
   {
     BuildSector(Lba + i, Buffer);
     WriteAll(SocketFd, Buffer, NBD_BLOCK_SIZE);
@@ -1613,9 +1691,14 @@ static void ServeRequest(void)
     exit(1);
   }
 
-  memcpy(NbdReplyHeader, &Request.Handle, 8);
-  *(unsigned int *)(NbdReplyHeader + 8)  = NBD_REPLY_MAGIC;
-  *(unsigned int *)(NbdReplyHeader + 12) = 0;
+  /*  The reply header is built once, in the standard NBD order:
+   *  magic at +0, error at +4, handle at +8.  The binary sets
+   *  DAT_000138f8 = 0x67446698 (magic), zeroes DAT_000138fc (error) and
+   *  copies the 8 request bytes to DAT_00013900 (handle).
+   */
+  *(unsigned int *)(NbdReplyHeader + 0)  = NBD_REPLY_MAGIC;
+  *(unsigned int *)(NbdReplyHeader + 4)  = 0;
+  memcpy(NbdReplyHeader + 8, &Request.Handle, 8);
 
   Type = Swap32(Request.Type);
 

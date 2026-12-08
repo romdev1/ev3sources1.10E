@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MANDATORY = [
     ("syntax.py", "разбор C"),
     ("lint.py", "структура"),
+    ("check_comments.py", "комментарии"),
     ("check_braces.py", "скобки"),
     ("check_packets.py", "пакеты"),
     ("check_uart.py", "UART"),

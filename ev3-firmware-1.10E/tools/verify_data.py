@@ -274,6 +274,7 @@ def main():
     total_ok = 0
     total_skip = 0
     total_bad = 0
+    unavailable = 0
 
     print("%-11s %6s %7s %6s  %s" %
           ("модуль", "сверено", "пропущ", "плохо", "итог"))
@@ -284,6 +285,10 @@ def main():
             continue
         result, error = compare(module, verbose)
         if result is None:
+            #  A missing binary is not a pass: nothing was checked, so the
+            #  run cannot claim success.  This used to return 0, which made
+            #  "0 расхождений" mean "нечего сверять".
+            unavailable += 1
             print("%-11s %6s %7s %6s  %s" % (module, "-", "-", "-", error))
             continue
         checked, skipped, bad = result
@@ -300,6 +305,15 @@ def main():
     print("-" * 58)
     print("сверено таблиц: %d, пропущено: %d, расхождений: %d"
           % (total_ok, total_skip, total_bad))
+
+    if unavailable:
+        print()
+        print("НЕ ПРОВЕРЕНО: %d модулей — нет бинарников (нужен rootfs/)."
+              % unavailable)
+        print("Распакуйте ФС:  python tools/cramfs.py "
+              "firmware/ev3-image-1.10e.bin 0x250000 rootfs")
+        return 2
+
     return 1 if total_bad else 0
 
 
